@@ -1,0 +1,223 @@
+# AGENTS.md — 兽医博士就业信息收集网站
+
+> **维护规则（用户 2026-12-15 指定）**：之后每一次对话的进展，都必须沉淀到本文件的「进展日志」章节。
+> 每次追加一个带日期的条目，写清楚「本次做了什么 / 关键结论 / 产出文件 / 待办」。
+> 只追加，不覆盖历史条目。本文件是项目级 Agent 上下文入口，任何会话开始都应先读它。
+
+---
+
+## 一、项目目标
+
+做一个兽医博士就业求职信息收集网站，多维度覆盖：高校、企业（国企/外企）、实验室、薪资待遇、任职要求、网上口碑。
+核心价值不是聚合 JD（官网 JD 谁都能爬），而是「谁去了、拿了多少、待得怎么样」的经历/口碑数据。
+
+## 二、数据源分层
+
+| 层 | 来源 | 定位 |
+|---|---|---|
+| L1 官方一手 | 高校人事处、农科院、中科院、农业农村部、海关、动保企业官网、博后站 | 岗位库主源，可信度最高 |
+| L2 聚合站 | 高校人才网、博士人才网、Boss/猎聘 | 补充，需去重 |
+| L3 UGC | 元宝搜索捞到的今日头条/新浪/中国农网经历帖 | 口碑/经历主源 |
+| L4 自采 | 用户投稿表单 + 人工复核 | 独有资产，质量最高 |
+
+**合规结论**：不规模化抓取小红书（协议/名誉权风险），改走「用户投稿 + 人工复核」主线。
+公众号路线已验证不通（元宝搜索通用版索引无 `mp.weixin.qq.com`）。
+
+## 三、架构约定
+
+- 三层数据：`raw`（原始快照，永不改）→ `normalized`（实体对齐后）→ `curated`（人工复核后对外）
+- 薪资必须拆成 `base_monthly × months + 年终 + 签字费 + 安家费 + 房补 + 科研启动费`，算两个标准指标：**首年现金** / **三年总包**；科研启动费不计入现金；保留 raw_text + 置信度
+- 口碑固定六轴：薪资兑现 / 工作强度 / 成长空间 / 管理氛围 / 稳定性 / 专业匹配
+- 防编造三闸门：证据句必须在原文逐字出现 + 薪资置信度分级 + 单位消歧保守（模糊标 needs_review）
+- 技术栈：Next.js + FastAPI + Postgres(pgvector) + Playwright + LLM 抽取 + Metabase（规划中，尚未搭建）
+
+## 四、关键工具与配置
+
+### 元宝搜索（腾讯云 wsa / SearchPro）
+- 域名 `wsa.tencentcloudapi.com`，Action `SearchPro`，Version `2025-05-08`，TC3-HMAC-SHA256 签名
+- 实测：general 通用版；正文 `content` 直接返回（400–2500 字）；`Freshness` 精确生效；`Cnt` 上限 50；`Industry=acad` 可用；`Site` 失效、`Mode`/`Deeplinks` 仅旗舰版
+- 客户端：`scripts/yuanbao_search.py`（`--minimal` / `--probe` / 自定义 query）
+
+### LLM 抽取后端
+- 旧版 `hunyuan.tencentcloudapi.com` 模型已全线迁移 TokenHub，TC3 签名鉴权能过但模型下线
+- 现用 OpenAI 兼容端点：`https://tokenhub.tencentmaas.com/v1` + 新 API Key + 模型 `hy3-preview`；备选 DeepSeek
+- **待办**：用户需在 `.env` 填入真实 `LLM_API_KEY`（TokenHub 或 DeepSeek）才能跑真实抽取
+
+## 五、模块清单
+
+| 文件 | 作用 | 状态 |
+|---|---|---|
+| `scripts/yuanbao_search.py` | 元宝搜索客户端 + 探针 | ✅ 跑通 |
+| `scripts/keywords.py` | 关键词矩阵 94 条（P0=27/P1=30/P2=37） | ✅ 跑通 |
+| `scripts/collect.py` | 批量采集编排（断点续跑/去重/来源统计） | ✅ 27 条 P0 全跑通 |
+| `scripts/merge_raw.py` | 从磁盘原始响应全量重建 collected/stats（防重跑覆盖丢数据） | ✅ 新增 |
+| `scripts/extract.py` | LLM 结构化抽取 → normalized JSONL | ✅ 自测 7 项全绿 + mock 管道跑通 |
+| `scripts/build_site_data.py` / `build_site.py` | 真实数据 → 前端 JSON → 自包含 HTML | ✅ 跑通 |
+| `site/index.html` | 网站（8 页面，桌面左侧导航 / 手机底部 Tab，数据内联，1735KB） | ✅ 静态 + 桌面 + 手机 390px 渲染验证通过 |
+| `scripts/deploy_site.py` | 一键重建 + 重新部署到云端同一站点（URL 不变） | ✅ 跑通（11 秒上线） |
+| 云端站点 | https://37pxoe42jt6g70ml0ax.traesite.cn（Site ID `37pxoe42jt6g70ml0ax`，所有人可见） | ✅ 已上线 |
+| `docs/元宝搜索接入报告.md` | API 接入与实测结论 | ✅ |
+| `docs/LLM抽取说明.md` | 抽取脚本使用说明 | ✅ |
+| `docs/数据源评估报告.md` | 441 条真实数据的来源分级评估 | ✅ |
+| `.env` | 密钥配置（已 gitignore） | ⚠️ LLM_API_KEY 待填 |
+| 后端 / 数据库落地 | — | ❌ 未开始 |
+
+---
+
+## 六、进展日志
+
+### 2026-12-15
+
+**对话 1 — 网站整体方案设计**
+- 做了：数据源分层、三层数据库设计（unit / job_posting / requirement / compensation / experience / reputation 等）、四个核心页面 + Offer 对比杀手功能、MVP 四周路线
+- 关键结论：核心资产是经历/口碑数据而非 JD；小红书不直接抓取，改投稿+复核；薪资拆两个标准差；口碑六轴量化；负面口碑脱敏到不可指认个人
+- 产出：对话内方案（未落文件）
+
+**对话 2 — 元宝搜索 API 接入**
+- 做了：读腾讯云文档，用用户提供的 SecretId/SecretKey 接入 SearchPro，写客户端 + 探针，跑 19 次调用全部成功
+- 踩坑：Authorization 头必须写 `Credential=`（非 `CredentialId=`）且必带 `SignedHeaders`
+- 关键结论：正文直接返回无需二次抓取；Freshness 精确生效；**公众号命中 0 条，Site 参数通用版失效**；泛化 query 能捞到真实经历帖（替代口碑主源）
+- 产出：`scripts/yuanbao_search.py`、`docs/元宝搜索接入报告.md`、`data/probe/*.json`
+
+**对话 3 — 关键词矩阵 + LLM 抽取脚本**
+- 做了：94 条关键词矩阵（9 维度）；抽取脚本实现单位消歧（19 单位别名库）、薪资口径归一、口碑六轴抽取、防编造三闸门
+- 踩坑修复：`load_pages` 相对路径 `relative_to(ROOT)` 报错（已加 `.resolve()`）；测试期望值算错（已修正 + 补一次性费用用例）；旧混元模型下线（改 TokenHub 端点）
+- 关键结论：旧混元已迁移 TokenHub，需用户自建 API Key；mock 模式可无 Key 跑通管道
+- 产出：`scripts/keywords.py`、`scripts/extract.py`、`docs/LLM抽取说明.md`、`data/queries/keywords.json`
+
+**对话 4 — 建立进展沉淀机制**
+- 做了：按用户要求创建本 `AGENTS.md`，把历次对话进展归纳归档，确立「每次对话追加进展日志」规则
+- 产出：`AGENTS.md`、项目长期记忆约定
+
+**对话 5 — 真实采集 + 数据源评估 + 网站原型**
+- 做了：写批量采集编排（断点续跑/全局去重/来源统计），跑 P0 全部 27 条关键词，返回 550 条去重后 441 条；基于真实数据做来源四级评估；做单页网站原型（5 Tab：总览/数据源评估/岗位库/薪资洞察/口碑雷达）
+- 关键结论：**公众号原文命中仍为 0**，宽泛匹配 5 条逐条核实均为牧通人才网微信招聘聚合页或新闻转载参数，公众号路线证伪；来源构成=官方83/聚合161/UGC36/待核验161；58 条含薪资数据点；requirement 维度偏少需靠抽取补
+- 踩坑修复：`collect.py` import 后未调 `load_env()` 导致密钥读不到（已补）；本地 JSON fetch 不稳，改为内联生成自包含 HTML（template.html + build_site.py）
+- 产出：`scripts/collect.py`、`scripts/build_site_data.py`、`scripts/build_site.py`、`docs/数据源评估报告.md`、`site/index.html`（自包含 550KB）、`site/template.html`、`data/raw/20261215/*`、`data/site/data.json`
+- 待办：配 LLM_API_KEY 跑真实抽取；网站接后端（Next.js+FastAPI+Postgres）；数据库落地；前端上线
+
+**对话 6 — 补充可信公众号清单 + 网站可点击详情**
+- 做了：理解修正——用户要的是「有哪些可信公众号」的关注清单，不是「API 抓到的公众号原文」（后者已证伪）。通过网络搜索核查出 6 个真实公众号（畜禽星火/国家兽医卫生/中国兽医协会/德康头条/双胞胎集团招聘/高校人才网），每个带主体、可信度分级、对博士求职价值、原文核查链接；网站新增「公众号清单」Tab，卡片可点击展开详情
+- 关键结论：畜禽星火（近百所农业院校学生公益平台，每日更新硕博人才引进公告）是兽医博士求职最直接的信息源；国家兽医卫生/中国兽医协会是官方权威号；德康头条 25-35K、双胞胎博士30-40w 是企业号真实薪资线索。清单是人工核实整理的「关注对象」，非 API 抓取内容
+- 产出：`data/site/wechat_accounts.json`、`site/template.html` 与 `site/index.html` 新增公众号页、JS 语法与内联数据均验证通过
+- 待办：如需自动获取公众号正文，需走旗舰版或众包投稿；可继续扩充公众号清单
+
+**对话 7 — 岗位库数据清洗 + 卡片可展开详情**
+- 做了：用户反馈岗位库条目是人名、简介是网页导航垃圾、卡片点不动看不到原文。重写 `build_site_data.py`：加正文清洗（去「首页>>就业工作>>正文」「作者:阅读量:」）、人话简介生成（岗位/单位/薪资/专业/地点）、噪音过滤（9 条教授个人主页标记 isNoise）；网站岗位卡片改为点击展开详情（显示原文标题/来源站点/发布日期/命中关键词/去导航正文摘要/原文链接），加「显示噪音条目」开关
+- 关键结论：441 条中有效 432 条，过滤 9 条人物主页；简介从导航垃圾变成「管培生」「博士后 · 专业:动物营养与饲料科学 · 地点:北京市海淀区」这类可读内容
+- 产出：`scripts/build_site_data.py` 重写、`site/template.html` 与 `site/index.html` 岗位页重构（774KB）
+- 待办：LLM 接入后可进一步抽取更精准的岗位字段与口碑证据句
+
+**对话 8 — 数据源补齐 + 整站布局重做（2026-12-15 晚）**
+- 背景：用户要「更新网址 / 保证数据来源 / 布局不合理再改一次」
+- 关键发现（数据侧）：原 `collected.json` 只有 19 条关键词的 441 条结果，`job_01/02/03/05/06/08`、`aca_01/02` 共 8 条**岗位主源关键词的响应文件虽在盘上，却因 collect.py 重跑覆盖而没被合并**。已修：`collect.py` 增加断点续跑的「先载入历史」逻辑；新增 `scripts/merge_raw.py`，以磁盘上每条查询响应为唯一事实来源全量重建合并层 → **27 条关键词全部入账，返回 830 条，去重 593 条**
+- 数据加工升级（`build_site_data.py` 重写）：
+  - 每条记录带完整溯源字段：`url / site / date / queryId / query / priority / gradeReason`
+  - 新增 `unit` 单位抽取（按标题贪婪匹配，聚合站站点名不冒充单位）、`kind` 类型（岗位/资讯/招生/口碑）
+  - 简介分两类并标注来源：`briefType=structured`（字段拼装）/`sentence`（正文摘句），不再把导航垃圾当简介
+  - 薪资只从正文正则提取，**附原文证据句**；按「离数字最近的口径词 + 数字后紧跟的单位说明」区分 `salary / startup / housing`，科研启动费与安家费**不计入现金**
+  - 噪音判定收紧（2-3 字人名 + 个人主页特征才算噪音，企业简称白名单），新增 `offTopic` 疑似无关过滤（30 条）
+- 网站重建（`site/template.html` 全量重写）：左侧固定导航 + 顶栏 + 7 个页面（总览 / 岗位库 / 薪资洞察 / 口碑雷达 / 关键词台账 / 数据来源 / 公众号清单），支持 `#hash` 直达；岗位库改「筛选条 + 列表 + 右侧详情抽屉（含采集元数据）」，不再用内联展开；新增「关键词台账」页（27 条关键词的返回/留存/留存率/公众号命中）与「数据来源」页（采集链路、接口参数、分级规则、字段口径、可复现命令、合规声明）
+- 当前数字：去重 593 条 → 有效 547 条（噪音 16 / 疑似无关 30）；官方 99 / 聚合 275 / UGC 46 / 待核验 127；单位 139 个；含现金薪资证据 103 条（中位 15 万）
+- 已知不足：口碑仍是关键词计数不是打分；`brief` 有部分仍从正文摘句质量一般；未标注单位的条目占比较高（标题本身无主体）；薪资证据偶有夹带导航文字
+- 产出：`scripts/merge_raw.py`（新增）、`scripts/build_site_data.py`、`site/template.html`、`site/index.html`（1342KB 自包含）、`data/raw/20261215/collected.json`+`stats.json`（重建）、`data/site/data.json`
+- 待办：LLM 抽取上线后替换规则提取；口碑六轴接证据句；把「关键词台账」扩到 P1/P2 关键词
+
+**对话 9 — 澄清来源顺位 + 公众号时间口径 + 在招窗口（2026-12-15 夜）**
+- 背景：用户问「第一个来源是搜索来源还是微信公众号」，并要求公众号给出名称、采集时间点、信息展示，且时间必须是今年（2026）到明年 6 月（2027-06）之前的最新内容
+- 结论（已确认事实）：**第一顺位是搜索接口**（元宝 SearchPro，547 条有效数据全部来自它）；**微信公众号是第二顺位，且只是人工核验清单**，接口对 mp.weixin.qq.com 命中 0 条，直接抓原文链接返回「环境异常」（本轮 web_fetch 实测），**取不到文章发布时间**
+- 做了：
+  - 「数据来源」页新增**信息采集来源顺位表**：① 搜索接口（已接入，547 条）② 微信公众号（仅清单/未接入抓取，0 条）③ 用户投稿（规划中），并附「为什么不把公众号当第一来源」的说明
+  - `wechat_accounts.json` 增结构化时间字段：`checkedAt`（核验时间 2026-12-15）、`latestArticleTitle`、`latestArticleDate`、`datePrecision`（month/year/null）、`timeliness`（fresh/standing/unknown）、`freshRule`（时效判断规则）；**取不到日期的明确写 null + 待核实，不编造**
+  - 公众号页改造：顶部 4 个 KPI（清单数 / A 级 / 时效可确认 / 待核实）+ 卡片显示名称、类型、主体、时效标签、核验时间、内容时间；展开看最近可确认内容、时效规则、核查链接
+  - 全站新增**在招窗口** `2026-01-01 ~ 2027-06-30`：每条数据算 `dateNorm / windowState(in/expired/future/unknown)`；岗位库默认只看窗口内（430 条），可切「全部时间 / 只看已过期」；窗口外打「2026 年前 · 已过期」标签；总览「最新收录」只取窗口内
+  - 每条详情抽屉新增「采集时间」（批次抓取时间），与「发布日期」分开显示——回答“信息采集的时间点”
+- 当前数字：有效 547 条中窗口内 430 / 已过期 113（2025 及更早）/ 日期未知 4；公众号 6 个（A 级 3，时效可确认 3，待核实 2，站点持续更新 1）
+- 产出：`data/site/wechat_accounts.json`（结构化时间字段）、`scripts/build_site_data.py`（时间窗口 + fetchedAt）、`site/template.html`、`site/index.html`（1411KB）
+- 待办：公众号文章发布时间若要真实获取，需换路线（人工录入/众包投稿/购买有公众号索引的搜索服务）；在招窗口的起止日期后续应改成配置项而非硬编码
+
+**对话 10 — 高质量源直采 + 每日 22:00 定时采集（2026-12-15 深夜）**
+- 背景：用户要「找几个高质量数据源，每天采集一次，每天晚上采集一次」
+- 结论：搜索接口负责「广」，新增一条「一手源直采」负责「快」——白名单站点的招聘栏目每天翻一遍，拿到的是**原站发布日期**，不必等搜索索引
+- 新增源清单 `scripts/sources.py`（11 个白名单 + 8 个已验证不可达）：哈兽研 / 上兽研 / 中国动物卫生与流行病学中心 / 中国兽医药品监察所 / 华中农大 / 山东农大 / 西北农林 / 吉林大学 / 四川农大 / **广东省人社厅事业单位招聘池** / 中国兽医协会
+- 不可达也已实测并如实记录（不假装覆盖）：农科院官网 403、高校人才网 403、科学人才网列表空壳、南京农大 DNS 失败、扬州大学 412、华南农大人事处列表 JS 渲染、浙大动科院空页、微信公众号反爬
+- 新增 `scripts/fetch_sources.py`：stdlib only（本机无 requests/bs4，全部用 urllib + 正则）；泛型 `li/tr` 块解析 + 日期从文本或 URL 兜底 + 标题清洗；兽医关键词过滤（综合高校）/ 全收（兽医类院所）/ 排除采购招标等噪音；抓正文并掐掉页头；
+  产出 `data/sources/<日期>/<源>.json`、`data/site/live.json`（按 URL 去重，记 firstSeen / lastSeen / timesSeen）、`data/site/source_health.json`
+- 新增 `scripts/run_daily.py` + `run_daily.bat`：直采 → 搜索刷新 → 建模 → 建站，日志 `logs/daily_YYYYMMDD.log`；`collect.py` 新增 `--batch` / `--force`（日报固定写累计批次 20261215，结果按 URL 去重累加，不覆盖历史）
+- 定时：Windows 计划任务「兽医求职-每日采集」每天 **22:00** 执行 `run_daily.bat`（StartWhenAvailable，电池下也跑，超时 1 小时）；Python 用 `C:\Users\84794\AppData\Local\Programs\Python\Python313\python.exe`
+- 站点改动：「数据来源」页新增**一手源直采**面板（4 个 KPI + 11 源健康表 + 不可达清单）；来源顺位表改为 4 位（①搜索 ②直采 ③公众号 ④投稿）；岗位条目与抽屉加「直采」徽标，抽屉显示首次发现时间与连续命中次数
+- 当前数字：直采 34 条并入后总有效 **581 条**（搜索 547 + 直采新增 34），窗口内 463；11/11 源首轮全部正常
+- 已知不足：吉林大学/西北农林/四川农大/中国兽医协会四个源当前产量为 0（栏目内容确实与兽医岗无关，如实标 0，不为凑数放宽）；尚缺 南京农大/扬州大学/华南农大（技术原因见不可达清单）
+
+**对话 11 — 招聘城市标签 + 省/市整合 + 城市筛选（2026-12-15 深夜）**
+- 背景：用户要展示「入职地点/城市」，按省、市维度整合并方便筛选，重点是广州、深圳
+- 新增 `scripts/geo.py`：省 → 地级市地名库（34 个省级行政区、300+ 地级市，广东 21 市全列）+ `CITY2PROV` 反查 + `FOCUS_CITIES` 重点城市
+- `build_site_data.py` 新增 `extract_geo()`，五级优先级（依据写进 `geoSource` 供核验）：
+  1) 正文明确「工作地点/工作城市/地址：」字段 → 2) 已知单位驻地映射（高校主校区/院所/企业，40+ 条）→ 3) 单位名含地名（温州大学、扬州大学）→ 4) 标题地名 → 5) 正文地名（要求出现≥2 次或落在地址句，单次擦边不算）→ 否则只到省 → 否则「未定位」，**不按省硬套省会**
+- 每条新增字段：`city / province / geoSource / geoEvidence / cityList（文中最多 5 个城市）/ multiCity`
+  多地点招聘（≥3 城市各出现≥2 次）标 `multiCity`，筛选按 `cityList` 任一命中，不只认主城市
+- 站点改动：
+  - 新增页面「**地域分布**」：4 个 KPI（已定位 / 广州 / 深圳 / 广东全省）+ 广东省内 21 市条形图 + 全国省份 TOP15 条形图 + 城市台账（条目 / 窗口内 / 一键筛选）
+  - 岗位库：新增「全部省份」「全部城市」两个下拉 + 快捷 chips（全部地区 / 广州 / 深圳 / 广东全省 / 北京 / 上海，带条数），每行标题下第一项就是 📍 城市
+  - 详情抽屉新增「入职城市」（含省份、多地点标签）与「城市依据」（识别来源 + 原文片段）
+- 当前地域分布：已定位城市 **400** 条（69%），仅到省 84 条，完全无地名 97 条（如实标注）
+  广州 21（另有 14 条把广州列为多地之一，chips 显示 35）、深圳 4（含多地 14）、广东全省 44
+- 已知不足：多校区高校（如四川农大雅安/成都、西北农林杨凌）只取主校区；「浙江大学动物科学学院」这类招聘会通知曾被正文「嘉兴」误吸（已加频次/地址句门槛，仍可能个别偏差，靠抽屉里的原文片段人工复核）
+- 产出：`scripts/geo.py`（新增）、`scripts/build_site_data.py`（extract_geo + geo 统计）、`site/template.html`（地域页 + 省市筛选 + chips）、`site/index.html`（1721KB）
+
+**对话 12 — 手机端响应式适配（2026-12-15 深夜）**
+- 背景：用户问「这个网站能适配一下手机的页面吗？最后有没有更新一下 index.md 呢文件呢？」
+- 做了什么：`site/template.html` 新增三段媒体查询，其余结构不动
+  - `@media(max-width:860px)`：`.shell` 单列 + **`align-content:start`**（不加这条时 grid 行会被 `min-height:100vh` 均分拉伸，顶部导航被撑到 175px 高，实测确认后修掉）；侧栏改**顶部横向导航**（brand 固定、`.nav` 自己横向滑动 `flex:1 1 auto;min-width:0;overflow-x:auto`）；`.toolbar` 取消 sticky、select 两列排布、chips 横向滑动；列表 `.row` 两列改单列、「原文/详情」移到底部一行；`.tb-wrap` 横向滚动 + `.tb` nowrap；链路图 `.flow` 竖排；`.drawer` 全屏；`.kpis`/`.gates` 2 列；`.pill` 允许换行
+  - `@media(max-width:480px)`：KPI 数值缩小、表格字号 11px
+  - `@media(max-width:360px)`：select 独占一行
+- 踩坑：**Chrome headless 有约 500px 最小窗口宽**，`--window-size=390` 会渲染成 375–485 CSS px 再被裁，看起来像"内容被切"，其实是假象；真机宽度只能用 iframe 模拟 → 建 `data/_mobile_preview.html`（iframe 固定 390px 宽，`?p=jobs|salary|source|geo|wechat|overview` 切页）截图核验
+- 核验结果：6 个页面在 390px 宽下 **`scrollWidth == clientWidth`（无横向溢出）**，超出右边界的只有 nav/chips/表格/抽屉这些本身可滚动的容器；桌面 1440 回归截图无变化
+- 产出：`site/template.html`（移动端 CSS）、`site/index.html`（1765KB 重建）、`data/_mobile_preview.html`（手机预览壳）、`data/_preview/m_*.png`（手机截图）
+- 关于 index.md：项目里**不存在** index.md，进展沉淀文件一直是本 `AGENTS.md`；已按规则在本文件追加本条。若之后想要一个站点/项目导读目录，需用户明确后再建，不擅自新增
+- 待办：手机端表格目前靠横向滑动（来源顺位表第 4 列要滑一下才看到），如需更好可改成卡片式；在招窗口起止日期仍是硬编码
+
+**对话 13 — 手机端导航改为「悬浮按钮 + 侧滑菜单」（2026-12-15 深夜，紧接对话 12）**
+- 背景：用户反馈顶部横向导航条"不太合适"，要求改成侧边悬浮按钮唤出菜单、选完自动收起
+- 做了什么：
+  - `site/template.html` 手机端（≤860px）**删掉顶部横条**，`.side` 改为 `position:fixed` 左侧滑出抽屉（`width:min(78vw,272px)`，`translateX(-103%)` → `body.navopen` 时归位，`.24s` 过渡，z-index 95），抽屉内恢复桌面版竖排导航（图标 + 计数 + 底部批次信息）
+  - 新增 `.navmask`（z-index 92，透明度过渡）点击即关；抽屉右上角 `.navclose`（✕）；右下角圆形悬浮按钮 `.navfab`（48px、☰、渐变蓝、z-index 80）
+  - JS（`template.html` 末尾）：`openNav/closeNav`，FAB 点击切换、点遮罩关、点 ✕ 关、点任一导航项**自动收起**、Esc 关、窗口 >860px 自动关；`openNav()` 里先 `closeDrawer()` 避免两层抽屉打架
+  - 防遮挡：滚动时给 `body` 加 `.hidenav`（700ms 无滚动后恢复），FAB 淡出；详情抽屉打开时加 `body.draweropen` 让 FAB 隐藏（否则 80 会盖住 41 的抽屉）；`.content` 底部 padding 56→96px 保证最后一条不被 FAB 压住
+- 核验（iframe 390×844 自动化）：`init navopen=false` → 点 FAB `navopen=true` → 点第 3 项 → **`navopen=false` 且标题变「地域分布」** → 再开 `true` → 点 ✕ `false`，全链路通过；桌面 1440 截图与改动前一致，FAB/✕ 均 `display:none`
+- 产出：`site/template.html`、`site/index.html`（重建，JS 经 `node --check` 通过）、`data/_mobile_preview.html` 增加 `nav=1`（自动点开菜单）与 `h=`（iframe 高度）参数、`data/_preview/m_fab.png`、`m_nav.png`
+- 待办：无新增；对话 12 的待办继续有效（手机表格横向滑动、在招窗口硬编码）
+
+**对话 14 — 手机端页面构造重做：底部 Tab + 筛选弹层 + 紧凑列表（2026-12-15 深夜）**
+- 背景：用户反馈「手机端整个页面构造还是不太合理」，要求改造。先截图核对现状，定位三处硬伤：① 岗位库筛选条全展开占首屏约 340px，第一条数据要滑到 ~600px 才出现；② 顶栏「标题 + 副标题 + 两个胶囊」重复占高；③ 列表是桌面缩水版（标题+元信息+摘要+标签四段），扫读效率低
+- 用户选定方向（AskUserQuestion）：底部 Tab 栏 / 筛选折叠成按钮 + 底部弹层 / 列表紧凑三行
+- 做了什么（`site/template.html`）：
+  - **底部 Tab 栏** `.tabbar`：总览 ▦ / 岗位 ☰ / 地域 ◎ / 更多 ⋯，fixed bottom + `env(safe-area-inset-bottom)`；「更多」打开原侧滑抽屉（8 页全量 + 批次信息）；`go()` 里同步高亮，非总览/岗位/地域的页面统一算「更多」；**删除右下角悬浮按钮 `.navfab` 及其滚动隐藏逻辑**
+  - **筛选折叠**：`.toolbar` 内加 `.jobbar`（搜索框 + `筛选` 按钮，按钮带已选条件数徽标）+ `.fpanel`（原 6 个 select、来源 seg、3 个勾选、窗口提示、「重置 / 查看 N 条结果」）；桌面端 `.jobbar`/`.fpanel` 用 `display:contents` 摊平回原 flex 行（桌面布局零改动），手机端 `.fpanel` 变 `position:fixed` 底部弹层（`translateY(103%)` → `body.filtersopen` 归位，z 96），配 `.fmask` 遮罩
+  - **列表紧凑三行**：标题 `-webkit-line-clamp:2`；元信息只留「📍城市 · 单位 · 日期」，站点/关键词/正文字数加 `.m-hide` 手机端隐藏；隐藏正文摘要（改到详情看）；右侧「原文 ↗ / 详情 ›」换成箭头 `›`（桌面仍显示原文与详情）
+  - **顶栏压成一行**：标题省略号 + 单个「条数」胶囊，副标题 `display:none`；`.content` 底部留白 96px 避开 Tab 栏
+  - **详情抽屉**：全屏 + 底部固定操作条 `.dfoot`（打开原文核验 / 返回列表），抽屉内原按钮手机端隐藏；标题 2 行截断
+  - **来源顺位表**（`.tb-prio`）：手机端卡片标题改用「来源类型」，圈号 ①②③④ 缩成右上角小徽标，避免出现只有「①」的裸标题
+- 踩坑：**`.tabbar` 初始 z-index 34 大于 `.toolbar`(sticky, z 20) 叠层上下文，导致筛选弹层底部的「重置 / 查看 N 条结果」被 Tab 栏压住**（弹层里所有 z-index 都在 toolbar 上下文内生效）；把 `.tabbar` 降到 z-index 10 后修复
+- 踩坑：**Chrome headless 的 `--virtual-time-budget` 不推进 CSS transition**，诊断里 `body.filtersopen .fpanel` 的计算 transform 一直停在 translateY(103%)、看起来像"弹层没打开"；在 harness 里注入 `*{transition:none!important}` 后测量才拿到最终态
+- 踩坑：**file:// 下 iframe 的 `contentDocument` 是 null**（跨源），诊断脚本直接读子页面会报错，Chrome 需加 `--allow-file-access-from-files`
+- 核验（390×844 iframe + Chrome headless 自动化）：
+  - 8 个页面 `docScrollWidth == clientWidth`（375/375），无横向溢出；`.tabbar` 恒为 56px 高、贴底；当前页高亮正确（台账/薪资/来源/公众号/口碑 → 「更多」）
+  - 首条岗位从 ~600px 提升到 **224px**（首屏可见 4–5 条）；筛选弹层打开后 `fpanel=0,490 390x354`、按钮完整可见；`筛选` 徽标联动（选「广东省」+「折叠重复」→ `fCount=2`、`查看 30 条结果`、`resCount` 同为 30 条）
+  - 详情抽屉 `draweropen=true`、底部固定两条按钮可见；侧滑菜单 `sheetTransform=none` 正常滑出
+  - 桌面 1440 回归：工具栏仍是一整行（搜索 + 来源 + 5 个 select + 勾选 + 窗口提示），列表右侧「原文 ↗ / 详情 ›」均恢复，无 Tab 栏/筛选按钮
+- 产出：`site/template.html`、`site/index.html`（1735KB 重建，内联 JS 经 `node --check` 通过）、`data/_mobile_preview.html`（改为 `p/h/act/diag` 参数 + 注入禁用 transition + 输出布局诊断）、`data/_preview/f_*.png`、`y_*.png`、`z_*.png`
+- 已知不足：`preview` 诊断靠 iframe，真机 iOS Safari 的 `100dvh` 与安全区留白需真机再确认；口碑页六轴仍是关键词计数；在招窗口起止日期仍硬编码
+- 待办：如需更省空间的列表，可把 tags 行也收进详情；公众号清单页可考虑加「按类型筛选」
+
+**对话 15 — 云端部署上线 + 一键更新脚本（2026-12-16 凌晨）**
+- 背景：用户要求先部署，并问「部署完还能不能同步改、改完自动更新」
+- 结论：云端发布的是**部署那一刻的快照**，平台不会监听本地文件变化，**不会自动同步**；替代方案是「改完跑一条命令 → 自动重建 + 重新部署到同一站点」，URL 不变
+- 部署（trae-deploy CLI，StaticWeb）：
+  - 站点名「兽医博士求职信息站」，Site ID `37pxoe42jt6g70ml0ax`，**所有人可见（public）**
+  - 访问地址：**https://37pxoe42jt6g70ml0ax.traesite.cn**
+  - 首次部署 `dep_6b21654720280d37722eb2b2`（8 秒）、验证部署 `dep_6b21657f02dd25b29c91873f`（11 秒），均 status=9 成功、release_status=1 在线；线上 HTTP 200、1,777,228 字节、标题「兽医博士就业情报站」
+  - 上传内容只有 `public/index.html`（自包含 1.7MB），**不含** `template.html` 源码、`.env` 密钥、`data/raw` 原始数据
+- 新增 `scripts/deploy_site.py`：`python scripts/deploy_site.py` 一条命令完成「build_site.py 重建 → 临时目录 public/index.html → deployments create → wait 到上线 → 打印地址」，Site ID 与 URL 写死在脚本顶部常量
+- 踩坑：**Python subprocess 用列表形式调 `cmd.exe /d /s /c` 会报「exe 不是内部或外部命令」**——cmd 的 /s /c 语法要求整个命令再包一层引号，改为 `shell=True` + `cmd.exe /d /s /c ""<exe>" <args>"` 字符串形式后正常
+- 待办：`.env` 里的 LLM_API_KEY 仍未填；网站数据更新仍需跑每日采集后再 `deploy_site.py`；如要「采集完自动部署」，可把 `deploy_site.py` 追加到 `run_daily.py` 末尾（当前未启用，避免每天自动公开发布）

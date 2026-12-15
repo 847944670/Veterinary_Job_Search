@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>兽医博士就业情报站</title>
+<style>
+:root{
+  --bg:#f4f6fa; --panel:#fff; --ink:#151c2c; --ink2:#3d4a5e; --sub:#6b7789; --line:#e3e8f0;
+  --brand:#1f6feb; --brand-2:#1a4fa0; --soft:#eaf2ff;
+  --official:#0f9d58; --agg:#e08e0b; --ugc:#7c5cf0; --other:#8b97a8; --red:#d93a3a;
+  --r:12px; --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+html{overflow-x:clip}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+/* ---------- 布局骨架 ---------- */
+.shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.side{background:#0f1622;color:#c9d3e2;display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;padding:20px 14px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px 18px;border-bottom:1px solid #1e2836}
+.brand .ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#2f7df6,#1a4fa0);
+  display:flex;align-items:center;justify-content:center;font-size:17px}
+.brand b{color:#fff;font-size:15px;display:block;letter-spacing:.3px}
+.brand span{font-size:11px;color:#7d8ba0}
+.brand em{font-size:11px;color:#7d8ba0;font-style:normal}
+.nav{margin-top:16px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.nav a{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;
+  color:#aab6c8;text-decoration:none;font-size:13px;cursor:pointer;transition:.14s}
+.nav a:hover{background:#18212f;color:#e6edf7}
+.nav a.on{background:#1d4ed8;color:#fff;font-weight:600}
+.nav a .ic2{width:16px;text-align:center;font-size:13px;opacity:.9}
+.nav a .cnt{margin-left:auto;font-size:11px;color:#7d8ba0;background:#1a2433;padding:1px 6px;border-radius:20px}
+.nav a.on .cnt{background:rgba(255,255,255,.22);color:#fff}
+.side-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid #1e2836;font-size:11px;
+  color:#6d7a8d;line-height:1.7}
+.side-foot b{color:#93a2b8;font-weight:600}
+.navmask,.navclose{display:none}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:15;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:16px 32px;display:flex;align-items:flex-end;
+  justify-content:space-between;gap:16px;flex-wrap:wrap}
+.top h1{font-size:19px;letter-spacing:-.2px}
+.top p{font-size:12px;color:var(--sub);margin-top:3px}
+.top .right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;
+  padding:5px 10px;border-radius:20px;background:var(--soft);color:var(--brand-2)}
+.pill.g{background:#e7f6ed;color:#0b7a43}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.content{padding:24px 32px 72px;max-width:1420px;width:100%}
+.page{display:none}.page.on{display:block}
+/* ---------- 通用块 ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow)}
+.kpi .k{font-size:12px;color:var(--sub);display:flex;justify-content:space-between;align-items:center}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.8px;margin:6px 0 2px}
+.kpi .d{font-size:11px;color:var(--sub)}
+.kpi .d a{color:var(--brand);text-decoration:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;
+  box-shadow:var(--shadow);margin-bottom:16px}
+.panel>h3{font-size:14px;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.panel>h3 .bar{width:3px;height:14px;border-radius:2px;background:var(--brand)}
+.panel .hint{font-size:11px;color:var(--sub);margin-bottom:14px}
+.panel .hint a{color:var(--brand);text-decoration:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.grid21{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.note{background:var(--soft);border:1px solid #d3e4ff;border-radius:10px;padding:12px 15px;
+  font-size:12px;color:#15426f;line-height:1.75;margin-bottom:16px}
+.note b{color:#0d3357}
+.note.warn{background:#fff9ec;border-color:#f2dfae;color:#7a5a05}
+.note.warn b{color:#5f4602}
+/* 条形图 */
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px}
+.bar-row .bl{width:152px;text-align:right;color:var(--sub);flex-shrink:0;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.row .meta .geo{color:#1a4fbf;font-weight:600}
+.bar-track{flex:1;background:#f1f4f9;border-radius:5px;height:16px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;min-width:6px}
+.bar-row .bv{width:40px;color:var(--ink2);font-weight:600;text-align:right}
+/* 闸门 */
+.gates{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.gate{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fcfdff}
+.gate .t{font-size:11px;color:var(--sub);display:flex;justify-content:space-between}
+.gate .n{font-size:19px;font-weight:700;margin-top:4px}
+.gate .n small{font-size:11px;font-weight:500;color:var(--sub)}
+.gate .desc{font-size:10.5px;color:var(--sub);margin-top:4px;line-height:1.5}
+.gate .track{height:4px;background:#eef2f7;border-radius:4px;margin-top:8px;overflow:hidden}
+.gate .track i{display:block;height:100%;background:var(--official);border-radius:4px}
+/* 列表条目 */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:12px 0;border-top:1px solid var(--line);
+  cursor:pointer}
+.row:first-child{border-top:none}
+.row:hover{background:#fafcff}
+.row .ttl{font-weight:600;font-size:13.5px;line-height:1.45}
+.row .ttl a{text-decoration:none}
+.row .ttl a:hover{color:var(--brand);text-decoration:underline}
+.row .meta{font-size:11.5px;color:var(--sub);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.row .meta .sp{color:#c3ccd9}
+.row .brief{font-size:12px;color:var(--ink2);margin-top:5px;line-height:1.6}
+.row .side2{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;
+  padding:2px 7px;border-radius:5px;white-space:nowrap}
+.tag.official{background:#e7f6ed;color:#0b7a43}
+.tag.aggregator{background:#fdf3e2;color:#9a6200}
+.tag.ugc{background:#f1ecff;color:#5b3bc4}
+.tag.other{background:#f0f3f7;color:#64748b}
+.tag.soft{background:var(--soft);color:var(--brand-2)}
+.tag.sal{background:#fdecec;color:var(--red)}
+.tag.warn{background:#fff4e5;color:#96620a}
+.tag.ghost{background:#f7f9fc;color:var(--sub);border:1px solid var(--line)}
+.tag.direct{background:#e8f0ff;color:#1a4fbf;border:1px solid #cbdcff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 12px}
+.chip{font-size:12px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:#fff;
+  color:var(--ink2);cursor:pointer;transition:.15s}
+.chip:hover{border-color:#b9c8e6;background:#f7faff}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.chip b{font-weight:700;margin-left:4px}
+.geo-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+@media(max-width:1100px){.geo-grid{grid-template-columns:1fr}}
+.link-mini{font-size:11.5px;font-weight:600;color:var(--brand);text-decoration:none;
+  display:inline-flex;align-items:center;gap:3px}
+.link-mini:hover{text-decoration:underline}
+/* 筛选条 */
+.toolbar{position:sticky;top:65px;z-index:12;background:#fff;border:1px solid var(--line);
+  border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow);margin-bottom:14px;
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toolbar input[type=search],.toolbar select{border:1px solid var(--line);border-radius:8px;
+  padding:8px 10px;font-size:12.5px;background:#fff;color:var(--ink);outline:none}
+.toolbar input[type=search]{flex:1;min-width:200px}
+.toolbar input[type=search]:focus,.toolbar select:focus{border-color:var(--brand);
+  box-shadow:0 0 0 3px rgba(31,111,235,.12)}
+.seg{display:inline-flex;background:#f2f5fa;border-radius:8px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;padding:6px 11px;border-radius:6px;font-size:12px;
+  color:var(--sub);cursor:pointer;font-weight:600}
+.seg button.on{background:#fff;color:var(--brand-2);box-shadow:0 1px 2px rgba(16,24,40,.1)}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--sub);cursor:pointer}
+.result-meta{font-size:12px;color:var(--sub);margin:0 2px 10px;display:flex;
+  justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pager{display:flex;gap:6px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.pager button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 11px;
+  font-size:12px;color:var(--sub);cursor:pointer}
+.pager button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+/* 详情抽屉 */
+.drawer-mask{position:fixed;inset:0;background:rgba(15,22,34,.32);opacity:0;pointer-events:none;
+  transition:.2s;z-index:40}
+.drawer-mask.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:min(560px,94vw);background:#fff;z-index:41;
+  transform:translateX(102%);transition:transform .24s cubic-bezier(.4,0,.2,1);display:flex;
+  flex-direction:column;box-shadow:-12px 0 40px rgba(16,24,40,.16)}
+.drawer.on{transform:none}
+.drawer header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;
+  align-items:flex-start}
+.drawer header .ttl{font-size:15px;font-weight:700;line-height:1.45;flex:1}
+.drawer .close{border:none;background:#f2f5fa;width:28px;height:28px;border-radius:7px;
+  cursor:pointer;color:var(--sub);font-size:14px;flex-shrink:0}
+.drawer .body{padding:18px 20px 40px;overflow:auto}
+.dsec{margin-bottom:18px}
+.dsec .lbl{font-size:11px;font-weight:700;color:var(--brand-2);letter-spacing:.4px;
+  text-transform:uppercase;margin-bottom:7px}
+.kv{display:grid;grid-template-columns:78px 1fr;gap:6px 10px;font-size:12.5px}
+.kv .k{color:var(--sub)}
+.kv .v{color:var(--ink);word-break:break-word}
+.quote{background:#fbfcfe;border-left:3px solid var(--brand);border-radius:0 8px 8px 0;
+  padding:10px 12px;font-size:12.5px;color:var(--ink2);line-height:1.8;
+  max-height:220px;overflow:auto;white-space:pre-wrap}
+.quote.ev{border-left-color:var(--red);background:#fffafa}
+.prov{background:#f7f9fc;border:1px dashed #d5deea;border-radius:9px;padding:11px 13px;
+  font-size:11.5px;color:var(--sub);line-height:1.85}
+.prov code{background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 5px;
+  font-size:11px;color:var(--ink2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;
+  font-size:12.5px;font-weight:600;text-decoration:none;background:var(--brand);color:#fff;border:none;cursor:pointer}
+.btn:hover{background:var(--brand-2)}
+.btn.ghost{background:#fff;color:var(--brand);border:1px solid #bcd5ff}
+.btn.ghost:hover{background:var(--soft)}
+/* 表格 */
+table.tb{width:100%;border-collapse:collapse;font-size:12.5px}
+table.tb th{text-align:left;font-size:11px;color:var(--sub);font-weight:600;padding:8px 10px;
+  border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;white-space:nowrap}
+table.tb td{padding:9px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}
+table.tb tr:hover td{background:#fafcff}
+table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tb-wrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:9px}
+/* 公众号 */
+.wx-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.wx-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+  overflow:hidden;transition:.16s}
+.wx-card:hover{border-color:#b9d3ff}
+.wx-head{padding:16px 18px;display:flex;gap:12px;cursor:pointer;align-items:flex-start}
+.wx-badge{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:700;font-size:16px;flex-shrink:0}
+.wx-badge.A{background:var(--official)}.wx-badge.B{background:var(--brand)}.wx-badge.C{background:var(--agg)}
+.wx-name{font-weight:700;font-size:14.5px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.wx-owner{font-size:11px;color:var(--sub);margin-top:4px;line-height:1.55}
+.wx-arrow{color:var(--sub);font-size:12px;transition:.2s;margin-left:auto;flex-shrink:0}
+.wx-card.open .wx-arrow{transform:rotate(90deg)}
+.wx-body{display:none;padding:0 18px 18px;border-top:1px solid var(--line)}
+.wx-card.open .wx-body{display:block}
+.wx-sec{margin-top:13px}
+.wx-sec .lbl{font-size:10.5px;font-weight:700;color:var(--brand-2);letter-spacing:.4px;margin-bottom:4px}
+.wx-sec .txt{font-size:12px;line-height:1.75;color:var(--ink2)}
+.wx-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.wx-tag{background:#f4f7fb;border:1px solid var(--line);border-radius:5px;padding:2px 7px;
+  font-size:10.5px;color:var(--sub)}
+/* 链路图 */
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.flow .step{flex:1;min-width:150px;background:#fbfcfe;border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;position:relative}
+.flow .step:not(:last-child){margin-right:22px}
+.flow .step:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:50%;
+  transform:translateY(-50%);color:#b9c4d3;font-size:14px}
+.flow .step .n{font-size:10.5px;color:var(--brand);font-weight:700;letter-spacing:.5px}
+.flow .step .t{font-size:13px;font-weight:700;margin:3px 0}
+.flow .step .d{font-size:11px;color:var(--sub);line-height:1.6}
+.empty{text-align:center;color:var(--sub);padding:44px;font-size:13px}
+/* 移动端结构件：桌面端透明化或隐藏，手机端才成形 */
+.jobbar{display:contents}
+.fpanel{display:contents}
+.filterbtn,.fhead,.ffoot,.fmask,.tabbar,.dfoot{display:none}
+.row .go-arrow{display:none}
+@media (max-width:1180px){
+  .kpis,.gates{grid-template-columns:repeat(2,1fr)}
+  .grid2,.grid21{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  /* 骨架：侧栏改为「悬浮按钮 → 左侧滑出菜单」，正文单列 */
+  .shell{grid-template-columns:minmax(0,1fr);align-content:start}
+  .side{position:fixed;left:0;top:0;bottom:0;height:100%;width:min(78vw,272px);
+    flex-direction:column;align-items:stretch;gap:0;padding:16px 12px;
+    transform:translateX(-103%);transition:transform .24s cubic-bezier(.4,0,.2,1);
+    z-index:95;box-shadow:6px 0 26px rgba(8,18,34,.3);overflow-y:auto;overflow-x:hidden}
+  body.navopen .side{transform:none}
+  .side::-webkit-scrollbar{display:none}
+  .brand{border-bottom:1px solid #1e2836;padding:0 4px 14px;gap:9px}
+  .brand .ic{width:32px;height:32px;font-size:16px;border-radius:9px}
+  .brand b{font-size:14px}
+  .brand em{display:block}
+  .nav{flex-direction:column;margin-top:12px;gap:3px;overflow:visible;padding-bottom:0}
+  .nav a{padding:11px 12px;font-size:13.5px;border-radius:9px}
+  .nav a .ic2{display:block}
+  .nav a .cnt{display:inline-block}
+  .side-foot{display:block;margin-top:18px;padding:12px 4px 0}
+
+  /* 遮罩 */
+  .navmask{display:block;position:fixed;inset:0;background:rgba(6,14,26,.46);
+    z-index:92;opacity:0;pointer-events:none;transition:opacity .2s}
+  body.navopen .navmask{opacity:1;pointer-events:auto}
+  body.navopen{overflow:hidden}
+
+  /* 抽屉里的关闭按钮 */
+  .navclose{display:flex;position:absolute;right:8px;top:10px;width:30px;height:30px;
+    align-items:center;justify-content:center;border:none;border-radius:8px;
+    background:#1a2433;color:#9aa8bc;font-size:13px;cursor:pointer}
+  .navclose:active{background:#22303f}
+
+  /* 顶栏：压成一行（标题 + 条数），副标题在手机上不占屏 */
+  .top{position:static;padding:10px 12px;align-items:center;gap:8px;flex-wrap:nowrap}
+  .top>div:first-child{flex:1;min-width:0}
+  .top h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top p{display:none}
+  .top .right{flex-shrink:0;flex-wrap:nowrap;gap:5px}
+  .top .right .pill:last-child{display:none}
+  .pill{font-size:10px;padding:3px 8px;max-width:100%;white-space:nowrap}
+  .content{padding:10px 12px calc(96px + env(safe-area-inset-bottom));max-width:100%}
+
+  /* 岗位库：常驻「搜索框 + 筛选按钮」，其余条件收进底部弹层 */
+  .toolbar{position:sticky;top:0;z-index:20;padding:8px;gap:0;border-radius:10px;
+    box-shadow:0 6px 18px -10px rgba(16,32,64,.4)}
+  .jobbar{display:flex;flex:1 1 100%;align-items:center;gap:8px}
+  .toolbar input[type=search]{flex:1 1 auto;min-width:0;width:auto;height:38px;font-size:13px}
+  .filterbtn{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;height:38px;
+    padding:0 12px;border:1px solid var(--line);border-radius:9px;background:#fff;
+    font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer}
+  .filterbtn b{min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--brand);
+    color:#fff;font-size:10.5px;display:inline-flex;align-items:center;justify-content:center}
+  .filterbtn b.zero{display:none}
+  .fpanel{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:96;flex-wrap:wrap;
+    gap:9px 8px;background:#fff;border-radius:16px 16px 0 0;
+    padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+    max-height:88vh;overflow-y:auto;transform:translateY(103%);
+    transition:transform .26s cubic-bezier(.4,0,.2,1);box-shadow:0 -12px 40px rgba(10,22,44,.24)}
+  body.filtersopen .fpanel{transform:none}
+  .fhead{display:flex;flex:1 1 100%;align-items:center;justify-content:space-between;
+    font-size:14.5px;font-weight:700;padding-bottom:2px}
+  .fhead button{border:none;background:#f2f5fa;width:28px;height:28px;border-radius:8px;
+    color:var(--sub);font-size:13px;cursor:pointer}
+  .fpanel select{flex:1 1 calc(50% - 4px);min-width:0;max-width:100%;font-size:12.5px;
+    padding:9px 8px;text-overflow:ellipsis}
+  .fpanel .seg{flex:1 1 100%;flex-wrap:nowrap;overflow:visible;justify-content:space-between}
+  .fpanel .seg button{flex:1;padding:7px 2px;font-size:11.5px;white-space:nowrap}
+  .fpanel .chk{flex:0 0 auto;font-size:12.5px}
+  .fpanel .pill{flex:1 1 100%;justify-content:flex-start;text-align:left;white-space:normal;
+    line-height:1.6;font-size:11px}
+  .ffoot{display:flex;flex:1 1 100%;gap:8px;margin-top:3px}
+  .ffoot button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);
+    background:#fff;color:var(--ink2);font-size:13px;font-weight:700;cursor:pointer}
+  .ffoot button.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+  .fmask{display:block;position:fixed;inset:0;background:rgba(10,18,32,.42);z-index:93;
+    opacity:0;pointer-events:none;transition:opacity .2s}
+  body.filtersopen .fmask{opacity:1;pointer-events:auto}
+  body.filtersopen{overflow:hidden}
+
+  /* 快捷筛选 chips：换行显示，不用左右滑 */
+  .chips{gap:6px;flex-wrap:wrap;overflow:visible;margin:-2px 0 10px}
+  .chip{flex:0 0 auto;font-size:11.5px;padding:5px 10px}
+
+  /* 卡片与面板 */
+  .kpis{gap:9px;margin-bottom:12px}
+  .kpi{padding:11px 12px}
+  .kpi .v{font-size:21px;margin:3px 0 1px}
+  .kpi .k{font-size:10.5px;gap:5px;flex-wrap:wrap}
+  .kpi .d{font-size:10px;line-height:1.5}
+  .panel{padding:12px;margin-bottom:11px;border-radius:10px}
+  .panel>h3{font-size:13px}
+  .panel .hint{font-size:10.5px}
+  .note{font-size:11.5px;padding:10px 12px;line-height:1.7}
+  .gates{gap:8px}
+  .gate{padding:10px}
+
+  /* 列表：紧凑三行（标题 2 行 + 城市/单位/日期 + 标签），摘要只在详情里看 */
+  .m-hide{display:none!important}
+  .row{grid-template-columns:1fr auto;gap:8px;padding:12px 2px;align-items:start}
+  .row:hover{background:transparent}
+  .row .ttl{font-size:13.5px;line-height:1.42;display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;overflow:hidden}
+  .row .meta{font-size:11px;gap:4px;margin-top:5px}
+  .row .meta .geo{font-weight:700}
+  .row .brief{display:none}
+  .row .side2{align-self:center;align-items:center;justify-content:center}
+  .row .detail-hint{display:none}
+  .row .go-arrow{display:block;color:#b7c2d1;font-size:17px;line-height:1}
+  .row .tag{font-size:10.5px;padding:2px 6px}
+  .result-meta{font-size:11px;margin:0 2px 8px;line-height:1.55}
+
+  /* 图表与表格 */
+  .bar-row{font-size:11.5px;gap:8px;margin-bottom:7px}
+  .bar-row .bl{width:92px;font-size:11px}
+  .bar-row .bv{width:30px;font-size:11px}
+  /* 表格：手机上整表改成卡片堆叠，不再需要左右滑动 */
+  .tb-wrap{overflow:visible;max-height:none!important;border:none;border-radius:0}
+  .tb{display:block;min-width:0;width:100%;white-space:normal;font-size:12px}
+  .tb thead{display:none}
+  .tb tbody{display:block}
+  .tb tr{display:block;border:1px solid var(--line);border-radius:10px;background:#fff;
+    padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,35,70,.04)}
+  .tb td{display:flex;align-items:flex-start;gap:10px;padding:3px 0;border:none;
+    white-space:normal;word-break:break-word;text-align:left;line-height:1.55}
+  .tb td::before{content:attr(data-l);flex:0 0 72px;color:var(--sub);font-size:10.5px;line-height:1.7}
+  .tb td:empty{display:none}
+  .tb td:first-child{display:block;font-weight:700;font-size:13px;padding:0 0 6px;
+    margin-bottom:5px;border-bottom:1px dashed var(--line)}
+  .tb td:first-child::before{display:none}
+  .tb td.num{justify-content:flex-start}
+  /* 来源顺位表：标题用「来源类型」，圈号缩成右上角小徽标 */
+  .tb-prio tr{position:relative}
+  .tb-prio td:nth-child(1){display:block;position:absolute;right:12px;top:11px;padding:0;
+    border:none;margin:0;font-size:13px;color:var(--sub)}
+  .tb-prio td:nth-child(2){display:block;font-weight:700;font-size:13px;padding:0 24px 6px 0;
+    margin-bottom:5px;border-bottom:1px dashed var(--line)}
+  .tb-prio td:nth-child(2)::before{display:none}
+  .kv{grid-template-columns:72px 1fr;font-size:12px}
+
+  /* 链路图竖排 */
+  .flow{flex-direction:column}
+  .flow .step{min-width:0;width:100%}
+  .flow .step:not(:last-child){margin-right:0;margin-bottom:18px}
+  .flow .step:not(:last-child)::after{right:50%;top:auto;bottom:-15px;transform:translateX(50%)}
+
+  /* 详情抽屉：全屏 + 底部固定操作条 */
+  .drawer{width:100vw;height:100dvh;border-radius:0}
+  .drawer header{padding:12px 14px}
+  .drawer header .ttl{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;overflow:hidden}
+  .drawer .body{padding:14px 14px 18px}
+  .dfoot{display:flex;flex-shrink:0;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);background:#fff}
+  .dfoot .btn{flex:1;justify-content:center;font-size:12.5px;padding:10px}
+  .wx-grid{grid-template-columns:1fr}
+  .geo-grid{grid-template-columns:1fr}
+
+  /* 底部 Tab 栏（8 个页面靠它进，不再用悬浮按钮）；z-index 必须低于筛选弹层所在的
+     .toolbar(20) 叠层上下文，否则弹层底部的「查看/重置」会被 Tab 栏压住 */
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;
+    background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+    box-shadow:0 -2px 16px rgba(16,30,60,.08)}
+  .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+    border:none;background:transparent;padding:3px 0;color:var(--sub);
+    font-size:10.5px;font-weight:600;cursor:pointer}
+  .tabbar button i{font-size:17px;font-style:normal;line-height:1.15}
+  .tabbar button.on{color:var(--brand)}
+}
+@media (max-width:480px){
+  .kpi .v{font-size:19px}
+  .top .right .pill{font-size:9.5px;padding:3px 7px}
+  .tb{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <button class="navclose" id="navClose" aria-label="关闭菜单">✕</button>
+    <div class="brand">
+      <div class="ic">🐾</div>
+      <div><b>兽医博士就业情报</b><em>真实采集 · 可逐条核验</em></div>
+    </div>
+    <nav class="nav" id="nav">
+      <a class="on" data-page="overview"><span class="ic2">▤</span>总览<span class="cnt" id="nOverview">—</span></a>
+      <a data-page="jobs"><span class="ic2">☰</span>岗位库<span class="cnt" id="nJobs">—</span></a>
+      <a data-page="geo"><span class="ic2">◎</span>地域分布<span class="cnt" id="nGeo">—</span></a>
+      <a data-page="salary"><span class="ic2">¥</span>薪资洞察<span class="cnt" id="nSalary">—</span></a>
+      <a data-page="reputation"><span class="ic2">◎</span>口碑雷达<span class="cnt" id="nRep">—</span></a>
+      <a data-page="ledger"><span class="ic2">⌕</span>关键词台账<span class="cnt" id="nKw">—</span></a>
+      <a data-page="source"><span class="ic2">⛭</span>数据来源<span class="cnt">规则</span></a>
+      <a data-page="wechat"><span class="ic2">✉</span>公众号清单<span class="cnt" id="nWx">—</span></a>
+    </nav>
+    <div class="side-foot">
+      批次 <b id="fBatch">—</b><br>
+      采集 <b id="fTime">—</b><br>
+      <span id="fSnap">—</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1 id="pageTitle">全景总览</h1>
+        <p id="pageSub">数据来自元宝搜索 SearchPro 真实采集，每条都可点回原文</p>
+      </div>
+      <div class="right">
+        <span class="pill g"><span class="dot"></span><span id="topCount">—</span> 条有效数据</span>
+        <span class="pill">原文链接 <b id="topLinkRate">—</b></span>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- ============ 总览 ============ -->
+      <section class="page on" id="p-overview">
+        <div class="kpis">
+          <div class="kpi"><div class="k">有效数据<span class="tag ghost">已过滤噪音</span></div>
+            <div class="v" id="k1">—</div><div class="d">去重后 <b id="k1d">—</b> 条，原始返回 <b id="k1raw">—</b> 条</div></div>
+          <div class="kpi"><div class="k">官方一手来源<span class="tag official">最高权重</span></div>
+            <div class="v" id="k2">—</div><div class="d">高校人事处 / 农科院 / 政府平台</div></div>
+          <div class="kpi"><div class="k">含薪资证据<span class="tag sal">可核对</span></div>
+            <div class="v" id="k3">—</div><div class="d">正文里的薪资原句，附来源链接</div></div>
+          <div class="kpi"><div class="k">覆盖单位<span class="tag soft">去重</span></div>
+            <div class="v" id="k4">—</div><div class="d">按标题抽取的招聘主体</div></div>
+        </div>
+
+        <div class="note">
+          <b>数据来源承诺：</b>本站所有数字都来自 <b>腾讯云元宝搜索 SearchPro</b> 的返回结果快照（批次 <span id="noteBatch">—</span>），
+          不做人工编造、不做推算填充。每条记录都保留 <b>原文网址 / 来源站点 / 发布日期 / 命中关键词</b>，
+          在「岗位库」点开任意条目、或在「关键词台账」核对任一关键词，都能直接走回原文。
+        </div>
+
+        <div class="panel">
+          <h3><span class="bar"></span>数据质量闸门</h3>
+          <div class="hint">四项可量化指标，反映这批数据“能不能用”，缺口不做美化</div>
+          <div class="gates" id="gates"></div>
+        </div>
+
+        <div class="grid2">
+          <div class="panel"><h3><span class="bar"></span>来源分级构成</h3>
+            <div class="hint">按站点性质自动分级，<a href="#" data-goto="source">规则见「数据来源」</a></div>
+            <div id="gradeBars"></div></div>
+          <div class="panel"><h3><span class="bar"></span>信息维度分布</h3>
+            <div class="hint">按命中的关键词所在维度归类，一条数据只归一个主维度</div>
+            <div id="catBars"></div></div>
+        </div>
+
+        <div class="grid2">
+          <div class="panel"><h3><span class="bar"></span>招聘主体 Top 10</h3>
+            <div class="hint">点击任意单位 → 直接筛出它的全部条目</div>
+            <div id="unitBars"></div></div>
+          <div class="panel"><h3><span class="bar"></span>采集来源站点 Top 10</h3>
+            <div class="hint">同一来源站点反复出现，说明它是这个领域的主阵地</div>
+            <div id="siteBars"></div></div>
+        </div>
+
+        <div class="panel">
+          <h3><span class="bar"></span>最新收录</h3>
+          <div class="hint">按发布日期倒序，点任意条目查看原文与采集元数据</div>
+          <div class="rows" id="latestRows"></div>
+        </div>
+      </section>
+
+      <!-- ============ 地域分布 ============ -->
+      <section class="page" id="p-geo">
+        <div class="note">
+          <b>城市是怎么来的：</b>每条招聘按「正文明确写了工作地点 → 单位驻地/单位名地名 → 标题地名 → 正文地名频次」的优先级定位，
+          依据写在详情抽屉里可核验；一条都定位不出来的标「未定位」，不按省份硬套到省会。
+          <b>广东、广州、深圳优先展示。</b>点任意条形或城市名可直接跳到岗位库筛选。
+        </div>
+        <div class="kpis" id="geoKpis"></div>
+        <div class="geo-grid">
+          <div class="panel"><h3><span class="bar"></span>广东省内城市</h3>
+            <div class="hint">广东 21 个地级市全列，产量为 0 也照实显示</div>
+            <div id="gdBars"></div></div>
+          <div class="panel"><h3><span class="bar"></span>全国省份（TOP 15）</h3>
+            <div class="hint">按条目数排序；点省份看该省岗位</div>
+            <div id="provBars"></div></div>
+        </div>
+        <div class="panel"><h3><span class="bar"></span>城市台账</h3>
+          <div class="hint">主城市 + 在招窗口内条数；多地点招聘按主城市归一条，筛「城市」时按任一行程城市命中</div>
+          <div class="tb-wrap"><table class="tb" id="cityTable">
+            <thead><tr><th>城市</th><th>省份</th><th class="num">条目</th><th class="num">窗口内</th><th>操作</th></tr></thead>
+            <tbody></tbody></table></div></div>
+      </section>
+
+      <!-- ============ 岗位库 ============ -->
+      <section class="page" id="p-jobs">
+        <div class="toolbar">
+          <div class="jobbar">
+            <input type="search" id="q" placeholder="搜索标题 / 单位 / 正文关键词…">
+            <button class="filterbtn" id="filterBtn" aria-label="筛选">筛选<b id="fCount" class="zero">0</b></button>
+          </div>
+          <div class="fpanel" id="fPanel">
+            <div class="fhead"><span>筛选条件</span><button id="fClose" aria-label="关闭">✕</button></div>
+            <div class="seg" id="gradeSeg">
+              <button class="on" data-g="">全部</button>
+              <button data-g="official">官方</button>
+              <button data-g="aggregator">聚合</button>
+              <button data-g="ugc">UGC</button>
+              <button data-g="other">待核验</button>
+            </div>
+            <select id="catSel"><option value="">全部维度</option></select>
+            <select id="kindSel"><option value="">全部类型</option></select>
+            <select id="provSel"><option value="">全部省份</option></select>
+            <select id="citySel"><option value="">全部城市</option></select>
+            <select id="sortSel">
+              <option value="grade">按可信度</option>
+              <option value="date">按发布日期</option>
+              <option value="len">按正文长度</option>
+              <option value="salary">按薪资从高到低</option>
+            </select>
+            <select id="winSel">
+              <option value="in" selected>在招窗口（2026-01 ~ 2027-06）</option>
+              <option value="all">全部时间</option>
+              <option value="expired">只看已过期</option>
+            </select>
+            <label class="chk"><input type="checkbox" id="dedup"> 折叠重复条目</label>
+            <label class="chk"><input type="checkbox" id="onlySal"> 只看有薪资</label>
+            <label class="chk"><input type="checkbox" id="showOff"> 显示疑似无关</label>
+            <span class="pill" style="font-size:11px" id="winHint">—</span>
+            <div class="ffoot">
+              <button id="fReset">重置</button>
+              <button class="pri" id="fApply">查看结果</button>
+            </div>
+          </div>
+          <div class="fmask" id="fMask"></div>
+        </div>
+        <div class="chips" id="cityChips"></div>
+        <div class="result-meta">
+          <span id="resCount">—</span>
+          <span class="m-hide">每行都带来源站点与发布日期，点开看原文</span>
+        </div>
+        <div class="rows" id="jobRows"></div>
+        <div class="pager" id="jobPager"></div>
+      </section>
+
+      <!-- ============ 薪资 ============ -->
+      <section class="page" id="p-salary">
+        <div class="note">
+          <b>口径说明：</b>薪资只从正文原文正则提取，<b>不做月薪→年薪的换算推算</b>。
+          科研启动费、安家费/购房补贴单列，<b>不计入现金</b>；每条都附证据句，可直接对照原文。
+          当前为规则提取，接入 LLM 抽取后升级为「首年现金 / 三年总包」分字段口径。
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">有现金薪资证据</div><div class="v" id="s1">—</div>
+            <div class="d">正文含月薪/年薪/税前表述</div></div>
+          <div class="kpi"><div class="k">薪资上限中位数</div><div class="v" id="s2">—</div>
+            <div class="d">区间上沿取值，非承诺值</div></div>
+          <div class="kpi"><div class="k">提及科研启动费</div><div class="v" id="s3">—</div>
+            <div class="d">单列，不计入现金</div></div>
+          <div class="kpi"><div class="k">口径可信度</div><div class="v" style="font-size:17px">规则提取</div>
+            <div class="d">待 LLM 抽取升级</div></div>
+        </div>
+        <div class="panel"><h3><span class="bar"></span>薪资区间分布</h3>
+          <div class="hint">按区间上沿归档，横轴为条目数；鼠标悬停看区间定义</div>
+          <div id="salBars"></div></div>
+        <div class="panel"><h3><span class="bar"></span>薪资证据台账</h3>
+          <div class="hint">每条一行，含原文证据句与来源 —— 可以直接拿去核对，不用信本站</div>
+          <div class="tb-wrap"><table class="tb" id="salTable">
+            <thead><tr><th>单位</th><th>薪资原文</th><th>证据句（原文逐字）</th><th>来源站点</th><th>日期</th><th>原文</th></tr></thead>
+            <tbody></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ============ 口碑 ============ -->
+      <section class="page" id="p-reputation">
+        <div class="note warn">
+          <b>这里是全站最弱的一环，如实说明：</b>口碑数据来自媒体/UGC 经历帖的关键词统计，
+          不是结构化的「打分」。当前只能回答“哪个轴被提到得多”，<b>不能</b>回答“这家单位好不好”。
+          下一步要接入 LLM 抽证据句 + 人工复核才能上线打分。
+        </div>
+        <div class="grid2">
+          <div class="panel"><h3><span class="bar"></span>六轴提及热度</h3>
+            <div class="hint">统计有多少条正文命中该轴关键词（不代表正负面）</div>
+            <div id="axisBars"></div></div>
+          <div class="panel"><h3><span class="bar"></span>口碑条目来源构成</h3>
+            <div class="hint">口碑帖主要来自哪类站点</div>
+            <div id="repSources"></div></div>
+        </div>
+        <div class="panel"><h3><span class="bar"></span>口碑相关条目</h3>
+          <div class="hint">标题命中后悔/劝退/转行/生存/体验等词，点开看原文摘要</div>
+          <div class="rows" id="repRows"></div></div>
+      </section>
+
+      <!-- ============ 关键词台账 ============ -->
+      <section class="page" id="p-ledger">
+        <div class="note">
+          <b>怎么保证“数据来源”不是嘴上说说：</b>这一页是采集台账。
+          27 条关键词，每条都记录本次是否真跑、接口返回多少条、去重后留下多少条、命中公众号几条。
+          返回 0 或留存很低的关键词，就是这批数据的<b>覆盖缺口</b>，不做掩盖。
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">关键词总数</div><div class="v" id="l1">—</div><div class="d">9 个维度矩阵</div></div>
+          <div class="kpi"><div class="k">本次实际跑批</div><div class="v" id="l2">—</div><div class="d">P0 批次</div></div>
+          <div class="kpi"><div class="k">接口返回合计</div><div class="v" id="l3">—</div><div class="d">含跨关键词重复</div></div>
+          <div class="kpi"><div class="k">去重后留存</div><div class="v" id="l4">—</div><div class="d">按 URL 归并</div></div>
+        </div>
+        <div class="panel"><h3><span class="bar"></span>关键词执行台账</h3>
+          <div class="hint">留存率 = 去重后新增 / 接口返回；留存率低说明该关键词和已有数据高度重叠</div>
+          <div class="tb-wrap"><table class="tb" id="kwTable">
+            <thead><tr><th>ID</th><th>关键词</th><th>维度</th><th>优先级</th>
+              <th class="num">返回</th><th class="num">留存</th><th class="num">留存率</th>
+              <th class="num">公众号</th><th>状态</th></tr></thead>
+            <tbody></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ============ 数据来源 ============ -->
+      <section class="page" id="p-source">
+        <div class="panel">
+          <h3><span class="bar"></span>信息采集来源顺位</h3>
+          <div class="hint">网站上的数据到底从哪来、谁是第一来源，一表说清；公众号<b>不是</b>第一顺位</div>
+          <div class="tb-wrap" style="max-height:none"><table class="tb tb-prio">
+            <thead><tr><th>顺位</th><th>来源类型</th><th>具体是什么</th><th>接入状态</th><th class="num">条数</th></tr></thead>
+            <tbody>
+              <tr><td><b>①</b></td><td style="white-space:nowrap"><b>搜索接口</b></td>
+                <td>腾讯云元宝搜索 SearchPro（wsa.tencentcloudapi.com），按 27 条关键词检索，返回正文 + 来源站点 + 目标网址</td>
+                <td><span class="tag official">已接入 · 覆盖最广</span></td><td class="num"><b id="srcSearch">—</b></td></tr>
+              <tr><td>②</td><td style="white-space:nowrap"><b>一手源直采</b></td>
+                <td>11 个白名单站点（国家级兽医院所 / 高校人事处 / 省人社厅 / 协会）的招聘栏目，每天 22:00 自动翻一遍，拿的是原站发布日期</td>
+                <td><span class="tag official">已接入 · 每日定时</span></td><td class="num"><b id="srcDirect">—</b></td></tr>
+              <tr><td>③</td><td style="white-space:nowrap"><b>微信公众号</b></td>
+                <td>6 个经人工核实的公众号关注清单（畜禽星火 / 国家兽医卫生 / 中国兽医协会 / 德康头条 / 双胞胎集团招聘 / 高校人才网）</td>
+                <td><span class="tag warn">仅清单 · 未接入抓取</span></td><td class="num"><b>0</b> <span style="color:var(--sub)">（接口命中 0 条）</span></td></tr>
+              <tr><td>④</td><td style="white-space:nowrap"><b>用户投稿</b></td>
+                <td>结构化投稿表单 + 人工复核，用来补"谁去了、拿了多少、待得怎么样"</td>
+                <td><span class="tag ghost">规划中</span></td><td class="num"><b>0</b></td></tr>
+            </tbody></table></div>
+          <div class="note warn" style="margin:14px 0 0">
+            <b>为什么不把公众号当第一来源：</b>接口对 <code>mp.weixin.qq.com</code> 命中 0 条；直接打开微信原文链接会被反爬拦截（实测返回「环境异常」），
+            因此<b>取不到公众号文章的发布时间</b>。本站对公众号只做"清单 + 核验链接 + 时效判断规则"，不虚构文章时间。
+          </div>
+        </div>
+        <div class="panel">
+          <h3><span class="bar"></span>一手源直采 · 每天 22:00 自动跑</h3>
+          <div class="hint">这 11 个源是招人公告的原始发布地，直采拿到的日期比聚合站转载早；失败也照实记录，不假装覆盖</div>
+          <div class="kpis" id="srcKpis"></div>
+          <div class="tb-wrap" style="max-height:none"><table class="tb">
+            <thead><tr><th>源</th><th>层级</th><th>状态</th><th class="num">列表</th><th class="num">收录</th><th class="num">本轮新增</th><th class="num">耗时</th><th>采集口径</th></tr></thead>
+            <tbody id="srcHealth"></tbody></table></div>
+          <div class="hint" style="margin-top:12px"><b>已实测不可达 / 抓不稳的源（不纳入白名单，避免假装覆盖）：</b></div>
+          <div class="tb-wrap" style="max-height:none"><table class="tb">
+            <thead><tr><th>站点</th><th>为什么抓不了</th><th>补救方式</th></tr></thead>
+            <tbody id="blockedList"></tbody></table></div>
+        </div>
+        <div class="panel">
+          <h3><span class="bar"></span>采集链路</h3>
+          <div class="hint">从关键词到页面上的每一行，中间没有人工填写环节</div>
+          <div class="flow" id="flow"></div>
+        </div>
+        <div class="grid2">
+          <div class="panel"><h3><span class="bar"></span>接口与参数</h3>
+            <div class="kv" id="apiKv"></div></div>
+          <div class="panel"><h3><span class="bar"></span>可复现命令</h3>
+            <div class="hint">代码在项目 scripts/ 下，任何人都能重跑一遍得到同样结果</div>
+            <div class="quote" style="border-left-color:#0f9d58;background:#f7fdf9">python scripts/collect.py --priority P0
+python scripts/merge_raw.py <span id="cmdBatch">—</span>
+python scripts/build_site_data.py
+python scripts/build_site.py</div></div>
+        </div>
+        <div class="panel"><h3><span class="bar"></span>来源分级规则</h3>
+          <div class="hint">判定依据写死在代码里（build_site_data.py / grade_of），不靠人肉感觉</div>
+          <div class="tb-wrap" style="max-height:none"><table class="tb">
+            <thead><tr><th>级别</th><th>判定依据</th><th>展示策略</th><th class="num">本批条数</th></tr></thead>
+            <tbody id="gradeRules"></tbody></table></div>
+        </div>
+        <div class="panel"><h3><span class="bar"></span>字段口径与可核验性</h3>
+          <div class="tb-wrap" style="max-height:none"><table class="tb">
+            <thead><tr><th>字段</th><th>怎么来的</th><th>能不能核验</th></tr></thead>
+            <tbody>
+              <tr><td>来源站点 / 原文网址</td><td>接口返回的 site / url 字段，原样保留</td><td>能，点链接直达</td></tr>
+              <tr><td>发布日期</td><td>接口返回的 date，取前 10 位</td><td>能，与原文页面对照</td></tr>
+              <tr><td>命中关键词</td><td>该条数据首次被哪个关键词捞到（query_id + query）</td><td>能，见关键词台账</td></tr>
+              <tr><td>正文摘要</td><td>原文 content 去网页导航后截取前 320 字，不改写</td><td>能，与原文逐字对照</td></tr>
+              <tr><td>简介 brief</td><td>优先结构化字段拼装；拼不出则退回正文首句，字段 briefType 标注来源</td><td>能，标注了是“拼装”还是“摘句”</td></tr>
+              <tr><td>薪资</td><td>正文正则提取区间 + 附证据句，区分现金/科研启动/安家</td><td>能，证据句逐字可查</td></tr>
+              <tr><td>采集时间</td><td>批次抓取时间（stats.json 的 collected_at），同批数据相同</td><td>能，见原始快照</td></tr>
+              <tr><td>在招窗口</td><td>2026-01-01 ~ 2027-06-30；窗口外的标「已过期」，默认不展示</td><td>能，按发布日期机械判断</td></tr>
+              <tr><td>口碑六轴</td><td>关键词命中计数，非情感打分</td><td>部分，仅代表“被提及”</td></tr>
+            </tbody></table></div>
+        </div>
+        <div class="panel"><h3><span class="bar"></span>合规与免责</h3>
+          <div style="font-size:12.5px;color:var(--ink2);line-height:1.9">
+            ① 站内所有内容版权归原站点与原作者，本站只做检索结果的索引与摘要，不转载全文。<br>
+            ② 不规模化抓取小红书等强 UGC 平台，公众号原文当前接口命中 0，不做任何假装有数据的展示。<br>
+            ③ 负面口碑一律脱敏到“不可指认具体个人”的聚合表述，不展示可定位到个人的指责。<br>
+            ④ 薪资、待遇以原文为准，招聘政策随时变动，请以单位官方公告为最终依据。<br>
+            ⑤ 规则提取的字段存在误差，标「待核验」「规则提取」的条目不要直接当作决策依据。<br>
+            ⑥ 已自动降权/隐藏 <b id="fNoise">—</b> 条人物主页与 <b id="fOff">—</b> 条疑似无关内容，可在岗位库勾选「显示疑似无关」查看，不删除原始快照。
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 公众号 ============ -->
+      <section class="page" id="p-wechat">
+        <div class="note">
+          <b>先说清楚这一页的性质：</b>微信公众号在本站是<b>第二顺位来源</b>，而且是<b>人工核验的关注清单</b>，不是自动抓取的数据源
+          ——接口对 <code>mp.weixin.qq.com</code> 的命中为 <b>0</b>，微信原文链接还会被反爬拦截（实测返回「环境异常」），
+          所以本站<b>拿不到</b>公众号文章的发布时间，也<b>不编造</b>。
+          本页给你的是：公众号名称、主体、最近能核实到的内容时间、核验时间、时效判断规则、原文核查入口。
+        </div>
+        <div class="kpis" id="wxKpis"></div>
+        <div class="wx-grid" id="wxGrid"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- 手机端：底部 Tab 栏 + 侧滑菜单遮罩 -->
+<nav class="tabbar" id="tabbar">
+  <button data-tab="overview" class="on"><i>▦</i>总览</button>
+  <button data-tab="jobs"><i>☰</i>岗位</button>
+  <button data-tab="geo"><i>◎</i>地域</button>
+  <button data-tab="more"><i>⋯</i>更多</button>
+</nav>
+<div class="navmask" id="navMask"></div>
+
+<!-- 详情抽屉 -->
+<div class="drawer-mask" id="mask"></div>
+<aside class="drawer" id="drawer">
+  <header>
+    <div class="ttl" id="dTitle">—</div>
+    <button class="close" id="dClose">✕</button>
+  </header>
+  <div class="body" id="dBody"></div>
+  <div class="dfoot" id="dFoot"></div>
+</aside>
+
+<script src="../data/site/data.json" id="dataScript" type="application/json"></script>
+<script>
+const DATA = JSON.parse(document.getElementById('dataScript').textContent);
+const ITEMS = DATA.items, META = DATA.meta, ST = DATA.stats;
+const GRADE = {
+  official:{name:'官方一手',color:'var(--official)',label:'official'},
+  aggregator:{name:'聚合招聘',color:'var(--agg)',label:'aggregator'},
+  ugc:{name:'UGC/媒体',color:'var(--ugc)',label:'ugc'},
+  other:{name:'待核验',color:'var(--other)',label:'other'}
+};
+const fmt = n => (n||0).toLocaleString('zh-CN');
+const esc = s => (s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = v => v>=10000 ? (v/10000).toFixed(v%10000?1:0)+'万' : Math.round(v/1000)+'K';
+const VALID = ITEMS.filter(i=>!i.isNoise && !i.offTopic);
+const POOL_ALL = ITEMS.filter(i=>!i.isNoise);
+
+/* ---------- 顶部 / 侧栏 ---------- */
+document.getElementById('topCount').textContent = fmt(DATA.effective);
+const linkRate = (VALID.filter(i=>i.url.startsWith('http')).length / Math.max(1,VALID.length) * 100).toFixed(0)+'%';
+document.getElementById('topLinkRate').textContent = linkRate;
+document.getElementById('fBatch').textContent = META.batch || '—';
+document.getElementById('fTime').textContent = (META.collectedAt||'').replace('T',' ') || '—';
+document.getElementById('fSnap').textContent = '快照 ' + (META.snapshot || '').replace('data/raw/','').replace('/collected.json','');
+document.getElementById('noteBatch').textContent = META.batch || '—';
+document.getElementById('nOverview').textContent = fmt(DATA.effective);
+document.getElementById('nJobs').textContent = fmt(DATA.effective);
+document.getElementById('nSalary').textContent = fmt(ST.salaryCount);
+document.getElementById('nKw').textContent = (DATA.keywords||[]).length;
+document.getElementById('nWx').textContent = (DATA.wechat||[]).length;
+const repAll = VALID.filter(i=>isRep(i));
+document.getElementById('nRep').textContent = fmt(repAll.length);
+
+/* ---------- 导航 ---------- */
+const TITLES = {
+  overview:['全景总览','元宝搜索 + 11 个一手源每日直采，每条都可点回原文'],
+  jobs:['岗位库', DATA.effective+' 条真实条目 · 默认只显示在招窗口（'+(ST.window?ST.window.in:'—')+' 条）· 点开看原文'],
+  geo:['地域分布','按省 / 市整合，广州、深圳、广东优先；点条形直接筛岗位'],
+  salary:['薪资洞察','只展示正文里能逐字核对的薪资证据，不做换算推算'],
+  reputation:['口碑雷达','六轴提及热度 · 当前为关键词统计，未升级为打分'],
+  ledger:['关键词台账','27 条关键词的执行记录，覆盖缺口如实标注'],
+  source:['数据来源','采集链路、接口参数、分级规则与合规声明'],
+  wechat:['公众号清单','人工核实的高价值公众号关注清单']
+};
+function go(page, keepHash){
+  if(!TITLES[page]) page = 'overview';
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on', a.dataset.page===page));
+  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on', s.id==='p-'+page));
+  const t = TITLES[page] || ['',''];
+  document.getElementById('pageTitle').textContent = t[0];
+  document.getElementById('pageSub').textContent = t[1];
+  if(!keepHash) history.replaceState(null, '', '#' + page);
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(page==='jobs') renderJobs();
+  labelTables();
+  /* 底部 Tab 同步：8 个页面里除了总览/岗位/地域，其余都算「更多」 */
+  document.querySelectorAll('#tabbar button').forEach(function(b){
+    var t = b.dataset.tab;
+    b.classList.toggle('on', t==='more' ? ['overview','jobs','geo'].indexOf(page)<0 : t===page);
+  });
+  closeFilters();
+  closeNav();
+}
+
+/* 手机端：把表头文字写到每个单元格（CSS 用 data-l 展示成卡片行） */
+function labelTables(){
+  document.querySelectorAll('table.tb').forEach(function(t){
+    var ths = t.querySelectorAll('thead th');
+    if(!ths.length) return;
+    t.querySelectorAll('tbody tr').forEach(function(tr){
+      Array.prototype.forEach.call(tr.children, function(td, i){
+        var h = ths[i];
+        if(h && !td.hasAttribute('data-l')) td.setAttribute('data-l', h.textContent.trim());
+      });
+    });
+  });
+}
+window.addEventListener('hashchange', ()=>{
+  const h = (location.hash||'').slice(1);
+  if(h) go(h, true);
+});
+document.querySelectorAll('.nav a').forEach(a=>a.onclick=()=>go(a.dataset.page));
+document.addEventListener('click', e=>{
+  const g = e.target.closest('[data-goto]');
+  if(g){ e.preventDefault(); go(g.dataset.goto); }
+});
+
+/* ---------- 通用条形图 ---------- */
+function bars(elId, rows, color, onLabelClick){
+  const el = document.getElementById(elId);
+  if(!rows.length){ el.innerHTML = '<div class="empty">暂无数据</div>'; return; }
+  const max = Math.max(...rows.map(r=>r.value),1);
+  el.innerHTML = rows.map((r,i)=>`
+    <div class="bar-row">
+      <div class="bl" title="${esc(r.label)}" ${onLabelClick?`data-i="${i}" style="cursor:pointer"`:''}>${esc(r.label)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(3,r.value/max*100).toFixed(1)}%;background:${r.color||color||'var(--brand)'}"></div></div>
+      <div class="bv">${r.value}</div>
+    </div>`).join('');
+  if(onLabelClick) el.querySelectorAll('.bl[data-i]').forEach(n=>n.onclick=()=>onLabelClick(rows[+n.dataset.i]));
+}
+
+/* ---------- 总览 ---------- */
+document.getElementById('k1').textContent = fmt(DATA.effective);
+document.getElementById('k1d').textContent = fmt(DATA.total);
+document.getElementById('k1raw').textContent = fmt(META.totalReturned);
+document.getElementById('k2').textContent = fmt(ST.grade.official||0);
+document.getElementById('k3').textContent = fmt(ST.salaryCount||0);
+document.getElementById('k4').textContent = fmt(ST.unitCount||0);
+
+document.getElementById('gates').innerHTML = (DATA.gates||[]).map(g=>{
+  const pct = g.total? (g.ok/g.total*100) : 0;
+  const color = pct>=95 ? 'var(--official)' : pct>=60 ? 'var(--agg)' : 'var(--red)';
+  return `<div class="gate"><div class="t"><span>${esc(g.label)}</span><span>${pct.toFixed(0)}%</span></div>
+    <div class="n" style="color:${color}">${fmt(g.ok)} <small>/ ${fmt(g.total)}</small></div>
+    <div class="desc">${esc(g.desc)}</div>
+    <div class="track"><i style="width:${pct.toFixed(0)}%;background:${color}"></i></div></div>`;
+}).join('');
+
+bars('gradeBars', ['official','aggregator','ugc','other'].map(k=>({
+  label:GRADE[k].name, value:ST.grade[k]||0, color:GRADE[k].color})));
+bars('catBars', Object.entries(ST.category)
+  .sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:catLabel(k), value:v})), 'var(--brand)');
+
+bars('unitBars', (ST.topUnits||[]).filter(u=>u.unit!=='未标注单位').slice(0,10)
+  .map(u=>({label:u.unit, value:u.count, unit:u.unit})), 'var(--official)', r=>{
+    document.getElementById('q').value = r.unit;
+    go('jobs'); applyFilter();
+  });
+bars('siteBars', (ST.topSites||[]).slice(0,10)
+  .map(s=>({label:s.site, value:s.count})), 'var(--agg)', r=>{
+    document.getElementById('q').value = r.label;
+    go('jobs'); applyFilter();
+  });
+
+function catLabel(k){
+  const hit = ITEMS.find(i=>i.category===k);
+  return (hit && hit.categoryLabel) || k;
+}
+function isRep(i){
+  return i.category==='reputation' || /后悔|劝退|转行|生存|体验|真实|现状/.test(i.title);
+}
+
+/* ---------- 行模板 ---------- */
+function rowHTML(it){
+  const sal = (it.salary||[]).filter(s=>s.type==='salary')[0];
+  const dup = it.dupCount>1 ? `<span class="tag ghost">同题 ${it.dupCount} 源</span>` : '';
+  const kind = `<span class="tag soft">${esc(it.kind)}</span>`;
+  const direct = (it.origin==='direct'||it.origin==='both')
+    ? `<span class="tag direct" title="来自白名单站点直采，日期为原站发布日期">${it.origin==='both'?'直采+搜索':'直采'}</span>` : '';
+  const geoLabel = it.city || it.province || '地点未标';
+  return `<div class="row" data-id="${it.id}">
+    <div>
+      <div class="ttl">${esc(it.title||'（无标题）')}</div>
+      <div class="meta">
+        <span class="geo">📍 ${esc(geoLabel)}${it.multiCity?'（多地）':''}</span><span class="sp">·</span>
+        <span>${esc(it.unit)}</span><span class="sp">·</span>
+        <span class="m-hide">${esc(it.site)}</span><span class="sp m-hide">·</span>
+        <span>${esc(it.date||'日期未知')}</span><span class="sp m-hide">·</span>
+        <span class="m-hide">${esc(it.query)}</span>
+      </div>
+      <div class="brief">${esc(it.brief)}${it.briefType==='sentence'?' <span style="color:#98a4b5">（正文摘句）</span>':''}</div>
+      <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">
+        ${kind}${direct}<span class="tag ${it.grade}">${esc(it.gradeLabel)}</span>
+        ${sal?`<span class="tag sal">${esc(sal.raw)}</span>`:''}${dup}
+        ${it.windowState==='expired'?'<span class="tag warn">2026 年前 · 已过期</span>':''}
+        ${it.windowState==='unknown'?'<span class="tag ghost">日期未知</span>':''}
+        <span class="tag ghost m-hide">正文 ${fmt(it.contentLen)} 字</span>
+      </div>
+    </div>
+    <div class="side2">
+      <a class="link-mini m-hide" href="${esc(it.url)}" target="_blank" rel="noopener">原文 ↗</a>
+      <span class="detail-hint">详情 ›</span>
+      <span class="go-arrow">›</span>
+    </div>
+  </div>`;
+}
+
+/* 总览最新收录 */
+document.getElementById('latestRows').innerHTML = VALID.filter(i=>i.windowState==='in').slice()
+  .sort((a,b)=>(b.dateNorm||'').localeCompare(a.dateNorm||'')).slice(0,6).map(rowHTML).join('');
+bindRows('latestRows');
+
+/* ---------- 岗位库 ---------- */
+const GEO = DATA.geo || {provinces:[],cities:[],gdCities:[]};
+function inCity(it, city){
+  return it.city===city || (it.cityList||[]).indexOf(city)>=0;
+}
+function inProv(it, prov){
+  return it.province===prov;
+}
+let page = 1, pageSize = 15, filtered = [];
+function fillSelects(){
+  const cats = [...new Set(VALID.map(i=>i.category))];
+  document.getElementById('catSel').innerHTML = '<option value="">全部维度</option>' +
+    cats.map(c=>`<option value="${c}">${catLabel(c)}</option>`).join('');
+  const kinds = [...new Set(VALID.map(i=>i.kind))];
+  document.getElementById('kindSel').innerHTML = '<option value="">全部类型</option>' +
+    kinds.map(k=>`<option value="${k}">${k}</option>`).join('');
+  // 省份：广东置顶，其余按条目数
+  const provs = (GEO.provinces||[]).slice();
+  provs.sort((a,b)=> (b.province==='广东省') - (a.province==='广东省') || b.count-a.count);
+  document.getElementById('provSel').innerHTML = '<option value="">全部省份</option>' +
+    provs.map(p=>`<option value="${p.province}">${p.province}（${p.count}）</option>`).join('');
+  // 城市：广东城市置顶
+  const gd = new Set(['广州','深圳','珠海','汕头','佛山','韶关','湛江','肇庆','江门','茂名','惠州',
+    '梅州','汕尾','河源','阳江','清远','东莞','中山','潮州','揭阳','云浮']);
+  const cities = (GEO.cities||[]).slice();
+  cities.sort((a,b)=> (gd.has(b.city)-gd.has(a.city)) || (b.count-a.count));
+  document.getElementById('citySel').innerHTML = '<option value="">全部城市</option>' +
+    cities.map(c=>`<option value="${c.city}">${c.city}（${c.count}）</option>`).join('');
+}
+fillSelects();
+
+/* 快捷城市 chips */
+function renderChips(){
+  const sel = document.getElementById('citySel').value;
+  const prov = document.getElementById('provSel').value;
+  const items = [
+    ['', '全部地区', '', ''],
+    ['广州', '广州', '广州', (GEO.guangzhouAny||0)],
+    ['深圳', '深圳', '深圳', (GEO.shenzhenAny||0)],
+    ['gd', '广东全省', '', (GEO.guangdong||0)],
+    ['北京', '北京', '北京', ((GEO.cities||[]).find(c=>c.city==='北京')||{}).count||0],
+    ['上海', '上海', '上海', ((GEO.cities||[]).find(c=>c.city==='上海')||{}).count||0],
+  ];
+  document.getElementById('cityChips').innerHTML = items.map(([key,label,city,n])=>{
+    const on = key==='' ? (!sel && !prov) : (key==='gd' ? prov==='广东省' : sel===city);
+    return `<span class="chip ${on?'on':''}" data-k="${key}" data-c="${city}">${label}<b>${n?fmt(n):''}</b></span>`;
+  }).join('');
+  document.querySelectorAll('#cityChips .chip').forEach(ch=>ch.onclick=()=>{
+    const k = ch.dataset.k, c = ch.dataset.c;
+    document.getElementById('provSel').value = (k==='gd') ? '广东省' : '';
+    document.getElementById('citySel').value = (k===''||k==='gd') ? '' : c;
+    renderChips(); applyFilter();
+  });
+}
+
+let gradeFilter = '';
+document.querySelectorAll('#gradeSeg button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#gradeSeg button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); gradeFilter = b.dataset.g; applyFilter();
+});
+['q','catSel','kindSel','provSel','citySel','sortSel','winSel','dedup','onlySal','showOff'].forEach(id=>{
+  const el = document.getElementById(id);
+  el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input', applyFilter);
+});
+['provSel','citySel'].forEach(id=>document.getElementById(id).addEventListener('change', renderChips));
+renderChips();
+
+function applyFilter(){
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const cat = document.getElementById('catSel').value;
+  const kind = document.getElementById('kindSel').value;
+  const prov = document.getElementById('provSel').value;
+  const city = document.getElementById('citySel').value;
+  const song = document.getElementById('sortSel').value;
+  const dedup = document.getElementById('dedup').checked;
+  const onlySal = document.getElementById('onlySal').checked;
+  const showOff = document.getElementById('showOff').checked;
+  const win = document.getElementById('winSel').value;
+  const seen = new Set();
+  const pool = (showOff ? POOL_ALL : VALID).filter(it=>{
+    if(win==='in') return it.windowState==='in';
+    if(win==='expired') return it.windowState==='expired';
+    return true;
+  });
+  filtered = pool.filter(it=>{
+    if(gradeFilter && it.grade!==gradeFilter) return false;
+    if(cat && it.category!==cat) return false;
+    if(kind && it.kind!==kind) return false;
+    if(prov && it.province!==prov) return false;
+    if(city && !inCity(it, city)) return false;
+    if(onlySal && !(it.salary||[]).some(s=>s.type==='salary')) return false;
+    if(dedup && it.dupGroup){
+      if(seen.has(it.dupGroup)) return false;
+      seen.add(it.dupGroup);
+    }
+    if(q){
+      const hay = (it.title+it.unit+it.site+it.brief+it.summary+it.query).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const best = {official:0,aggregator:1,ugc:2,other:3};
+  filtered.sort((a,b)=>{
+    if(song==='date') return (b.date||'').localeCompare(a.date||'');
+    if(song==='len') return b.contentLen-a.contentLen;
+    if(song==='salary'){
+      const av = Math.max(0,...(a.salary||[]).filter(s=>s.type==='salary').map(s=>s.high));
+      const bv = Math.max(0,...(b.salary||[]).filter(s=>s.type==='salary').map(s=>s.high));
+      return bv-av;
+    }
+    return best[a.grade]-best[b.grade] || b.contentLen-a.contentLen;
+  });
+  page = 1; renderJobs(); syncFilterUI();
+}
+function renderJobs(){
+  const el = document.getElementById('jobRows');
+  const W = ST.window || {};
+  document.getElementById('winHint').textContent =
+    `窗口 ${W.from||''} ~ ${W.to||''} · 在招 ${fmt(W.in)} / 已过期 ${fmt(W.expired)} / 日期未知 ${fmt(W.unknown)}`;
+  document.getElementById('resCount').innerHTML =
+    `共 <b>${fmt(filtered.length)}</b> 条匹配 · 官方一手 <b>${fmt(filtered.filter(i=>i.grade==='official').length)}</b> 条 · 有薪资证据 <b>${fmt(filtered.filter(i=>(i.salary||[]).some(s=>s.type==='salary')).length)}</b> 条`
+    + ` <span class="m-hide" style="color:#9aa6b6">· 默认已隐藏 ${fmt((DATA.filters||{}).offTopic||0)} 条疑似无关、${fmt((DATA.filters||{}).noise||0)} 条人物主页</span>`;
+  const start = (page-1)*pageSize, slice = filtered.slice(start, start+pageSize);
+  if(!slice.length){
+    el.innerHTML = '<div class="empty">没有匹配的条目，试试放宽筛选条件</div>';
+    document.getElementById('jobPager').innerHTML = ''; return;
+  }
+  el.innerHTML = slice.map(rowHTML).join('');
+  bindRows('jobRows');
+  const pages = Math.ceil(filtered.length/pageSize);
+  const nums = [];
+  const lo = Math.max(1, page-3), hi = Math.min(pages, page+3);
+  for(let i=lo;i<=hi;i++) nums.push(i);
+  document.getElementById('jobPager').innerHTML =
+    (page>1?'<button data-p="'+(page-1)+'">‹ 上一页</button>':'') +
+    nums.map(n=>`<button class="${n===page?'on':''}" data-p="${n}">${n}</button>`).join('') +
+    (page<pages?'<button data-p="'+(page+1)+'">下一页 ›</button>':'');
+  document.querySelectorAll('#jobPager button').forEach(b=>b.onclick=()=>{
+    page = +b.dataset.p; renderJobs();
+    document.getElementById('p-jobs').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+}
+
+function bindRows(containerId){
+  document.querySelectorAll('#'+containerId+' .row').forEach(r=>{
+    r.onclick = e=>{ if(e.target.closest('a')) return; openDrawer(r.dataset.id); };
+  });
+}
+
+/* ---------- 详情抽屉 ---------- */
+const drawer = document.getElementById('drawer'), mask = document.getElementById('mask');
+function closeDrawer(){ drawer.classList.remove('on'); mask.classList.remove('on'); document.body.classList.remove('draweropen'); }
+document.getElementById('dClose').onclick = closeDrawer;
+mask.onclick = closeDrawer;
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDrawer(); });
+
+function openDrawer(id){
+  const it = ITEMS.find(x=>x.id===id); if(!it) return;
+  document.getElementById('dTitle').textContent = it.title || '（无标题）';
+  const salRows = (it.salary||[]).map(s=>{
+    const tn = {salary:'现金薪资', startup:'科研启动费', housing:'安家/购房'}[s.type]||s.type;
+    return `<div class="dsec"><div class="lbl">证据句 · ${tn}（${esc(s.raw)}）</div>
+      <div class="quote ev">${esc(s.evidence||'（未截取到完整句）')}</div></div>`;
+  }).join('');
+  document.getElementById('dBody').innerHTML = `
+    <div class="dsec">
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="tag ${it.grade}">${esc(it.gradeLabel)}</span>
+        <span class="tag soft">${esc(it.kind)}</span>
+        <span class="tag ghost">${esc(it.categoryLabel)}</span>
+        ${it.origin==='direct'||it.origin==='both'?`<span class="tag direct">${it.origin==='both'?'直采 + 搜索都命中':'一手源直采'}</span>`:''}
+        ${it.isNoise?'<span class="tag warn">非岗位·已过滤</span>':''}
+      </div>
+    </div>
+    <div class="dsec"><div class="lbl">基本信息</div>
+      <div class="kv">
+        <div class="k">招聘单位</div><div class="v">${esc(it.unit)}</div>
+        <div class="k">入职城市</div><div class="v"><b style="color:#1a4fbf">${esc(it.city||'—')}</b>
+          ${it.province?`<span style="color:var(--sub)">（${esc(it.province)}）</span>`:''}
+          ${it.multiCity?`<span class="tag warn" style="margin-left:6px">多地点：${esc((it.cityList||[]).join(' / '))}</span>`:''}</div>
+        <div class="k">城市依据</div><div class="v" style="font-size:12px;color:var(--sub)">${esc(it.geoSource||'—')}
+          ${it.geoEvidence?`<div style="margin-top:3px">原文：${esc(it.geoEvidence)}</div>`:''}</div>
+        <div class="k">来源站点</div><div class="v">${esc(it.site)}</div>
+        <div class="k">发布日期</div><div class="v">${esc(it.date||'未知（不臆测）')}
+          ${it.windowState==='expired'?'<span class="tag warn" style="margin-left:6px">2026 年前</span>':''}</div>
+        <div class="k">采集时间</div><div class="v">${esc(it.fetchedAt||'—')}（${it.origin==='search'?'搜索批次抓取':'该源最近一次抓取'}）</div>
+        ${it.firstSeen?`<div class="k">首次发现</div><div class="v">${esc((it.firstSeen||'').replace('T',' '))}（已连续命中 ${it.timesSeen||1} 次）</div>`:''}
+        <div class="k">正文字数</div><div class="v">${fmt(it.contentLen)} 字（去导航后）</div>
+        <div class="k">一句话</div><div class="v">${esc(it.brief)} ${it.briefType==='sentence'?'<span style="color:#98a4b5">（正文摘句）</span>':'<span style="color:#98a4b5">（字段拼装）</span>'}</div>
+      </div>
+    </div>
+    ${salRows}
+    <div class="dsec"><div class="lbl">正文摘要（原文摘录，未改写）</div>
+      <div class="quote">${esc(it.summary||'（无正文）')}</div></div>
+    <div class="dsec"><div class="lbl">来源与采集元数据</div>
+      <div class="prov">
+        命中关键词：<code>${esc(it.query||'—')}</code>（ID <code>${esc(it.queryId||'—')}</code>，${esc(it.priority||'—')}）<br>
+        ${it.sourceName?`直采源：<code>${esc(it.sourceName)}</code>（${esc(it.tier||'')}，口径：${esc(it.keepWhy||'—')}）<br>`:''}
+        分级依据：${esc(it.gradeReason||'—')}<br>
+        原始快照：<code>${esc(META.snapshot)}</code><br>
+        批次：<code>${esc(META.batch)}</code> ｜ 采集接口：${esc(META.api)}
+      </div>
+    </div>
+    <div class="dsec m-hide">
+      <a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">🔗 打开原文核验</a>
+    </div>`;
+  /* 手机端底部固定操作条（桌面端 CSS 隐藏） */
+  document.getElementById('dFoot').innerHTML =
+    `<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">🔗 打开原文核验</a>
+     <button class="btn ghost" onclick="closeDrawer()">返回列表</button>`;
+  drawer.classList.add('on'); mask.classList.add('on'); document.body.classList.add('draweropen');
+}
+
+/* ---------- 地域分布 ---------- */
+(function renderGeo(){
+  const G = DATA.geo || {provinces:[], cities:[], gdCities:[]};
+  document.getElementById('nGeo').textContent = fmt(G.located||0);
+  document.getElementById('geoKpis').innerHTML = [
+    ['已定位城市', fmt(G.located||0), '占有效数据 ' + Math.round((G.located||0)/Math.max(1,DATA.effective)*100) + '%；省 ' + fmt(G.provinceOnly||0) + ' 条 / 无地名 ' + fmt(G.unknown||0) + ' 条未定位'],
+    ['广州', fmt(G.guangzhou||0), '另有 ' + fmt((G.guangzhouAny||0)-(G.guangzhou||0)) + ' 条把广州列为多地之一'],
+    ['深圳', fmt(G.shenzhen||0), '另有 ' + fmt((G.shenzhenAny||0)-(G.shenzhen||0)) + ' 条把深圳列为多地之一'],
+    ['广东全省', fmt(G.guangdong||0), '含广州 ' + fmt(G.guangzhou||0) + ' / 深圳 ' + fmt(G.shenzhen||0)]
+  ].map(([k,v,d])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('');
+
+  function gotoCity(city, prov){
+    document.getElementById('provSel').value = prov || '';
+    document.getElementById('citySel').value = city || '';
+    renderChips(); go('jobs'); applyFilter();
+  }
+  window.gotoCity = gotoCity;
+
+  bars('gdBars', (G.gdCities||[]).map(c=>({label:c.city, value:c.count})), 'var(--brand)',
+       r=>gotoCity(r.label, '广东省'));
+  bars('provBars', (G.provinces||[]).slice(0,15).map(p=>({label:p.province, value:p.count})),
+       'var(--official)', r=>gotoCity('', r.label));
+
+  document.querySelector('#cityTable tbody').innerHTML = (G.cities||[]).slice(0,40).map(c=>`
+    <tr>
+      <td><b>${esc(c.city)}</b>${c.city==='广州'||c.city==='深圳'?' <span class="tag official">重点</span>':''}</td>
+      <td style="color:var(--sub)">${esc(c.province||'—')}</td>
+      <td class="num"><b>${fmt(c.count)}</b></td>
+      <td class="num">${fmt(c.inWindow)}</td>
+      <td><span class="link-mini" data-city="${esc(c.city)}" data-prov="${esc(c.province||'')}">筛选该市 ›</span></td>
+    </tr>`).join('') || '<tr><td colspan="5" class="empty">暂无地域数据</td></tr>';
+  document.querySelectorAll('#cityTable [data-city]').forEach(n=>{
+    n.style.cursor='pointer';
+    n.onclick = ()=>gotoCity(n.dataset.city, n.dataset.prov);
+  });
+})();
+
+/* ---------- 薪资 ---------- */
+const salCash = VALID.filter(i=>(i.salary||[]).some(s=>s.type==='salary'));
+document.getElementById('s1').textContent = fmt(salCash.length);
+document.getElementById('s2').textContent = ST.salaryMedian ? money(ST.salaryMedian) : '—';
+document.getElementById('s3').textContent = fmt(ST.startupCount||0);
+
+const buckets = [
+  {label:'10万以下', lo:0, hi:100000},
+  {label:'10–20万', lo:100000, hi:200000},
+  {label:'20–30万', lo:200000, hi:300000},
+  {label:'30–50万', lo:300000, hi:500000},
+  {label:'50万以上', lo:500000, hi:Infinity}
+];
+const bcount = buckets.map(b=>({label:b.label, value:0, color:'var(--red)'}));
+salCash.forEach(i=>i.salary.filter(s=>s.type==='salary').forEach(s=>{
+  const idx = buckets.findIndex(b=>s.high>=b.lo && s.high<b.hi);
+  if(idx>=0) bcount[idx].value++;
+}));
+bars('salBars', bcount);
+
+const salTable = document.querySelector('#salTable tbody');
+const salSeen = new Map();
+salCash.slice()
+  .sort((a,b)=>Math.max(...b.salary.filter(s=>s.type==='salary').map(s=>s.high))
+              - Math.max(...a.salary.filter(s=>s.type==='salary').map(s=>s.high)))
+  .forEach(it=>{
+    const s = it.salary.find(x=>x.type==='salary');
+    const key = (s.evidence||s.raw).slice(0,40);
+    if(salSeen.has(key)){ salSeen.get(key).n++; return; }
+    salSeen.set(key, {it, s, n:1});
+  });
+salTable.innerHTML = [...salSeen.values()].slice(0,80).map(({it,s,n})=>
+  `<tr>
+    <td>${esc(it.unit)}</td>
+    <td><b style="color:var(--red)">${esc(s.raw)}</b></td>
+    <td style="color:var(--ink2);max-width:380px">${esc(s.evidence||'—')}</td>
+    <td>${esc(it.site)}${n>1?` <span class="tag ghost">同源 ${n}</span>`:''}</td>
+    <td style="white-space:nowrap">${esc(it.date||'—')}</td>
+    <td><a class="link-mini" href="${esc(it.url)}" target="_blank" rel="noopener">原文 ↗</a></td>
+  </tr>`).join('') || '<tr><td colspan="6" class="empty">暂无薪资证据</td></tr>';
+
+/* ---------- 口碑 ---------- */
+const axisCount = {};
+VALID.forEach(i=>(i.axes||[]).forEach(a=>axisCount[a.axis]=(axisCount[a.axis]||0)+1));
+bars('axisBars', Object.entries(axisCount).sort((a,b)=>b[1]-a[1])
+  .map(([k,v])=>({label:k, value:v})), 'var(--ugc)');
+const repSite = {};
+repAll.forEach(i=>repSite[i.site]=(repSite[i.site]||0)+1);
+bars('repSources', Object.entries(repSite).sort((a,b)=>b[1]-a[1]).slice(0,8)
+  .map(([k,v])=>({label:k, value:v})), 'var(--brand)');
+document.getElementById('repRows').innerHTML = repAll.slice(0,20).map(rowHTML).join('') ||
+  '<div class="empty">暂无口碑条目</div>';
+bindRows('repRows');
+
+/* ---------- 关键词台账 ---------- */
+const KW = DATA.keywords || [];
+document.getElementById('l1').textContent = KW.length;
+document.getElementById('l2').textContent = KW.filter(k=>k.ran).length;
+document.getElementById('l3').textContent = fmt(META.totalReturned);
+document.getElementById('l4').textContent = fmt(META.uniqueUrls);
+document.querySelector('#kwTable tbody').innerHTML = KW.map(k=>{
+  const rate = k.returned ? (k.kept/k.returned*100) : 0;
+  const color = !k.ran ? 'var(--other)' : rate>=70 ? 'var(--official)' : rate>=40 ? 'var(--agg)' : 'var(--red)';
+  return `<tr>
+    <td style="color:var(--sub);font-family:ui-monospace,monospace">${esc(k.id)}</td>
+    <td><b>${esc(k.query)}</b></td>
+    <td>${esc(k.categoryLabel)}</td>
+    <td>${esc(k.priority)}</td>
+    <td class="num">${k.ran?k.returned:'—'}</td>
+    <td class="num">${k.ran?k.kept:'—'}</td>
+    <td class="num" style="color:${color};font-weight:700">${k.ran?rate.toFixed(0)+'%':'—'}</td>
+    <td class="num">${k.ran?k.wx:'—'}</td>
+    <td>${k.ran?'<span class="tag official">已跑</span>':'<span class="tag ghost">未跑</span>'}</td>
+  </tr>`;
+}).join('');
+
+/* ---------- 数据来源 ---------- */
+document.getElementById('flow').innerHTML = [
+  ['STEP 1','关键词矩阵', (META.queriesRun||0)+' 条 P0 关键词，覆盖高校/企业/外企/实验室/薪资/口碑'],
+  ['STEP 2','元宝搜索 SearchPro', '官方接口按关键词检索，返回正文与来源信息'],
+  ['STEP 2b','一手源直采', '11 个白名单栏目每天 22:00 翻一遍，拿原站发布日期'],
+  ['STEP 3','原始快照落盘', '每次响应原样保存，'+(META.totalReturned||0)+' 条，永不修改'],
+  ['STEP 4','URL 去重归一', '直采与搜索按 URL 对齐，同一条只留一份'],
+  ['STEP 5','分级与清洗', '站点分级 + 正文去导航 + 噪音过滤，'+(DATA.effective||0)+' 条上站']
+].map(s=>`<div class="step"><div class="n">${s[0]}</div><div class="t">${s[1]}</div><div class="d">${s[2]}</div></div>`).join('');
+
+document.getElementById('apiKv').innerHTML = [
+  ['接口','腾讯云 元宝搜索 SearchPro（wsa.tencentcloudapi.com）'],
+  ['版本','2025-05-08 · general 通用版'],
+  ['鉴权','TC3-HMAC-SHA256 签名'],
+  ['批次',META.batch||'—'],
+  ['采集时间',(META.collectedAt||'').replace('T',' ')||'—'],
+  ['实际跑批',(META.queriesRun||0)+' 条关键词'],
+  ['返回 / 去重',(META.totalReturned||0)+' 条 → '+(META.uniqueUrls||0)+' 条（去重率 '+((META.dedupRate||0)*100).toFixed(1)+'%）'],
+  ['公众号命中',(META.wechatHits||0)+' 条（通用版索引不到 mp.weixin.qq.com）'],
+  ['在招窗口',((ST.window||{}).from||'')+' ~ '+((ST.window||{}).to||'')+'（窗口内 '+fmt((ST.window||{}).in)+' 条 / 已过期 '+fmt((ST.window||{}).expired)+' 条）'],
+  ['直采任务','scripts/fetch_sources.py · 每日 22:00（Windows 计划任务「兽医求职-每日采集」）'],
+  ['直采批次',(DATA.liveUpdatedAt||'').replace('T',' ')||'—'],
+  ['直采库','data/site/live.json（按 URL 去重，记录首次发现与累计抓取次数）'],
+  ['原始快照',META.snapshot||'—']
+].map(([k,v])=>`<div class="k">${k}</div><div class="v">${esc(v)}</div>`).join('');
+document.getElementById('cmdBatch').textContent = META.batch || '';
+document.getElementById('srcSearch').textContent = fmt(DATA.effective);
+const ORG = (ST.origin||{search:0,direct:0,both:0});
+document.getElementById('srcDirect').textContent = fmt(ORG.direct + ORG.both);
+
+/* 一手源健康表 */
+const SH = DATA.sourcesHealth || [];
+const liveUpdated = (DATA.liveUpdatedAt||'').replace('T',' ');
+document.getElementById('srcKpis').innerHTML = [
+  ['白名单源', SH.length, '国家级院所 / 高校 / 省人社厅 / 协会'],
+  ['本轮正常', SH.filter(s=>s.status==='ok').length, '抓取失败会在下表标红'],
+  ['直采条目', ORG.direct + ORG.both, '含与搜索重合的 '+ORG.both+' 条'],
+  ['今日新增', (ST.todayNew||0), liveUpdated ? ('最近一轮 '+liveUpdated) : '尚未跑过直采']
+].map(([k,v,d])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('');
+document.getElementById('srcHealth').innerHTML = SH.map(s=>{
+  const ok = s.status==='ok';
+  return `<tr>
+    <td><b>${esc(s.name)}</b><div style="font-size:11px;color:var(--sub)">${esc(s.unit||'')}</div></td>
+    <td><span class="tag ghost">${esc(s.tier)}</span></td>
+    <td>${ok?'<span class="tag official">正常</span>':'<span class="tag warn">失败</span>'}
+      <div style="font-size:10.5px;color:var(--sub);margin-top:3px">${esc((s.lastRun||'').replace('T',' '))}</div></td>
+    <td class="num">${fmt(s.listTotal)}</td><td class="num"><b>${fmt(s.kept)}</b></td>
+    <td class="num">${s.new?'<b style="color:var(--official)">+'+s.new+'</b>':'0'}</td>
+    <td class="num" style="color:var(--sub)">${((s.elapsedMs||0)/1000).toFixed(1)}s</td>
+    <td style="font-size:11.5px;color:var(--ink2)">${esc(s.note||'')}
+      ${s.errors&&s.errors.length?'<div style="color:var(--red);font-size:10.5px">'+esc(s.errors[0])+'</div>':''}</td>
+  </tr>`;
+}).join('');
+document.getElementById('blockedList').innerHTML = (DATA.blockedSources||[]).map(b=>`
+  <tr><td><b>${esc(b.name)}</b><div style="font-size:10.5px;color:var(--sub)">${esc(b.url)}</div></td>
+    <td style="color:var(--red)">${esc(b.reason)}</td>
+    <td style="color:var(--ink2)">${esc(b.workaround)}</td></tr>`).join('');
+
+const ruleRows = [
+  ['官方一手','站点名或域名命中：大学 / 研究所 / 农科院 / 人事处 / .edu.cn / caas.cn 等','置顶展示，标注「官方一手」', ST.grade.official||0],
+  ['聚合招聘','命中：高校人才网 / 智联 / 猎聘 / 应届生 / 师资网 / 中公 等招聘聚合站','标注「聚合」，需校对发布日期与时效', ST.grade.aggregator||0],
+  ['UGC/媒体','命中：今日头条 / 新浪 / 腾讯新闻 / 知乎 / 中国农网 等','口碑主源，负面脱敏到不可指认个人', ST.grade.ugc||0],
+  ['待核验','未命中任何词典，常见于地方小站、企业公众号转载页','默认降权，人工确认后才升级', ST.grade.other||0]
+];
+document.getElementById('gradeRules').innerHTML = ruleRows.map(r=>`
+  <tr><td><b>${r[0]}</b></td><td style="color:var(--ink2)">${r[1]}</td>
+    <td style="color:var(--sub)">${r[2]}</td><td class="num"><b>${fmt(r[3])}</b></td></tr>`).join('');
+
+/* ---------- 公众号 ---------- */
+const WXC = DATA.wechat || [];
+document.getElementById('wxKpis').innerHTML = [
+  ['关注清单数量', WXC.length, '个公众号，人工核实'],
+  ['A 级权威/高价值', WXC.filter(w=>w.grade==='A').length, '优先关注'],
+  ['时效可确认', WXC.filter(w=>w.timeliness==='fresh').length, '最近内容在 2026 窗口内'],
+  ['待核实日期', WXC.filter(w=>w.timeliness==='unknown').length, '微信反爬，取不到文章时间']
+].map(([k,v,d])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('');
+
+const TIMELY = {
+  fresh:{cls:'official', txt:'窗口内'},
+  standing:{cls:'soft', txt:'持续更新'},
+  unknown:{cls:'warn', txt:'待核实'}
+};
+document.getElementById('wxGrid').innerHTML = WXC.map(w=>{
+  const t = TIMELY[w.timeliness] || TIMELY.unknown;
+  return `
+  <div class="wx-card">
+    <div class="wx-head">
+      <div class="wx-badge ${w.grade}">${esc((w.name||'?').slice(0,1))}</div>
+      <div style="flex:1;min-width:0">
+        <div class="wx-name">${esc(w.name)}
+          <span class="tag ${w.grade==='A'?'official':'soft'}">${esc(w.gradeLabel)}</span>
+          <span class="tag ghost">${esc(w.type)}</span></div>
+        <div class="wx-owner">${esc(w.owner)}</div>
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+          <span class="tag ${t.cls}">${t.txt}</span>
+          <span class="tag ghost">核验 ${esc(w.checkedAt||'—')}</span>
+          <span class="tag ghost">${esc(w.latestArticleDate || '文章日期未取到')}</span>
+        </div>
+      </div>
+      <div class="wx-arrow">▶</div>
+    </div>
+    <div class="wx-body">
+      <div class="wx-sec"><div class="lbl">最近可确认的内容</div>
+        <div class="txt">${esc(w.latestArticleTitle || '未能取到（微信原文链接被反爬拦截）')}
+          ${w.latestArticleDate?`<span style="color:var(--sub)"> · 时间 ${esc(w.latestArticleDate)}${w.datePrecision==='month'?'（精确到月）':'（精确到年）'}</span>`:''}</div>
+      </div>
+      <div class="wx-sec"><div class="lbl">时效判断规则</div><div class="txt">${esc(w.freshRule||'—')}</div></div>
+      <div class="wx-sec"><div class="lbl">为什么值得关注</div><div class="txt">${w.value}</div></div>
+      <div class="wx-sec"><div class="lbl">对兽医博士的价值</div><div class="txt">${w.forPhD}</div></div>
+      <div class="wx-sec"><div class="lbl">更新频率</div><div class="txt">${esc(w.freq)}</div></div>
+      <div class="wx-tags">${(w.tags||[]).map(x=>`<span class="wx-tag">${esc(x)}</span>`).join('')}</div>
+      <div class="wx-sec"><div class="lbl">核查依据</div>
+        <div class="txt" style="color:var(--sub);font-size:11px">${esc(w.verifyNote)}</div>
+        <a class="link-mini" style="margin-top:6px" href="${esc(w.verify)}" target="_blank" rel="noopener">🔗 查看原文核查</a>
+      </div>
+    </div>
+  </div>`;}).join('');
+document.querySelectorAll('.wx-head').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
+
+/* ---------- 手机端：底部 Tab / 侧滑菜单 / 筛选弹层 ---------- */
+const navMask = document.getElementById('navMask');
+const fCount = document.getElementById('fCount');
+const fApply = document.getElementById('fApply');
+function closeNav(){ document.body.classList.remove('navopen'); }
+function openNav(){
+  closeDrawer();
+  closeFilters();
+  document.body.classList.add('navopen');
+}
+function closeFilters(){ document.body.classList.remove('filtersopen'); }
+function openFilters(){
+  closeNav();
+  closeDrawer();
+  document.body.classList.add('filtersopen');
+  syncFilterUI();
+}
+function activeFilterCount(){
+  let n = 0;
+  if(document.getElementById('q').value.trim()) n++;
+  if(gradeFilter) n++;
+  ['catSel','kindSel','provSel','citySel'].forEach(function(id){
+    if(document.getElementById(id).value) n++;
+  });
+  if(document.getElementById('sortSel').value !== 'grade') n++;
+  if(document.getElementById('winSel').value !== 'in') n++;
+  ['dedup','onlySal','showOff'].forEach(function(id){
+    if(document.getElementById(id).checked) n++;
+  });
+  return n;
+}
+function syncFilterUI(){
+  const n = activeFilterCount();
+  fCount.textContent = n;
+  fCount.classList.toggle('zero', n === 0);
+  fApply.textContent = '查看 ' + fmt(filtered.length) + ' 条结果';
+}
+document.getElementById('tabbar').querySelectorAll('button').forEach(function(b){
+  b.addEventListener('click', function(){
+    const t = b.dataset.tab;
+    if(t === 'more'){ openNav(); return; }
+    go(t);
+  });
+});
+document.getElementById('filterBtn').addEventListener('click', openFilters);
+document.getElementById('fClose').addEventListener('click', closeFilters);
+document.getElementById('fMask').addEventListener('click', closeFilters);
+fApply.addEventListener('click', closeFilters);
+document.getElementById('fReset').addEventListener('click', function(){
+  document.getElementById('q').value = '';
+  gradeFilter = '';
+  document.querySelectorAll('#gradeSeg button').forEach(function(x){
+    x.classList.toggle('on', !x.dataset.g);
+  });
+  ['catSel','kindSel','provSel','citySel'].forEach(function(id){
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('sortSel').value = 'grade';
+  document.getElementById('winSel').value = 'in';
+  ['dedup','onlySal','showOff'].forEach(function(id){
+    document.getElementById(id).checked = false;
+  });
+  renderChips();
+  applyFilter();
+});
+navMask.addEventListener('click', closeNav);
+document.getElementById('navClose').addEventListener('click', closeNav);
+document.querySelectorAll('#nav a').forEach(function(a){ a.addEventListener('click', closeNav); });
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){ closeNav(); closeFilters(); }
+});
+window.addEventListener('resize', function(){
+  if(window.innerWidth > 860){ closeNav(); closeFilters(); }
+});
+
+/* ---------- 初始化 ---------- */
+document.getElementById('fNoise').textContent = fmt((DATA.filters||{}).noise||0);
+document.getElementById('fOff').textContent = fmt((DATA.filters||{}).offTopic||0);
+applyFilter();
+labelTables();
+const initPage = (location.hash||'').slice(1);
+if(initPage && TITLES[initPage]) go(initPage, true);
+</script>
+</body>
+</html>

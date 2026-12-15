@@ -1,0 +1,12 @@
+.env
+data/
+logs/
+__pycache__/
+*.pyc
+.workbuddy/
+.screenshots/
+.venv/
+venv/
+.vscode/
+.idea/
+*.log
