@@ -46,8 +46,41 @@ def cli(args):
     return payload.get("data") or {}
 
 
+def deploy() -> str:
+    """上传现有 site/index.html 并等待上线，返回访问地址。供 pipeline 复用。"""
+    index = ROOT / "site" / "index.html"
+    if not index.exists() or index.stat().st_size == 0:
+        raise RuntimeError("site/index.html 不存在或为空")
+
+    src = Path(tempfile.mkdtemp(prefix="trae-deploy-"))
+    try:
+        (src / "public").mkdir()
+        shutil.copy2(index, src / "public" / "index.html")
+        (src / "exec.json").write_text("{}", encoding="ascii")
+
+        created = cli(
+            'deployments create --site-id {} --title "更新：兽医博士求职信息站" '
+            '--description "来源：本地项目 site/index.html 重新构建的自包含静态页面，'
+            '更新 8 个页面的数据与前端改动。" --type static-web --source-dir "{}" '
+            '--execution-config "{}" --app-tags {}'.format(
+                SITE_ID, src, src / "exec.json", APP_TAGS
+            )
+        )
+        dep_id = created.get("deployment_id")
+        print("    deployment_id =", dep_id)
+
+        waited = cli("deployments wait --deployment-id {} --timeout-seconds 300".format(dep_id))
+        dep = waited.get("deployment") or {}
+        if dep.get("status") != 9:
+            raise RuntimeError("部署未成功，状态码 {}，请查看 logs".format(dep.get("status")))
+        print("    上线成功，耗时 {} 秒".format(waited.get("elapsed_seconds")))
+        return SITE_URL
+    finally:
+        shutil.rmtree(src, ignore_errors=True)
+
+
 def main():
-    print("1/4 重建站点 ...")
+    print("1/3 重建站点 ...")
     build = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "build_site.py")],
         cwd=str(ROOT),
@@ -60,38 +93,12 @@ def main():
     if build.returncode != 0:
         sys.exit("构建失败，已中止部署")
 
-    index = ROOT / "site" / "index.html"
-    if not index.exists() or index.stat().st_size == 0:
-        sys.exit("site/index.html 不存在或为空")
-
-    print("2/4 准备部署源 ...")
-    src = Path(tempfile.mkdtemp(prefix="trae-deploy-"))
+    print("2/3 上传并部署 ...")
     try:
-        (src / "public").mkdir()
-        shutil.copy2(index, src / "public" / "index.html")
-        (src / "exec.json").write_text("{}", encoding="ascii")
-
-        print("3/4 上传并部署 ...")
-        created = cli(
-            'deployments create --site-id {} --title "更新：兽医博士求职信息站" '
-            '--description "来源：本地项目 site/index.html 重新构建的自包含静态页面，'
-            '更新 8 个页面的数据与前端改动。" --type static-web --source-dir "{}" '
-            '--execution-config "{}" --app-tags {}'.format(
-                SITE_ID, src, src / "exec.json", APP_TAGS
-            )
-        )
-        dep_id = created.get("deployment_id")
-        print("    deployment_id =", dep_id)
-
-        print("4/4 等待上线 ...")
-        waited = cli("deployments wait --deployment-id {} --timeout-seconds 300".format(dep_id))
-        dep = waited.get("deployment") or {}
-        if dep.get("status") != 9:
-            sys.exit("部署未成功，状态码 {}，请查看 logs".format(dep.get("status")))
-        print("上线成功，耗时 {} 秒".format(waited.get("elapsed_seconds")))
-        print("访问地址（所有人可见）：", SITE_URL)
-    finally:
-        shutil.rmtree(src, ignore_errors=True)
+        url = deploy()
+    except RuntimeError as exc:
+        sys.exit(str(exc))
+    print("3/3 完成，访问地址（所有人可见）：", url)
 
 
 if __name__ == "__main__":
