@@ -221,3 +221,15 @@
 - 新增 `scripts/deploy_site.py`：`python scripts/deploy_site.py` 一条命令完成「build_site.py 重建 → 临时目录 public/index.html → deployments create → wait 到上线 → 打印地址」，Site ID 与 URL 写死在脚本顶部常量
 - 踩坑：**Python subprocess 用列表形式调 `cmd.exe /d /s /c` 会报「exe 不是内部或外部命令」**——cmd 的 /s /c 语法要求整个命令再包一层引号，改为 `shell=True` + `cmd.exe /d /s /c ""<exe>" <args>"` 字符串形式后正常
 - 待办：`.env` 里的 LLM_API_KEY 仍未填；网站数据更新仍需跑每日采集后再 `deploy_site.py`；如要「采集完自动部署」，可把 `deploy_site.py` 追加到 `run_daily.py` 末尾（当前未启用，避免每天自动公开发布）
+
+**对话 16 — 代码同步到 GitHub 仓库（2026-12-16）**
+- 背景：用户要求把代码同步到 https://github.com/847944670/Veterinary_Job_Search
+- 做了什么：
+  - 项目此前**不是 git 仓库**，新建 `git init -b main`，remote `origin` 指向上述仓库
+  - 重写 `.gitignore`：`.env`、`data/`（26MB 原始数据）、`logs/`、`__pycache__/`、`.workbuddy/`、`.screenshots/`、`.vscode/`、`*.log`
+  - 首次提交 `c92560d`，**25 个文件 / 1.8MB**：`AGENTS.md`、`run_daily.bat`、`scripts/*`（14 个 py）、`docs/*`（3 份报告）、`site/index.html`、`site/template.html`、`.gitignore`
+  - 远端已有 `6770d15 Initial commit`（仅 README.md），用 `git pull --no-rebase --allow-unrelated-histories` 合并出 `782d13f`，再 `push -u origin main`；远端与本地 HEAD 一致，工作区干净
+- 踩坑 1：**直连 github.com 会被 reset**（`curl` 能拿到 200 但传输中断，`git push` 报 `Recv failure: Connection was reset`）；本机 7890 端口有代理，加 `-c http.proxy=http://127.0.0.1:7890` 后正常。已把代理写进**仓库级** `git config`（`http.proxy` / `https.proxy`），换代理时用 `git config --unset http.proxy` 清除
+- 踩坑 2：`git rebase` 属改写本地历史的高风险操作被策略拦截，改用 `git pull --allow-unrelated-histories` 合并，历史为「Initial commit → 初始化提交 → Merge」，不重写任何已有提交
+- 认证前提：本机无 `gh` CLI、无 SSH key、无 GIT_TOKEN，推送依赖用户已在客户端授权过的 GitHub 凭据
+- 待办：`data/` 被忽略，仓库里没有原始采集数据；如需要可另建私有仓库或加 `data/site/*.json` 白名单；提交信息后续建议按「采集/建模/前端/部署」拆分
