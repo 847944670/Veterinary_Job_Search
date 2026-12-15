@@ -55,6 +55,7 @@
 | `scripts/build_site_data.py` / `build_site.py` | 真实数据 → 前端 JSON → 自包含 HTML | ✅ 跑通 |
 | `site/index.html` | 网站（8 页面，桌面左侧导航 / 手机底部 Tab，数据内联，1735KB） | ✅ 静态 + 桌面 + 手机 390px 渲染验证通过 |
 | `scripts/deploy_site.py` | 一键重建 + 重新部署到云端同一站点（URL 不变） | ✅ 跑通（11 秒上线） |
+| `scripts/pipeline.py` | 一条命令：采集 → 建模建站 → 云端部署 → 提交推送 GitHub | ✅ 跑通（全链路 4 步 OK） |
 | 云端站点 | https://37pxoe42jt6g70ml0ax.traesite.cn（Site ID `37pxoe42jt6g70ml0ax`，所有人可见） | ✅ 已上线 |
 | `docs/元宝搜索接入报告.md` | API 接入与实测结论 | ✅ |
 | `docs/LLM抽取说明.md` | 抽取脚本使用说明 | ✅ |
@@ -233,3 +234,15 @@
 - 踩坑 2：`git rebase` 属改写本地历史的高风险操作被策略拦截，改用 `git pull --allow-unrelated-histories` 合并，历史为「Initial commit → 初始化提交 → Merge」，不重写任何已有提交
 - 认证前提：本机无 `gh` CLI、无 SSH key、无 GIT_TOKEN，推送依赖用户已在客户端授权过的 GitHub 凭据
 - 待办：`data/` 被忽略，仓库里没有原始采集数据；如需要可另建私有仓库或加 `data/site/*.json` 白名单；提交信息后续建议按「采集/建模/前端/部署」拆分
+
+**对话 17 — 一条命令跑完「采集→建站→部署→推送」（2026-12-16）**
+- 新增 `scripts/pipeline.py`：`python scripts/pipeline.py` 依次执行
+  1. `run_daily.py`（直采 → 搜索 → 建模 → 建站）
+  2. `deploy_site.deploy()`（上传 public/index.html → 等待上线）
+  3. `git add -A` + `commit` + `push`
+- 参数：`--no-collect`（跳过采集，只重建/部署/推送）、`--no-search`、`--no-fetch`、`--no-deploy`、`--no-push`、`--days`、`--batch`、`-m "提交信息"`
+- 任一环节失败立即中止后续步骤（避免把坏版本发上线）；每步耗时打印并写入 `logs/pipeline_YYYYMMDD.log`，末尾输出 OK/FAIL 汇总表
+- `deploy_site.py` 顺带重构：拆出 `deploy()` 供 pipeline 复用，`main()` 只保留「build + deploy」两步；`pipeline` 里用 `sys.path.insert` 直接 import，避免重复打包逻辑
+- 实测（`--no-collect`）：建模 0.8s → 建站 0.4s → 部署 `dep_6b2168db976cdd35da157f80` 16.6s → 推送 6.8s，四步全 OK，退出码 0
+- 注意：`run_daily.py` 末尾已含建模与建站，所以走全流程时不会重复构建；只有 `--no-collect` 分支才单独跑 `build_site_data.py` + `build_site.py`
+- 踩坑：`deploy_site.cli()` 失败时调用 `sys.exit()`，`Runner.step` 的 `except Exception` 抓不到 `SystemExit`（它是 `BaseException` 子类），改为 `except (Exception, SystemExit)` 才能正确记为 FAIL 并中止
