@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from sources import BLOCKED  # noqa: E402
 from geo import PROV_CITIES, CITY2PROV, PROV_ALIAS, FOCUS_CITIES  # noqa: E402
 import agent_review  # noqa: E402
+import qualification  # noqa: E402
 
 BATCH = "20261215"
 SRC = ROOT / "data" / "raw" / BATCH / "collected.json"
@@ -562,6 +563,9 @@ def main() -> None:
         kind_val = classify_kind(title, category)
         agent = agent_review.review(title, content, unit, site or "未知来源",
                                     "元宝搜索", "search", category, kind_val)
+        qual = qualification.extract(title, content, [])
+        bkw = qualification.brief_keywords(title, content, qual,
+                                           geo["city"] or geo["province"], "元宝搜索")
         items.append({
             "id": "it%04d" % i,
             "title": title,
@@ -593,6 +597,10 @@ def main() -> None:
             "gradeReason": greason,
             "brief": brief,
             "briefType": btype,
+            "briefKeywords": bkw,
+            "qual": qual,
+            "majorType": qual["majorType"],
+            "attachments": [],
             "summary": content[:320],
             "contentLen": len(content),
             "salary": sal,
@@ -651,6 +659,11 @@ def main() -> None:
                 title, content, lunit, x.get("sourceName", ""),
                 "微信公众号" if is_wx else "官网直采",
                 "wechat" if is_wx else "direct", "job", lkind)
+            latts = x.get("attachments") or []
+            qual = qualification.extract(title, content, latts)
+            bkw = qualification.brief_keywords(title, content, qual,
+                                               lgeo["city"] or lgeo["province"],
+                                               "微信公众号" if is_wx else "官网直采")
             it = {
                 "id": "lv%04d" % j,
                 "title": title,
@@ -685,6 +698,10 @@ def main() -> None:
                                else ("直采：%s 官方栏目原文" % (x.get("sourceName") or "")),
                 "brief": brief,
                 "briefType": btype,
+                "briefKeywords": bkw,
+                "qual": qual,
+                "majorType": qual["majorType"],
+                "attachments": latts,
                 "summary": content[:320],
                 "contentLen": len(content),
                 "salary": sal,
@@ -748,6 +765,10 @@ def main() -> None:
     year_dist = Counter((i["date"][:4] or "未知") for i in valid)
     type_dist = Counter(i["unitType"] for i in valid)
     channel_dist = Counter(i["channel"] for i in valid)
+    major_dist = Counter(i.get("majorType") or "未标明" for i in valid)
+    attach_items = sum(1 for i in valid if i.get("attachments"))
+    attach_links = sum(len(i.get("attachments") or []) for i in valid)
+    unlim_items = [i for i in valid if i.get("majorType") == "不限专业"]
 
     # 来源站点台账：每条站点带渠道构成与分级，供「数据来源说明」页展开
     site_rows = []
@@ -873,6 +894,9 @@ def main() -> None:
         "geo": dict(geo_stats, provinces=prov_rows, cities=city_rows, gdCities=gd_cities),
         "stats": {
             "agent": agent_stats,
+            "majorType": {t: major_dist.get(t, 0) for t in qualification.MAJOR_TYPE_ORDER},
+            "majorOrder": qualification.MAJOR_TYPE_ORDER,
+            "attachments": {"items": attach_items, "links": attach_links},
             "unitType": {t: type_dist.get(t, 0) for t in UNIT_TYPE_ORDER},
             "unitsByType": units_by_type,
             "channel": dict(channel_dist),

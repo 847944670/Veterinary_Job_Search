@@ -27,6 +27,7 @@ import re
 import ssl
 import sys
 import time
+from urllib.parse import urljoin
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -147,6 +148,32 @@ def clean_title(t: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+def extract_attachments(html: str, base_url: str) -> list[dict]:
+    """抽取原文页底部的相关文档链接（岗位表 / 报名表 / 专业目录等）。"""
+    out, seen = [], set()
+    for m in re.finditer(r'<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
+        href, raw_txt = m.group(1), m.group(2)
+        txt = strip_tags(raw_txt)
+        low = href.lower()
+        is_doc = bool(re.search(r'\.(?:docx?|xlsx?|pdf|zip|rar|7z|wps|et|ppt|pptx)(?:$|[?#])', low))
+        is_lbl = any(k in txt for k in ["附件", "岗位表", "职位表", "报名表", "专业目录", "信息表", "登记表", "汇总表"])
+        if not (is_doc or is_lbl):
+            continue
+        if href.startswith("javascript:") or href.startswith("#"):
+            continue
+        full = urljoin(base_url, href)
+        if full in seen:
+            continue
+        seen.add(full)
+        title = re.sub(r"\s+", " ", txt).strip()[:80] or "附件"
+        ext = ""
+        em = re.search(r'\.(docx?|xlsx?|pdf|zip|rar|7z|wps|et|ppt|pptx)(?:$|[?#])', low)
+        if em:
+            ext = em.group(1).upper()
+        out.append({"title": title, "url": full, "ext": ext})
+    return out[:20]
+
+
 def parse_wechat_article(html: str, url: str) -> dict:
     """从 mp.weixin.qq.com 文章页解析标题、发布时间、正文与公众号昵称。"""
 
@@ -184,6 +211,7 @@ def parse_wechat_article(html: str, url: str) -> dict:
         "account": nickname,
         "user_name": gh_id,
         "biz": biz,
+        "attachments": extract_attachments(html, url),
     }
 
 
@@ -333,6 +361,7 @@ def main() -> None:
                     "unit": s.get("unit") or "", "keepWhy": r["keepWhy"],
                     "accountVerified": bool(r.get("accountVerified")),
                     "accountId": r.get("user_name", ""), "biz": r.get("biz", ""),
+                    "attachments": r.get("attachments", []),
                     "content": r["content"], "contentLen": len(r["content"]),
                     "firstSeen": now_iso, "lastSeen": now_iso, "timesSeen": 1,
                 }
@@ -348,6 +377,8 @@ def main() -> None:
                 cur["accountVerified"] = bool(r.get("accountVerified"))
                 cur["accountId"] = r.get("user_name", "")
                 cur["biz"] = r.get("biz", "")
+                if r.get("attachments") is not None:
+                    cur["attachments"] = r.get("attachments")
         ok = not errors
         health_map[s["id"]] = {
             "id": s["id"], "name": s["name"], "tier": s["tier"], "unit": s.get("unit") or "",
@@ -422,10 +453,12 @@ def main() -> None:
         detail_ok, detail_fail = 0, 0
         if not args.no_detail:
             todo = [live_items[norm_url(r["url"])] for r in kept
-                    if not (live_items[norm_url(r["url"])].get("contentLen") or 0) >= 200]
+                    if (not (live_items[norm_url(r["url"])].get("contentLen") or 0) >= 200)
+                    or ("attachments" not in live_items[norm_url(r["url"])])]
             for it in todo[: args.max_detail]:
                 try:
                     code, html = http_get(it["url"])
+                    it["attachments"] = extract_attachments(html, it["url"])
                     body = strip_tags(html)
                     # 掐掉页头页尾噪音：从标题第一次出现处开始
                     pos = body.find(it["title"][:18]) if it["title"] else -1

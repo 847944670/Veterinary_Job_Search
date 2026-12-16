@@ -55,6 +55,7 @@
 | `scripts/build_site_data.py` / `build_site.py` | 真实数据 → 前端 JSON → 自包含 HTML（含单位类型/来源渠道分类） | ✅ 跑通 |
 | `scripts/build_db.py` | data.json 落本地 SQLite（`data/portal.sqlite3`，含 agent 判定字段） | ✅ 已接入建模流程 |
 | `scripts/agent_review.py` | Agent 内容识别筛选：有效 / 待复核 / 无关 + 理由 | ✅ 已接入建模流程（规则代理，LLM key 待填） |
+| `scripts/qualification.py` | 任职资格提取（学历/专业/年龄/报名截止/人数）、速读关键词、专业类型统计 | ✅ 已接入建模流程 |
 | `site/index.html` | 网站（9 页面，桌面左侧导航 / 手机底部 Tab，数据内联） | ✅ 含单位类型页 + 数据来源说明页 |
 | `scripts/deploy_site.py` | 一键重建 + 重新部署到云端同一站点（URL 不变） | ✅ 跑通（11 秒上线） |
 | `scripts/pipeline.py` | 一条命令：采集 → 建模建站 → 云端部署 → 提交推送 GitHub | ✅ 跑通（全链路 4 步 OK） |
@@ -292,3 +293,19 @@
 - 当前数字：有效 557 条（原 582 − 25 条 Agent 判无关）；Agent 筛选：有效 543 / 待复核 14 / 无关 25；公众号条目 1 条（牡丹江医科大学 · 有效 · 账号已核验）；`portal.sqlite3` items 628 行 / 40 列
 - 验证：`build_site_data.py`、`build_site.py` 通过；`node --check` 通过；DOM id 引用齐全；SQLite 查询核对 agent 分组与公众号核验字段
 - 待办：填写真实 `LLM_API_KEY` 后可加 LLM 复核（重点看 14 条待复核）；14 条待复核中多为 Zoetis 英文岗位/面试文，可进一步加英文负向词收紧
+
+**对话 21 — 任职资格提取 + 专业要求统计 + 原文附件抓取 + 简介关键词化（2026-12-16）**
+- 背景：用户截图反馈详情抽屉需要显示关键信息（如任职资格）、"不限专业"能作为统计条件、网站底部相关文档链接一并统计、简介提炼关键词便于快速识别
+- 新增 `scripts/qualification.py`：
+  - `extract(title, content, attachments)` 提取招聘人数 / 学历 / 专业要求及 `majorType`（兽医相关 519 / 不限专业 13 / 其他专业 1 / 未标明 24）/ 年龄 / 报名时间与截止日 / 任职资格要点 bullets / 附件列表
+  - `brief_keywords()` 生成速读关键词，如华南农大该条：`专业技术岗 · 招48人 · 专业见附件 · 事业编制 · 截止2026-12-31 · 广东省`
+- `scripts/fetch_sources.py` 新增 `extract_attachments()`：从原文页抽取 `.doc/.docx/.xls/.xlsx/.pdf/.zip/.rar` 等附件和「附件/岗位表/报名表/专业目录」链接；`todo` 条件改为「无正文或 attachments 字段缺失」都会补抓；公众号文章页也抽附件；本次全量刷新 12 源，抓到 **19 条公告 / 45 个附件链接**（其中华南农大公告底部抓到岗位表 + 招聘邮箱 2 个 XLS）
+- `scripts/build_site_data.py`：每条新增 `majorType / qual / attachments / briefKeywords`；`stats.majorType`、`stats.majorOrder`、`stats.attachments`（items/links）
+- `scripts/build_db.py`：items 表再增 3 列 `major_type / qual_json / attachments_json`（共 43 列）并加 `major_type` 索引
+- `site/template.html`：
+  - 岗位库新增「全部专业要求」下拉筛选（兽医相关 / 不限专业 / 其他专业 / 未标明），手机筛选弹层同步
+  - 总览新增「专业要求与附件统计」面板（专业口径条形图 + 附件统计，点击可筛「不限专业」）
+  - 详情抽屉：关键标签 chips 替代原「一句话」；新增「任职资格（从正文提取，未改写）」块；新增「相关文档（N）· 原文底部附件」可点链接；列表简介行改为关键词 chips
+- 当前数字：有效 557 条；`portal.sqlite3` items 628 行 / 43 列，其中 23 条带附件
+- 验证：`build_site_data.py`、`build_site.py` 通过；`node --check` 通过；DOM id 引用齐全；截图条目（华南农业大学2026年公开招聘专业技术人员第三批）已核对：招48人、事业单位编制、截止2026-12-31、专业见附件岗位表、附件 2 个
+- 待办：附件岗位表（XLS）里的具体专业尚未解析入库，若需要可解析附件表格抽取精确专业目录；`其他专业` 目前仅 1 条，口径可继续调
