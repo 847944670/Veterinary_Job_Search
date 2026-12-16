@@ -56,6 +56,7 @@ def main() -> None:
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--priority", choices=["P0", "P1", "P2"])
+    ap.add_argument("--ids", default="", help="只跑指定 id，逗号分隔（如 syn_01,bio_01）")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--delay", type=float, default=1.2)
     ap.add_argument("--batch", default="", help="批次目录名，默认今天（YYYYMMDD）；日报固定用累计批次")
@@ -63,6 +64,9 @@ def main() -> None:
     args = ap.parse_args()
 
     specs = by_priority(args.priority) if args.priority else all_queries()
+    if args.ids:
+        want = [x.strip() for x in args.ids.split(",") if x.strip()]
+        specs = [s for s in all_queries() if s.id in want]
     if args.limit:
         specs = specs[: args.limit]
 

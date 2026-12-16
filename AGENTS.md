@@ -48,7 +48,7 @@
 | 文件 | 作用 | 状态 |
 |---|---|---|
 | `scripts/yuanbao_search.py` | 元宝搜索客户端 + 探针 | ✅ 跑通 |
-| `scripts/keywords.py` | 关键词矩阵 94 条（P0=27/P1=30/P2=37） | ✅ 跑通 |
+| `scripts/keywords.py` | 关键词矩阵 185 条（P0=38/P1=60/P2=87，10 维度） | ✅ 跑通（P0 38 条全跑） |
 | `scripts/collect.py` | 批量采集编排（断点续跑/去重/来源统计） | ✅ 27 条 P0 全跑通 |
 | `scripts/merge_raw.py` | 从磁盘原始响应全量重建 collected/stats（防重跑覆盖丢数据） | ✅ 新增 |
 | `scripts/extract.py` | LLM 结构化抽取 → normalized JSONL | ✅ 自测 7 项全绿 + mock 管道跑通 |
@@ -355,3 +355,20 @@
 - 界面：岗位列表隐藏数量提示补上「无明确招聘信息」条数；勾选项文案改为「显示未纳入条目」（勾选后仍能查看被剔除内容）；详情抽屉新增「是否纳入统计：明确招聘信息」判定与理由
 - 验证：建站通过（2622KB），JS 语法通过，`valid in JS calc == DATA.effective == 461`，SQLite 47 列；已部署并推送 GitHub
 - 待办：少数纯英文职位页/非标职位页可能仍被误剔，可继续按样本微调 `has_explicit_recruit`；被剔除条目仍保留在 `items` 与归档里，随时可复核
+
+**对话 26 — 搜索词扩充：兽医 / 动物医学 / 生物医学（2026-12-16）**
+- 背景：用户反馈「兽医，生物医学，动物医学等。可以扩充下搜索词，现在搜索词范围有点窄」
+- 关键词矩阵从 94 条 → **185 条**（`scripts/keywords.py` 追加 91 条）：
+  - `syn_01`–`syn_20` 同义学科词（P0: syn_01–syn_05）：动物医学博士招聘、兽医学博士招聘2026、畜牧兽医、兽医公共卫生、实验动物、动物科学、动物药学、兽医生物制品、预防/临床/基础兽医、畜牧兽医研究所、动物疫控中心、海关动物检疫、实验动物中心、比较医学、模式动物、动物医学院教师、兽医学院高层次人才、动物医学博后
+  - `bio_01`–`bio_30` 生物医药/生物医学交叉词（新分类 `biomed`，P0: bio_01 生物医学博士招聘2026、bio_02 生物医药博士招聘2026、bio_03 疫苗研发博士招聘、bio_04 抗体研发博士招聘、bio_05 兽药研发博士招聘2026、bio_06 免疫学博士招聘）：诊断试剂、微生物、分子生物、生物技术、动保研发、宠物医疗/医生、CRO、临床监查、药品注册、生物统计、细胞治疗、基因编辑、mRNA、动物实验、GLP、饲料研发、养殖/农牧管培生、食品安全、人兽共患、公共卫生、生物医药博后广州/深圳等
+  - `cmp_09`–`cmp_11`、`rep_15`–`rep_18` 补充同义薪资/口碑词；城市交叉模板扩为 3 类（兽医博士 / 动物医学博士 / 生物医药博士），62→54 条（18 城市×3）
+  - 统计：P0=38 / P1=60 / P2=87；分类 city 54、biomed 30、job 25、reputation 18、academic 17、compensation 11、soe 10、foreign 8、lab 6、requirement 6
+  - `python scripts/keywords.py --export` → `data/queries/keywords.json`（185 条）
+- `scripts/collect.py` 新增 `--ids`（逗号分隔，只跑指定关键词），避免重跑旧词；`run_daily.py` 仍跑 `--priority P0 --force`，因此每日 22:00 自动覆盖刷新 38 条 P0（含新增 11 条），P1/P2 仅入矩阵不自动跑
+- 实际跑批（新增 11 条 P0：`--batch 20261215 --ids syn_01..05,bio_01..06 --delay 1.0`）：续跑载入历史 593 条 → 11 条查询返回 1203 条、去重后 863 条（**新增 270 条**），公众号命中 0
+- `scripts/agent_review.py`：`VET_BROAD` 与 `AGRI_ORG` 扩展生物医学相关词（生物医学/生物医药/生物技术/生命工程/生命科学/生物制品/免疫学/微生物学/分子生物学/细胞生物学/基因编辑/细胞治疗/抗体/诊断试剂/ivd/动物实验/临床监查/生物统计/药品注册/cro/glp/公共卫生/食品安全/检验检疫/药理/毒理/疫苗研发/比较医学/模式动物）
+- `scripts/build_site_data.py`：`CAT_LABEL` 新增 `biomed: 生物医药/交叉`、`city: 城市长尾`，`order_cat` 更新
+- 最新数据：总条目 **898** → 有效 **700**（原 461）；渠道 搜索 671 / 直采 28 / 公众号 1；Agent 筛选（clean 823）有效 731 / 待复核 68 / 无关 24；filters `{offTopic:58, noise:17, agentRejected:24, nonRecruit:99}`；关键词 185 条（已跑 38 条）
+- 模板 `site/template.html`：关键词台账/数据来源顺位表/页面描述等 6 处硬编码 27 条 → 185 条（P0 38 条已跑）；清理已移除元素 `topLinkRate` 的残留 JS 引用
+- 验证：`build_site.py` 通过（3722 KB / 3633 KiB），内联 JS 经 `node --check` 通过，`getElementById` 引用 89 个全部存在；`data/queries/keywords.json`、`data/site/data.json`、`data/portal.sqlite3`、`data/daily/20261216/` 均已更新
+- 待办：P1（60 条）/ P2（87 条）尚未实际跑批，可按需 `--priority P1` 分批跑（注意控制配额与耗时）；生物医学交叉词带来较多待复核（68 条），后续可填 LLM Key 做复核；`biomed` 类条目占位较多，如需收紧可调 `has_explicit_recruit`

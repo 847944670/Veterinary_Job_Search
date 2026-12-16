@@ -692,11 +692,11 @@ body.shownotes .note{display:block}
       <section class="page" id="p-ledger">
         <div class="note">
           <b>怎么保证“数据来源”不是嘴上说说：</b>这一页是采集台账。
-          27 条关键词，每条都记录本次是否真跑、接口返回多少条、去重后留下多少条、命中公众号几条。
+          关键词矩阵共 185 条（P0 38 条已跑），每条都记录本次是否真跑、接口返回多少条、去重后留下多少条、命中公众号几条。
           返回 0 或留存很低的关键词，就是这批数据的<b>覆盖缺口</b>，不做掩盖。
         </div>
         <div class="kpis">
-          <div class="kpi"><div class="k">关键词总数</div><div class="v" id="l1">—</div><div class="d">9 个维度矩阵</div></div>
+          <div class="kpi"><div class="k">关键词总数</div><div class="v" id="l1">—</div><div class="d">10 个维度矩阵</div></div>
           <div class="kpi"><div class="k">本次实际跑批</div><div class="v" id="l2">—</div><div class="d">P0 批次</div></div>
           <div class="kpi"><div class="k">接口返回合计</div><div class="v" id="l3">—</div><div class="d">含跨关键词重复</div></div>
           <div class="kpi"><div class="k">去重后留存</div><div class="v" id="l4">—</div><div class="d">按 URL 归并</div></div>
@@ -752,7 +752,7 @@ body.shownotes .note{display:block}
             <thead><tr><th>顺位</th><th>来源类型</th><th>具体是什么</th><th>接入状态</th><th class="num">条数</th></tr></thead>
             <tbody>
               <tr><td><b>①</b></td><td style="white-space:nowrap"><b>搜索接口</b></td>
-                <td>腾讯云元宝搜索 SearchPro（wsa.tencentcloudapi.com），按 27 条关键词检索，返回正文 + 来源站点 + 目标网址</td>
+                <td>腾讯云元宝搜索 SearchPro（wsa.tencentcloudapi.com），按关键词矩阵检索（共 185 条，P0 38 条已跑，覆盖兽医 / 动物医学 / 生物医学 / 生物医药等），返回正文 + 来源站点 + 目标网址</td>
                 <td><span class="tag official">已接入 · 覆盖最广</span></td><td class="num"><b id="srcSearch">—</b></td></tr>
               <tr><td>②</td><td style="white-space:nowrap"><b>一手源直采</b></td>
                 <td>11 个白名单站点（国家级兽医院所 / 高校人事处 / 省人社厅 / 协会）的招聘栏目，每天 22:00 自动翻一遍，拿的是原站发布日期</td>
@@ -884,9 +884,6 @@ const POOL_ALL = ITEMS.filter(i=>!i.isNoise);
 
 /* ---------- 顶部 / 侧栏 ---------- */
 document.getElementById('topCount').textContent = fmt(DATA.effective);
-const linkRate = (VALID.filter(i=>i.url.startsWith('http')).length / Math.max(1,VALID.length) * 100).toFixed(0)+'%';
-const _tlr = document.getElementById('topLinkRate');
-if(_tlr) _tlr.textContent = linkRate;
 document.getElementById('fBatch').textContent = META.batch || '—';
 document.getElementById('fTime').textContent = (META.collectedAt||'').replace('T',' ') || '—';
 document.getElementById('fSnap').textContent = '快照 ' + (META.snapshot || '').replace('data/raw/','').replace('/collected.json','');
@@ -907,7 +904,7 @@ const TITLES = {
   geo:['地域分布','按省 / 市整合，广州、深圳、广东优先；点条形直接筛岗位'],
   salary:['薪资洞察','只展示正文里能逐字核对的薪资证据，不做换算推算'],
   reputation:['口碑雷达','六轴提及热度 · 当前为关键词统计，未升级为打分'],
-  ledger:['关键词台账','27 条关键词的执行记录，覆盖缺口如实标注'],
+  ledger:['关键词台账','185 条关键词的执行记录（含兽医 / 动物医学 / 生物医学 / 生物医药交叉词），覆盖缺口如实标注'],
   source:['数据来源说明','每条数据从哪来：渠道顺位、来源站点台账、数据库存储、采集链路与合规声明'],
   wechat:['公众号清单','人工核实的高价值公众号关注清单']
 };
@@ -1517,7 +1514,7 @@ document.getElementById('srcDirect').textContent = fmt(ORG.direct + ORG.both);
 document.getElementById('srcWechat').textContent = fmt(CHANNEL['微信公众号']||0);
 document.getElementById('srcTopKpis').innerHTML = [
   ['有效条目', fmt(DATA.effective), '去噪去重后上站，每条均可点回原文'],
-  ['元宝搜索', fmt(CHANNEL['元宝搜索']||0), '腾讯云 SearchPro 按 27 条关键词检索'],
+  ['元宝搜索', fmt(CHANNEL['元宝搜索']||0), '腾讯云 SearchPro 按 185 条关键词矩阵检索（P0 38 条已跑）'],
   ['官网直采', fmt((CHANNEL['官网直采']||0)+(CHANNEL['搜索 + 直采']||0)), '11 个白名单官网栏目每日翻一遍'],
   ['数据库行数', fmt((((DB.tables||[]).filter(t=>t.name==='items'))[0]||{}).rows||0),
    (DB.engine||'SQLite')+' · '+(DB.path||'data/portal.sqlite3')]

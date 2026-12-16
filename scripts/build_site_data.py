@@ -231,7 +231,7 @@ NEG_KW = ["低", "累", "压力", "卷", "差", "后悔", "加班", "不稳", "�
 
 CAT_LABEL = {"job": "岗位总览", "academic": "高校院所", "soe": "国企民企", "foreign": "外企",
              "lab": "实验室", "compensation": "薪资待遇", "requirement": "任职要求",
-             "reputation": "口碑经历"}
+             "reputation": "口碑经历", "biomed": "生物医药/交叉", "city": "城市长尾"}
 
 NAV_PATTERNS = [
     r"^首页\s*[>|》]+.*?正文\s*",
@@ -921,7 +921,8 @@ def main() -> None:
             "ran": bool(r), "returned": (r or {}).get("returned", 0),
             "kept": (r or {}).get("new", 0), "wx": (r or {}).get("wx", 0),
         })
-    order_cat = ["job", "academic", "soe", "foreign", "lab", "compensation", "requirement", "reputation"]
+    order_cat = ["job", "academic", "soe", "foreign", "lab", "biomed", "compensation",
+                 "requirement", "reputation", "city"]
     ledger.sort(key=lambda x: (order_cat.index(x["category"]) if x["category"] in order_cat else 99,
                                x["id"]))
 
