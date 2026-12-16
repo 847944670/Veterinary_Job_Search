@@ -35,6 +35,8 @@ a{color:inherit}
 .nav a .ic2{width:16px;text-align:center;font-size:13px;opacity:.9}
 .nav a .cnt{margin-left:auto;font-size:11px;color:#7d8ba0;background:#1a2433;padding:1px 6px;border-radius:20px}
 .nav a.on .cnt{background:rgba(255,255,255,.22);color:#fff}
+.navgrp{font-size:10.5px;color:#5f6d82;letter-spacing:.8px;padding:12px 11px 4px;font-weight:700}
+.navgrp:first-child{padding-top:2px}
 .side-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid #1e2836;font-size:11px;
   color:#6d7a8d;line-height:1.7}
 .side-foot b{color:#93a2b8;font-weight:600}
@@ -113,6 +115,9 @@ a{color:inherit}
 .tag.warn{background:#fff4e5;color:#96620a}
 .tag.ghost{background:#f7f9fc;color:var(--sub);border:1px solid var(--line)}
 .tag.direct{background:#e8f0ff;color:#1a4fbf;border:1px solid #cbdcff}
+.tag.search{background:#eef4ff;color:#1a4fbf}
+.tag.utype{background:#f3f0ff;color:#5b3bc4}
+.tag.muted{background:#f7f9fc;color:var(--sub);border:1px solid var(--line)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 12px}
 .chip{font-size:12px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:#fff;
   color:var(--ink2);cursor:pointer;transition:.15s}
@@ -172,6 +177,8 @@ a{color:inherit}
   font-size:11.5px;color:var(--sub);line-height:1.85}
 .prov code{background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 5px;
   font-size:11px;color:var(--ink2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.note code,.hint code,.dsec code{background:#fff;border:1px solid var(--line);border-radius:4px;
+  padding:1px 5px;font-size:11px;color:var(--ink2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;
   font-size:12.5px;font-weight:600;text-decoration:none;background:var(--brand);color:#fff;border:none;cursor:pointer}
 .btn:hover{background:var(--brand-2)}
@@ -410,13 +417,16 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
       <div><b>兽医博士就业情报</b><em>真实采集 · 可逐条核验</em></div>
     </div>
     <nav class="nav" id="nav">
+      <div class="navgrp">数据浏览</div>
       <a class="on" data-page="overview"><span class="ic2">▤</span>总览<span class="cnt" id="nOverview">—</span></a>
       <a data-page="jobs"><span class="ic2">☰</span>岗位库<span class="cnt" id="nJobs">—</span></a>
+      <a data-page="unittype"><span class="ic2">▦</span>单位类型<span class="cnt" id="nUnit">—</span></a>
       <a data-page="geo"><span class="ic2">◎</span>地域分布<span class="cnt" id="nGeo">—</span></a>
       <a data-page="salary"><span class="ic2">¥</span>薪资洞察<span class="cnt" id="nSalary">—</span></a>
-      <a data-page="reputation"><span class="ic2">◎</span>口碑雷达<span class="cnt" id="nRep">—</span></a>
+      <a data-page="reputation"><span class="ic2">◉</span>口碑雷达<span class="cnt" id="nRep">—</span></a>
+      <div class="navgrp">数据透明</div>
+      <a data-page="source"><span class="ic2">⛭</span>数据来源说明<span class="cnt">规则</span></a>
       <a data-page="ledger"><span class="ic2">⌕</span>关键词台账<span class="cnt" id="nKw">—</span></a>
-      <a data-page="source"><span class="ic2">⛭</span>数据来源<span class="cnt">规则</span></a>
       <a data-page="wechat"><span class="ic2">✉</span>公众号清单<span class="cnt" id="nWx">—</span></a>
     </nav>
     <div class="side-foot">
@@ -453,9 +463,19 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
         </div>
 
         <div class="note">
-          <b>数据来源承诺：</b>本站所有数字都来自 <b>腾讯云元宝搜索 SearchPro</b> 的返回结果快照（批次 <span id="noteBatch">—</span>），
-          不做人工编造、不做推算填充。每条记录都保留 <b>原文网址 / 来源站点 / 发布日期 / 命中关键词</b>，
+          <b>数据来源承诺：</b>本站所有数字都来自 <b>腾讯云元宝搜索 SearchPro</b> 的返回结果快照（批次 <span id="noteBatch">—</span>）
+          与 <b>白名单官网栏目直采</b>，不做人工编造、不做推算填充。每条记录都标注 <b>来源渠道（元宝搜索 / 官网直采）</b>，
+          并保留 <b>原文网址 / 来源站点 / 发布日期 / 命中关键词</b>，
           在「岗位库」点开任意条目、或在「关键词台账」核对任一关键词，都能直接走回原文。
+        </div>
+
+        <div class="grid2">
+          <div class="panel"><h3><span class="bar"></span>来源渠道构成</h3>
+            <div class="hint">每条记录都能说清是「元宝搜索」捞到的，还是「官网直采」拿的</div>
+            <div id="channelBars"></div></div>
+          <div class="panel"><h3><span class="bar"></span>单位类型构成</h3>
+            <div class="hint">高校 / 企业 / 科研院所与实验室 / 政府·事业单位 / 医院，点击直接筛岗位</div>
+            <div id="typeBars"></div></div>
         </div>
 
         <div class="panel">
@@ -487,6 +507,20 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
           <div class="hint">按发布日期倒序，点任意条目查看原文与采集元数据</div>
           <div class="rows" id="latestRows"></div>
         </div>
+      </section>
+
+      <!-- ============ 单位类型 ============ -->
+      <section class="page" id="p-unittype">
+        <div class="note">
+          <b>单位类型怎么分：</b>按招聘主体名称自动归类为 <b>高校 / 企业 / 科研院所与实验室 / 政府·事业单位 / 医院</b>；
+          标题里抽不出单位主体的标「未标注」，不硬猜。分类规则写死在 <code>build_site_data.py</code> 的
+          <code>classify_unit_type</code> 里，每条详情抽屉都能看到它被归到哪一类，也可在岗位库按类型筛选。
+        </div>
+        <div class="kpis" id="unitKpis"></div>
+        <div class="panel"><h3><span class="bar"></span>类型分布</h3>
+          <div class="hint">点击任意类型的条形 → 跳到岗位库并自动应用类型筛选</div>
+          <div id="unitTypeBars"></div></div>
+        <div class="grid2" id="unitTopGrid"></div>
       </section>
 
       <!-- ============ 地域分布 ============ -->
@@ -530,6 +564,8 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
             </div>
             <select id="catSel"><option value="">全部维度</option></select>
             <select id="kindSel"><option value="">全部类型</option></select>
+            <select id="typeSel"><option value="">全部单位类型</option></select>
+            <select id="channelSel"><option value="">全部来源渠道</option></select>
             <select id="provSel"><option value="">全部省份</option></select>
             <select id="citySel"><option value="">全部城市</option></select>
             <select id="sortSel">
@@ -636,6 +672,29 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
 
       <!-- ============ 数据来源 ============ -->
       <section class="page" id="p-source">
+        <div class="note">
+          <b>这一页专门回答：每条数据到底是从哪来的。</b>渠道只有四条 ——
+          ① 腾讯云元宝搜索 SearchPro 按关键词检索（标注为「元宝搜索」）；
+          ② 白名单官网栏目每日直采（标注为「官网直采」）；两者都命中的标「搜索 + 直采」；
+          ③ 微信公众号目前只有人工核验清单、未接入抓取（命中 0 条）；④ 用户投稿规划中。
+          每条记录在岗位库列表与详情抽屉里都会显示<strong>来源渠道 + 来源站点 + 原文链接 + 命中关键词</strong>。
+        </div>
+        <div class="kpis" id="srcTopKpis"></div>
+        <div class="grid2">
+          <div class="panel"><h3><span class="bar"></span>来源渠道构成</h3>
+            <div class="hint">按每条记录实际拿到的渠道统计；搜到的和直采到的分开计数</div>
+            <div id="srcChannelBars"></div></div>
+          <div class="panel"><h3><span class="bar"></span>数据库存储（SQLite）</h3>
+            <div class="hint">原始快照 → 加工 JSON → 可查询数据库，三层都留痕；数据库文件不随静态站上传</div>
+            <div id="dbInfo"></div></div>
+        </div>
+        <div class="panel">
+          <h3><span class="bar"></span>来源站点台账</h3>
+          <div class="hint">全部来源站点、各自贡献条数、渠道构成与分级；点「筛选」可跳到岗位库看该站条目</div>
+          <div class="tb-wrap" style="max-height:420px"><table class="tb" id="siteLedgerTable">
+            <thead><tr><th>来源站点</th><th>渠道构成</th><th>分级</th><th class="num">有效条数</th><th>操作</th></tr></thead>
+            <tbody></tbody></table></div>
+        </div>
         <div class="panel">
           <h3><span class="bar"></span>信息采集来源顺位</h3>
           <div class="hint">网站上的数据到底从哪来、谁是第一来源，一表说清；公众号<b>不是</b>第一顺位</div>
@@ -789,13 +848,14 @@ document.getElementById('nRep').textContent = fmt(repAll.length);
 
 /* ---------- 导航 ---------- */
 const TITLES = {
-  overview:['全景总览','元宝搜索 + 11 个一手源每日直采，每条都可点回原文'],
+  overview:['全景总览','元宝搜索 + 官网直采双渠道，每条都标来源渠道与单位类型，可点回原文'],
   jobs:['岗位库', DATA.effective+' 条真实条目 · 默认只显示在招窗口（'+(ST.window?ST.window.in:'—')+' 条）· 点开看原文'],
+  unittype:['单位类型','高校 / 企业 / 科研院所与实验室 / 政府·事业单位 / 医院，按招聘主体自动归类'],
   geo:['地域分布','按省 / 市整合，广州、深圳、广东优先；点条形直接筛岗位'],
   salary:['薪资洞察','只展示正文里能逐字核对的薪资证据，不做换算推算'],
   reputation:['口碑雷达','六轴提及热度 · 当前为关键词统计，未升级为打分'],
   ledger:['关键词台账','27 条关键词的执行记录，覆盖缺口如实标注'],
-  source:['数据来源','采集链路、接口参数、分级规则与合规声明'],
+  source:['数据来源说明','每条数据从哪来：渠道顺位、来源站点台账、数据库存储、采集链路与合规声明'],
   wechat:['公众号清单','人工核实的高价值公众号关注清单']
 };
 function go(page, keepHash){
@@ -888,6 +948,21 @@ bars('siteBars', (ST.topSites||[]).slice(0,10)
     go('jobs'); applyFilter();
   });
 
+/* 来源渠道 & 单位类型（总览） */
+const CH_COLOR = {'元宝搜索':'var(--brand)','官网直采':'var(--official)','搜索 + 直采':'#0b7a43','微信公众号':'var(--ugc)','用户投稿':'var(--agg)'};
+const UT_ORDER = ST.unitTypeOrder || ['高校','企业','科研院所/实验室','政府/事业单位','医院','其他','未标注'];
+const UT_COLOR = {'高校':'#1f6feb','企业':'#e08e0b','科研院所/实验室':'#7c5cf0','政府/事业单位':'#0f9d58','医院':'#d93a3a','其他':'#8b97a8','未标注':'#b9c4d3'};
+function gotoType(t){
+  document.getElementById('typeSel').value = t;
+  go('jobs'); applyFilter();
+}
+window.gotoType = gotoType;
+bars('channelBars', Object.entries(ST.channel||{}).sort((a,b)=>b[1]-a[1])
+  .map(([k,v])=>({label:k, value:v, color:CH_COLOR[k]||'var(--brand)'})), 'var(--brand)');
+bars('typeBars', UT_ORDER.filter(t=>(ST.unitType||{})[t])
+  .map(t=>({label:t, value:ST.unitType[t], color:UT_COLOR[t]||'var(--brand)'})),
+  'var(--brand)', r=>gotoType(r.label));
+
 function catLabel(k){
   const hit = ITEMS.find(i=>i.category===k);
   return (hit && hit.categoryLabel) || k;
@@ -901,8 +976,11 @@ function rowHTML(it){
   const sal = (it.salary||[]).filter(s=>s.type==='salary')[0];
   const dup = it.dupCount>1 ? `<span class="tag ghost">同题 ${it.dupCount} 源</span>` : '';
   const kind = `<span class="tag soft">${esc(it.kind)}</span>`;
-  const direct = (it.origin==='direct'||it.origin==='both')
-    ? `<span class="tag direct" title="来自白名单站点直采，日期为原站发布日期">${it.origin==='both'?'直采+搜索':'直采'}</span>` : '';
+  const ch = it.channel || '元宝搜索';
+  const chCls = ch==='官网直采'||ch==='搜索 + 直采' ? 'direct' : ch==='元宝搜索' ? 'search' : 'ugc';
+  const channelTag = `<span class="tag ${chCls}" title="采集渠道：${esc(ch)}">${esc(ch)}</span>`;
+  const typeTag = it.unitType && it.unitType!=='未标注'
+    ? `<span class="tag utype" title="单位类型：${esc(it.unitType)}">${esc(it.unitType)}</span>` : '';
   const geoLabel = it.city || it.province || '地点未标';
   return `<div class="row" data-id="${it.id}">
     <div>
@@ -916,7 +994,7 @@ function rowHTML(it){
       </div>
       <div class="brief">${esc(it.brief)}${it.briefType==='sentence'?' <span style="color:#98a4b5">（正文摘句）</span>':''}</div>
       <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">
-        ${kind}${direct}<span class="tag ${it.grade}">${esc(it.gradeLabel)}</span>
+        ${typeTag}${channelTag}${kind}<span class="tag ${it.grade}">${esc(it.gradeLabel)}</span>
         ${sal?`<span class="tag sal">${esc(sal.raw)}</span>`:''}${dup}
         ${it.windowState==='expired'?'<span class="tag warn">2026 年前 · 已过期</span>':''}
         ${it.windowState==='unknown'?'<span class="tag ghost">日期未知</span>':''}
@@ -952,6 +1030,12 @@ function fillSelects(){
   const kinds = [...new Set(VALID.map(i=>i.kind))];
   document.getElementById('kindSel').innerHTML = '<option value="">全部类型</option>' +
     kinds.map(k=>`<option value="${k}">${k}</option>`).join('');
+  const types = UT_ORDER.filter(t=>(ST.unitType||{})[t] && t!=='未标注');
+  document.getElementById('typeSel').innerHTML = '<option value="">全部单位类型</option>' +
+    types.map(t=>`<option value="${t}">${t}（${ST.unitType[t]}）</option>`).join('');
+  const channels = Object.keys(ST.channel||{}).sort((a,b)=>ST.channel[b]-ST.channel[a]);
+  document.getElementById('channelSel').innerHTML = '<option value="">全部来源渠道</option>' +
+    channels.map(c=>`<option value="${c}">${c}（${ST.channel[c]}）</option>`).join('');
   // 省份：广东置顶，其余按条目数
   const provs = (GEO.provinces||[]).slice();
   provs.sort((a,b)=> (b.province==='广东省') - (a.province==='广东省') || b.count-a.count);
@@ -996,7 +1080,7 @@ document.querySelectorAll('#gradeSeg button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#gradeSeg button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on'); gradeFilter = b.dataset.g; applyFilter();
 });
-['q','catSel','kindSel','provSel','citySel','sortSel','winSel','dedup','onlySal','showOff'].forEach(id=>{
+['q','catSel','kindSel','typeSel','channelSel','provSel','citySel','sortSel','winSel','dedup','onlySal','showOff'].forEach(id=>{
   const el = document.getElementById(id);
   el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input', applyFilter);
 });
@@ -1007,6 +1091,8 @@ function applyFilter(){
   const q = document.getElementById('q').value.trim().toLowerCase();
   const cat = document.getElementById('catSel').value;
   const kind = document.getElementById('kindSel').value;
+  const type = document.getElementById('typeSel').value;
+  const channel = document.getElementById('channelSel').value;
   const prov = document.getElementById('provSel').value;
   const city = document.getElementById('citySel').value;
   const song = document.getElementById('sortSel').value;
@@ -1024,6 +1110,8 @@ function applyFilter(){
     if(gradeFilter && it.grade!==gradeFilter) return false;
     if(cat && it.category!==cat) return false;
     if(kind && it.kind!==kind) return false;
+    if(type && it.unitType!==type) return false;
+    if(channel && it.channel!==channel) return false;
     if(prov && it.province!==prov) return false;
     if(city && !inCity(it, city)) return false;
     if(onlySal && !(it.salary||[]).some(s=>s.type==='salary')) return false;
@@ -1032,7 +1120,7 @@ function applyFilter(){
       seen.add(it.dupGroup);
     }
     if(q){
-      const hay = (it.title+it.unit+it.site+it.brief+it.summary+it.query).toLowerCase();
+      const hay = (it.title+it.unit+it.unitType+it.channel+it.site+it.brief+it.summary+it.query).toLowerCase();
       if(!hay.includes(q)) return false;
     }
     return true;
@@ -1094,6 +1182,8 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDrawer(); })
 
 function openDrawer(id){
   const it = ITEMS.find(x=>x.id===id); if(!it) return;
+  const ch = it.channel || '元宝搜索';
+  const chCls = (ch==='官网直采'||ch==='搜索 + 直采') ? 'direct' : (ch==='元宝搜索' ? 'search' : 'ugc');
   document.getElementById('dTitle').textContent = it.title || '（无标题）';
   const salRows = (it.salary||[]).map(s=>{
     const tn = {salary:'现金薪资', startup:'科研启动费', housing:'安家/购房'}[s.type]||s.type;
@@ -1104,15 +1194,20 @@ function openDrawer(id){
     <div class="dsec">
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <span class="tag ${it.grade}">${esc(it.gradeLabel)}</span>
+        <span class="tag ${chCls}">${esc(it.channel||'元宝搜索')}</span>
         <span class="tag soft">${esc(it.kind)}</span>
+        ${it.unitType&&it.unitType!=='未标注'?`<span class="tag utype">${esc(it.unitType)}</span>`:''}
         <span class="tag ghost">${esc(it.categoryLabel)}</span>
-        ${it.origin==='direct'||it.origin==='both'?`<span class="tag direct">${it.origin==='both'?'直采 + 搜索都命中':'一手源直采'}</span>`:''}
         ${it.isNoise?'<span class="tag warn">非岗位·已过滤</span>':''}
       </div>
     </div>
     <div class="dsec"><div class="lbl">基本信息</div>
       <div class="kv">
         <div class="k">招聘单位</div><div class="v">${esc(it.unit)}</div>
+        <div class="k">单位类型</div><div class="v"><span class="tag utype">${esc(it.unitType||'未标注')}</span>
+          <span style="color:var(--sub);font-size:11.5px">按主体名称自动归类</span></div>
+        <div class="k">来源渠道</div><div class="v"><b>${esc(it.channel||'元宝搜索')}</b>
+          <span style="color:var(--sub)">${{'元宝搜索':'（腾讯云元宝搜索 SearchPro 关键词检索）','官网直采':'（白名单官网栏目每日直采）','搜索 + 直采':'（搜索与官网直采都命中，取直采发布日期）','微信公众号':'（人工核验清单，未自动抓取）'}[it.channel||'元宝搜索']||''}</span></div>
         <div class="k">入职城市</div><div class="v"><b style="color:#1a4fbf">${esc(it.city||'—')}</b>
           ${it.province?`<span style="color:var(--sub)">（${esc(it.province)}）</span>`:''}
           ${it.multiCity?`<span class="tag warn" style="margin-left:6px">多地点：${esc((it.cityList||[]).join(' / '))}</span>`:''}</div>
@@ -1135,6 +1230,7 @@ function openDrawer(id){
         命中关键词：<code>${esc(it.query||'—')}</code>（ID <code>${esc(it.queryId||'—')}</code>，${esc(it.priority||'—')}）<br>
         ${it.sourceName?`直采源：<code>${esc(it.sourceName)}</code>（${esc(it.tier||'')}，口径：${esc(it.keepWhy||'—')}）<br>`:''}
         分级依据：${esc(it.gradeReason||'—')}<br>
+        数据库：<code>${esc((DATA.db||{}).path||'data/portal.sqlite3')}</code> 的 <code>items</code> 表，<code>id=${esc(it.id)}</code><br>
         原始快照：<code>${esc(META.snapshot)}</code><br>
         批次：<code>${esc(META.batch)}</code> ｜ 采集接口：${esc(META.api)}
       </div>
@@ -1148,6 +1244,44 @@ function openDrawer(id){
      <button class="btn ghost" onclick="closeDrawer()">返回列表</button>`;
   drawer.classList.add('on'); mask.classList.add('on'); document.body.classList.add('draweropen');
 }
+
+/* ---------- 单位类型 ---------- */
+(function renderUnitTypes(){
+  const UT = ST.unitType || {};
+  const order = ST.unitTypeOrder || UT_ORDER;
+  const mainTypes = ['高校','企业','科研院所/实验室','政府/事业单位','医院'];
+  const classified = mainTypes.reduce((s,t)=>s+(UT[t]||0),0);
+  document.getElementById('nUnit').textContent = fmt(classified);
+  const cards = [
+    ['高校', UT['高校']||0, '大学 / 学院 / 学校等教学科研单位'],
+    ['企业', UT['企业']||0, '有限公司 / 集团 / 股份公司等企业主体'],
+    ['科研院所/实验室', UT['科研院所/实验室']||0, '研究所 / 研究院 / 实验室 / 研究中心'],
+    ['政府/事业单位', UT['政府/事业单位']||0, '农业农村部 / 海关 / 厅局 / 中心 / 总站']
+  ];
+  document.getElementById('unitKpis').innerHTML = cards.map(([k,v,d])=>
+    `<div class="kpi" style="cursor:pointer" data-type="${k}"><div class="k">${k}</div>
+      <div class="v">${fmt(v)}</div><div class="d">${d}</div></div>`).join('')
+    + `<div style="grid-column:1/-1;font-size:11.5px;color:var(--sub);line-height:1.7;padding:0 2px">
+        医院 ${fmt(UT['医院']||0)} 条 · 其他 ${fmt(UT['其他']||0)} 条 · 未标注 ${fmt(UT['未标注']||0)} 条（标题里没有可识别主体，不硬猜）</div>`;
+  document.querySelectorAll('#unitKpis .kpi[data-type]').forEach(el=>el.onclick=()=>gotoType(el.dataset.type));
+  bars('unitTypeBars', order.filter(t=>UT[t]).map(t=>({label:t, value:UT[t], color:UT_COLOR[t]||'var(--brand)'})),
+    'var(--brand)', r=>gotoType(r.label));
+  const topTypes = ['高校','企业','科研院所/实验室','政府/事业单位','医院'];
+  document.getElementById('unitTopGrid').innerHTML = topTypes.map((t,i)=>{
+    const n = (((ST.unitsByType||{})[t])||[]).length;
+    return `<div class="panel"><h3><span class="bar"></span>${t} · 代表单位 Top ${Math.min(8,n)||8}</h3>
+      <div class="hint">点击单位 → 跳到岗位库看它的全部条目（自动带上类型筛选）</div>
+      <div id="utb-${i}"></div></div>`;
+  }).join('');
+  topTypes.forEach((t,i)=>{
+    const rows = (((ST.unitsByType||{})[t])||[]).slice(0,8).map(u=>({label:u.unit, value:u.count, unit:u.unit}));
+    bars('utb-'+i, rows, UT_COLOR[t]||'var(--brand)', r=>{
+      document.getElementById('typeSel').value = t;
+      document.getElementById('q').value = r.unit;
+      go('jobs'); applyFilter();
+    });
+  });
+})();
 
 /* ---------- 地域分布 ---------- */
 (function renderGeo(){
@@ -1262,14 +1396,59 @@ document.querySelector('#kwTable tbody').innerHTML = KW.map(k=>{
   </tr>`;
 }).join('');
 
-/* ---------- 数据来源 ---------- */
+/* ---------- 数据来源说明 ---------- */
+const DB = DATA.db || {tables:[]};
+const ORG = (ST.origin||{search:0,direct:0,both:0});
+const CHANNEL = ST.channel || {};
+document.getElementById('srcSearch').textContent = fmt(CHANNEL['元宝搜索']||0);
+document.getElementById('srcDirect').textContent = fmt(ORG.direct + ORG.both);
+document.getElementById('srcTopKpis').innerHTML = [
+  ['有效条目', fmt(DATA.effective), '去噪去重后上站，每条均可点回原文'],
+  ['元宝搜索', fmt(CHANNEL['元宝搜索']||0), '腾讯云 SearchPro 按 27 条关键词检索'],
+  ['官网直采', fmt((CHANNEL['官网直采']||0)+(CHANNEL['搜索 + 直采']||0)), '11 个白名单官网栏目每日翻一遍'],
+  ['数据库行数', fmt((((DB.tables||[]).filter(t=>t.name==='items'))[0]||{}).rows||0),
+   (DB.engine||'SQLite')+' · '+(DB.path||'data/portal.sqlite3')]
+].map(([k,v,d])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${esc(d)}</div></div>`).join('');
+bars('srcChannelBars', Object.entries(CHANNEL).sort((a,b)=>b[1]-a[1])
+  .map(([k,v])=>({label:k, value:v, color:CH_COLOR[k]||'var(--brand)'})), 'var(--brand)');
+document.getElementById('dbInfo').innerHTML =
+  `<div class="kv" style="margin-bottom:10px">
+     <div class="k">引擎</div><div class="v">${esc(DB.engine||'SQLite')}（单文件本地库）</div>
+     <div class="k">数据库文件</div><div class="v"><code>${esc(DB.path||'data/portal.sqlite3')}</code>（${esc(String(DB.sizeKB||0))} KB）</div>
+     <div class="k">构建时间</div><div class="v">${esc(DB.builtAt||'—')}</div>
+   </div>
+   <div class="tb-wrap" style="max-height:none;margin-bottom:10px"><table class="tb">
+     <thead><tr><th>数据表</th><th>存什么</th><th class="num">行数</th></tr></thead>
+     <tbody>${(DB.tables||[]).map(t=>`<tr><td><code>${esc(t.name)}</code></td><td>${esc(t.label)}</td><td class="num"><b>${fmt(t.rows)}</b></td></tr>`).join('')}</tbody>
+   </table></div>
+   <div class="hint" style="margin:0">三层存储：<code>data/raw/</code> 原始快照（永不改）→ <code>data/site/data.json</code> 加工结果 → <code>${esc(DB.path||'data/portal.sqlite3')}</code> 可查询库；重建命令 <code>python scripts/build_site_data.py</code></div>`;
+
+const SL = ST.siteLedger || [];
+document.querySelector('#siteLedgerTable tbody').innerHTML = SL.map(s=>{
+  const chTxt = Object.entries(s.channels||{}).map(([k,v])=>`${esc(k)} ${v}`).join(' · ') || '—';
+  const gs = Object.entries(s.grades||{}).sort((a,b)=>b[1]-a[1]);
+  const gk = gs.length ? gs[0][0] : 'other';
+  const gradeName = (GRADE[gk]||{name:'待核验'}).name;
+  return `<tr>
+   <td><b>${esc(s.site)}</b></td>
+   <td style="font-size:11.5px;color:var(--ink2)">${chTxt}</td>
+   <td><span class="tag ${gk}">${esc(gradeName)}</span></td>
+   <td class="num"><b>${fmt(s.count)}</b></td>
+   <td><span class="link-mini" data-site="${esc(s.site)}" style="cursor:pointer">筛选 ›</span></td>
+  </tr>`;
+}).join('') || '<tr><td colspan="5" class="empty">暂无站点</td></tr>';
+document.querySelectorAll('#siteLedgerTable [data-site]').forEach(n=>{
+  n.onclick = ()=>{ document.getElementById('q').value = n.dataset.site; go('jobs'); applyFilter(); };
+});
+
 document.getElementById('flow').innerHTML = [
   ['STEP 1','关键词矩阵', (META.queriesRun||0)+' 条 P0 关键词，覆盖高校/企业/外企/实验室/薪资/口碑'],
   ['STEP 2','元宝搜索 SearchPro', '官方接口按关键词检索，返回正文与来源信息'],
   ['STEP 2b','一手源直采', '11 个白名单栏目每天 22:00 翻一遍，拿原站发布日期'],
   ['STEP 3','原始快照落盘', '每次响应原样保存，'+(META.totalReturned||0)+' 条，永不修改'],
   ['STEP 4','URL 去重归一', '直采与搜索按 URL 对齐，同一条只留一份'],
-  ['STEP 5','分级与清洗', '站点分级 + 正文去导航 + 噪音过滤，'+(DATA.effective||0)+' 条上站']
+  ['STEP 5','分级与清洗', '站点分级 + 正文去导航 + 噪音过滤，'+(DATA.effective||0)+' 条上站'],
+  ['STEP 6','入库 SQLite', '写入 '+(DB.path||'data/portal.sqlite3')+' 的 items 表，前端内联 data.json 只读展示']
 ].map(s=>`<div class="step"><div class="n">${s[0]}</div><div class="t">${s[1]}</div><div class="d">${s[2]}</div></div>`).join('');
 
 document.getElementById('apiKv').innerHTML = [
@@ -1288,9 +1467,6 @@ document.getElementById('apiKv').innerHTML = [
   ['原始快照',META.snapshot||'—']
 ].map(([k,v])=>`<div class="k">${k}</div><div class="v">${esc(v)}</div>`).join('');
 document.getElementById('cmdBatch').textContent = META.batch || '';
-document.getElementById('srcSearch').textContent = fmt(DATA.effective);
-const ORG = (ST.origin||{search:0,direct:0,both:0});
-document.getElementById('srcDirect').textContent = fmt(ORG.direct + ORG.both);
 
 /* 一手源健康表 */
 const SH = DATA.sourcesHealth || [];
@@ -1402,7 +1578,7 @@ function activeFilterCount(){
   let n = 0;
   if(document.getElementById('q').value.trim()) n++;
   if(gradeFilter) n++;
-  ['catSel','kindSel','provSel','citySel'].forEach(function(id){
+  ['catSel','kindSel','typeSel','channelSel','provSel','citySel'].forEach(function(id){
     if(document.getElementById(id).value) n++;
   });
   if(document.getElementById('sortSel').value !== 'grade') n++;
@@ -1435,7 +1611,7 @@ document.getElementById('fReset').addEventListener('click', function(){
   document.querySelectorAll('#gradeSeg button').forEach(function(x){
     x.classList.toggle('on', !x.dataset.g);
   });
-  ['catSel','kindSel','provSel','citySel'].forEach(function(id){
+  ['catSel','kindSel','typeSel','channelSel','provSel','citySel'].forEach(function(id){
     document.getElementById(id).value = '';
   });
   document.getElementById('sortSel').value = 'grade';

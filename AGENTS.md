@@ -52,7 +52,8 @@
 | `scripts/collect.py` | 批量采集编排（断点续跑/去重/来源统计） | ✅ 27 条 P0 全跑通 |
 | `scripts/merge_raw.py` | 从磁盘原始响应全量重建 collected/stats（防重跑覆盖丢数据） | ✅ 新增 |
 | `scripts/extract.py` | LLM 结构化抽取 → normalized JSONL | ✅ 自测 7 项全绿 + mock 管道跑通 |
-| `scripts/build_site_data.py` / `build_site.py` | 真实数据 → 前端 JSON → 自包含 HTML | ✅ 跑通 |
+| `scripts/build_site_data.py` / `build_site.py` | 真实数据 → 前端 JSON → 自包含 HTML（含单位类型/来源渠道分类） | ✅ 跑通 |
+| `scripts/build_db.py` | data.json 落本地 SQLite（`data/portal.sqlite3`） | ✅ 已接入建模流程 |
 | `site/index.html` | 网站（8 页面，桌面左侧导航 / 手机底部 Tab，数据内联，1735KB） | ✅ 静态 + 桌面 + 手机 390px 渲染验证通过 |
 | `scripts/deploy_site.py` | 一键重建 + 重新部署到云端同一站点（URL 不变） | ✅ 跑通（11 秒上线） |
 | `scripts/pipeline.py` | 一条命令：采集 → 建模建站 → 云端部署 → 提交推送 GitHub | ✅ 跑通（全链路 4 步 OK） |
@@ -246,3 +247,15 @@
 - 实测（`--no-collect`）：建模 0.8s → 建站 0.4s → 部署 `dep_6b2168db976cdd35da157f80` 16.6s → 推送 6.8s，四步全 OK，退出码 0
 - 注意：`run_daily.py` 末尾已含建模与建站，所以走全流程时不会重复构建；只有 `--no-collect` 分支才单独跑 `build_site_data.py` + `build_site.py`
 - 踩坑：`deploy_site.cli()` 失败时调用 `sys.exit()`，`Runner.step` 的 `except Exception` 抓不到 `SystemExit`（它是 `BaseException` 子类），改为 `except (Exception, SystemExit)` 才能正确记为 FAIL 并中止
+
+**对话 18 — 数据入库 SQLite + 单位类型/来源渠道分类 + 数据来源说明页重构（2026-12-16）**
+- 背景：用户反馈「数据来源缺少数据库存储、来源展示不够清楚、缺少高校/企业/实验室/政府单位区分、布局不合理」
+- 做了什么：
+  - **新增 SQLite 存储层** `scripts/build_db.py`：把 `data/site/data.json` 落到 `data/portal.sqlite3`（items 627 / wechat_accounts 6 / source_health 11 / keywords 27 / meta 7，5 张表 + 7 个索引）；`build_site_data.py` 末尾自动调用 `build_db.build_from_data()`，并把 db 统计写进 `data.json.db` 供「数据来源说明」页展示（路径/大小/各表行数/构建时间）
+  - **单位类型分类**：`classify_unit_type()` 按主体名称归为 高校 / 企业 / 科研院所与实验室 / 政府·事业单位 / 医院 / 未标注（381 条有效归类：高校 145、科研 87、企业 19、政府 11、医院 6；313 条主体未抽取标「未标注」，不硬猜）；顺带修正「科学院」被误判高校（科研先于高校判断）
+  - **来源渠道标注**：`classify_channel()` 每条打标「元宝搜索 / 官网直采 / 搜索 + 直采 / 微信公众号」；岗位行、详情抽屉、标签均显示渠道与单位类型；搜索=547 / 直采=34
+  - **新页面「单位类型」**：4 个 KPI（高校/企业/科研/政府）+ 类型分布条形图 + 5 类代表单位 Top 8，点击直接跳岗位库并筛类型
+  - **数据来源说明页重构**：顶部 4 个 KPI + 来源渠道构成图 + SQLite 数据库存储面板（三表行数与三层存储说明）+ 来源站点台账（60 个站点的渠道构成/分级/一键筛选）+ 原有顺位表/直采健康/采集链路（新增 STEP 6 入库 SQLite）/接口参数/分级规则/字段口径/合规
+  - **布局调整**：侧栏导航分「数据浏览」（总览/岗位库/单位类型/地域/薪资/口碑）与「数据透明」（数据来源说明/关键词台账/公众号清单）两组；总览新增「来源渠道构成 + 单位类型构成」两栏面板；岗位库工具栏新增「单位类型」「来源渠道」两个下拉筛选（含移动端筛选弹层、重置、计数徽标）
+- 验证：`build_site_data.py` 与 `build_site.py` 运行通过；`site/index.html` 1810 KB；内联 JS 经 `node --check` 通过；JS 引用的 DOM id 全部存在；SQLite 查询核对 `items=627`
+- 已知不足：313 条未能从标题抽取到单位主体（`unit` 为「未标注单位」）；医院类目里仍有几条标题片段误入（如「最近总是刷到宠物医院」），待后续收紧 extract_unit；数据来源未新增真实抓取源（避免假装覆盖）

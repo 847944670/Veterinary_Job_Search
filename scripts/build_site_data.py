@@ -319,6 +319,42 @@ def classify_kind(title: str, category: str) -> str:
     return "资讯"
 
 
+UNIT_TYPE_ORDER = ["高校", "企业", "科研院所/实验室", "政府/事业单位", "医院", "其他", "未标注"]
+
+
+def classify_unit_type(unit: str, title: str) -> str:
+    """把招聘主体归到 高校 / 企业 / 科研院所与实验室 / 政府事业单位 / 医院。"""
+    if not unit or unit == "未标注单位":
+        return "未标注"
+    name = unit
+    if re.search(r"医院|动物诊疗|宠物医疗", name):
+        return "医院"
+    if re.search(r"有限公司|有限责任|股份公司|股份有限公司|集团|公司", name):
+        return "企业"
+    if re.search(r"事业单位", name):
+        return "政府/事业单位"
+    if re.search(r"研究所|研究院|科学院|实验室|研究中心|农科院|科研院", name):
+        return "科研院所/实验室"
+    if re.search(r"大学|学院|学校", name):
+        return "高校"
+    if re.search(r"农业农村部|农业部|海关|厅|局|委员会|办公室|人民政府|人社局|监察所|"
+                 r"监督所|技术推广|总站|管理站|中心|服务站", name):
+        return "政府/事业单位"
+    return "其他"
+
+
+def classify_channel(url: str, site: str, origin: str) -> str:
+    """这条记录是通过哪条渠道拿到的：元宝搜索 / 官网直采 / 搜索+直采 / 微信公众号。"""
+    u = (url or "").lower()
+    if "mp.weixin.qq.com" in u or "微信公众号" in (site or ""):
+        return "微信公众号"
+    if origin == "both":
+        return "搜索 + 直采"
+    if origin == "direct":
+        return "官网直采"
+    return "元宝搜索"
+
+
 def grade_of(site: str, url: str) -> tuple[str, str, str]:
     """返回 (level, label, 判定依据)。官方优先，其次 UGC，最后聚合。"""
     s = (site or "") + " " + (url or "")
@@ -645,8 +681,10 @@ def main() -> None:
             items.append(it)
             by_url[k] = it
             direct_added += 1
-        for it in items:
-            it.setdefault("origin", "search")
+    for it in items:
+        it.setdefault("origin", "search")
+        it["unitType"] = classify_unit_type(it.get("unit", ""), it.get("title", ""))
+        it["channel"] = classify_channel(it.get("url", ""), it.get("site", ""), it["origin"])
 
     # 同题重复（同一单位 + 同一标题，来自不同站点）
     key_map = {}
@@ -672,6 +710,27 @@ def main() -> None:
     cat_dist = Counter(i["category"] for i in valid)
     unit_dist = Counter(i["unit"] for i in valid)
     year_dist = Counter((i["date"][:4] or "未知") for i in valid)
+    type_dist = Counter(i["unitType"] for i in valid)
+    channel_dist = Counter(i["channel"] for i in valid)
+
+    # 来源站点台账：每条站点带渠道构成与分级，供「数据来源说明」页展开
+    site_rows = []
+    for s, c in site_dist.most_common(60):
+        grp = [i for i in valid if i["site"] == s]
+        site_rows.append({
+            "site": s,
+            "count": c,
+            "channels": dict(Counter(i["channel"] for i in grp)),
+            "grades": dict(Counter(i["grade"] for i in grp)),
+            "direct": sum(1 for i in grp if i.get("origin") in ("direct", "both")),
+        })
+
+    # 各类单位的 Top 榜单（只列有明确单位的，未标注不参与）
+    units_by_type = {}
+    for t in UNIT_TYPE_ORDER:
+        sub = [i for i in valid if i["unitType"] == t and i["unit"] != "未标注单位"]
+        cc = Counter(i["unit"] for i in sub)
+        units_by_type[t] = [{"unit": u, "count": c} for u, c in cc.most_common(20)]
 
     # ---------- 地域聚合：省 / 市 ----------
     def _geo_roll(itemset):
@@ -777,6 +836,11 @@ def main() -> None:
         "blockedSources": BLOCKED,
         "geo": dict(geo_stats, provinces=prov_rows, cities=city_rows, gdCities=gd_cities),
         "stats": {
+            "unitType": {t: type_dist.get(t, 0) for t in UNIT_TYPE_ORDER},
+            "unitsByType": units_by_type,
+            "channel": dict(channel_dist),
+            "siteLedger": site_rows,
+            "unitTypeOrder": UNIT_TYPE_ORDER,
             "origin": {
                 "search": sum(1 for i in valid if i.get("origin") == "search"),
                 "direct": sum(1 for i in valid if i.get("origin") == "direct"),
@@ -804,6 +868,10 @@ def main() -> None:
             "wechatCount": sum(1 for i in items if "mp.weixin.qq.com" in i["url"]),
         },
     }
+    # 落到本地 SQLite（data/portal.sqlite3），并把表行数写进 data.json 供前端「数据来源」页展示
+    import build_db
+    out["db"] = build_db.build_from_data(out)
+
     path = OUT / "data.json"
     path.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     print("已生成 %s：%d 条（有效 %d，噪音 %d）| 官方 %d / 聚合 %d / UGC %d / 待核验 %d"
