@@ -1049,7 +1049,7 @@ function rowHTML(it){
       <div class="ttl">${esc(it.title||'（无标题）')}</div>
       <div class="meta">
         <span class="geo">📍 ${esc(geoLabel)}${it.multiCity?'（多地）':''}</span><span class="sp">·</span>
-        <span>${esc(it.unit)}</span><span class="sp">·</span>
+        <span title="招聘单位">🏢 ${esc(it.unit)}</span><span class="sp">·</span>
         <span class="m-hide">${esc(it.site)}</span><span class="sp m-hide">·</span>
         <span>${esc(it.date||'日期未知')}</span><span class="sp m-hide">·</span>
         <span class="m-hide">${esc(it.query)}</span>

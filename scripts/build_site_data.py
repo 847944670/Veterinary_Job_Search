@@ -707,7 +707,15 @@ def main() -> None:
             sal = salary_points(content)
             brief, btype = make_brief(title, content, sal)
             nd = norm_date(ldate)
-            lunit = x.get("unit") or extract_unit(title, content, x.get("sourceName", ""))
+            # 优先用标题里能抽到的真实招聘单位（如「华南农业大学」），
+            # 避免被来源配置里的泛化单位（如「广东省属事业单位…」）覆盖；标题抽不到再退回来源配置
+            tunit = extract_unit(title, content, x.get("sourceName", ""))
+            sunit = x.get("unit") or ""
+            sname = x.get("sourceName") or ""
+            if tunit and tunit != "未标注单位" and tunit != sname:
+                lunit = tunit
+            else:
+                lunit = sunit or tunit
             lgeo = extract_geo(title, content, lunit)
             lkind = classify_kind(title, "job")
             agent = agent_review.review(
