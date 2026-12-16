@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from sources import BLOCKED  # noqa: E402
 from geo import PROV_CITIES, CITY2PROV, PROV_ALIAS, FOCUS_CITIES  # noqa: E402
+import agent_review  # noqa: E402
 
 BATCH = "20261215"
 SRC = ROOT / "data" / "raw" / BATCH / "collected.json"
@@ -558,6 +559,9 @@ def main() -> None:
         nd = norm_date(p.get("date") or "")
         unit = extract_unit(title, raw, site)
         geo = extract_geo(title, content, unit)
+        kind_val = classify_kind(title, category)
+        agent = agent_review.review(title, content, unit, site or "未知来源",
+                                    "元宝搜索", "search", category, kind_val)
         items.append({
             "id": "it%04d" % i,
             "title": title,
@@ -568,7 +572,11 @@ def main() -> None:
             "geoEvidence": geo["geoEvidence"],
             "cityList": geo.get("cityList", []),
             "multiCity": geo.get("multiCity", False),
-            "kind": classify_kind(title, category),
+            "kind": kind_val,
+            "agentVerdict": agent["verdict"],
+            "agentCategory": agent["category"],
+            "agentScore": agent["score"],
+            "agentReasons": agent["reasons"],
             "site": site or "未知来源",
             "url": url,
             "date": (p.get("date") or "")[:10],
@@ -638,6 +646,11 @@ def main() -> None:
             nd = norm_date(ldate)
             lunit = x.get("unit") or extract_unit(title, content, x.get("sourceName", ""))
             lgeo = extract_geo(title, content, lunit)
+            lkind = classify_kind(title, "job")
+            agent = agent_review.review(
+                title, content, lunit, x.get("sourceName", ""),
+                "微信公众号" if is_wx else "官网直采",
+                "wechat" if is_wx else "direct", "job", lkind)
             it = {
                 "id": "lv%04d" % j,
                 "title": title,
@@ -648,7 +661,13 @@ def main() -> None:
                 "geoEvidence": lgeo["geoEvidence"],
                 "cityList": lgeo.get("cityList", []),
                 "multiCity": lgeo.get("multiCity", False),
-                "kind": classify_kind(title, "job"),
+                "kind": lkind,
+                "agentVerdict": agent["verdict"],
+                "agentCategory": agent["category"],
+                "agentScore": agent["score"],
+                "agentReasons": agent["reasons"],
+                "accountVerified": bool(x.get("accountVerified")),
+                "accountId": x.get("accountId", ""),
                 "site": x.get("sourceName") or "官方栏目",
                 "url": u,
                 "date": ldate[:10],
@@ -705,8 +724,23 @@ def main() -> None:
     wx_path = OUT / "wechat_accounts.json"
     wechat = json.loads(wx_path.read_text(encoding="utf-8")) if wx_path.exists() else []
 
-    valid = [i for i in items if not i["isNoise"] and not i["offTopic"]]
+    clean_items = [i for i in items if not i["isNoise"] and not i["offTopic"]]
+    valid = [i for i in clean_items if i.get("agentVerdict") != "无关"]
     off_count = sum(1 for i in items if i["offTopic"])
+    agent_rejected = len(clean_items) - len(valid)
+    agent_stats = {
+        "checked": len(clean_items),
+        "valid": sum(1 for i in clean_items if i.get("agentVerdict") == "有效"),
+        "review": sum(1 for i in clean_items if i.get("agentVerdict") == "待复核"),
+        "reject": sum(1 for i in clean_items if i.get("agentVerdict") == "无关"),
+        "rejectReasons": [
+            {"reason": r, "count": c}
+            for r, c in Counter(
+                (i.get("agentReasons") or ["未命中兽医/招聘线索"])[0]
+                for i in clean_items if i.get("agentVerdict") == "无关"
+            ).most_common(8)
+        ],
+    }
     site_dist = Counter(i["site"] for i in valid)
     grade_dist = Counter(i["grade"] for i in valid)
     cat_dist = Counter(i["category"] for i in valid)
@@ -832,12 +866,13 @@ def main() -> None:
             {"label": "含薪资证据", "ok": len(sal_items), "total": len(valid),
              "desc": "正文出现可逐字核对的薪资表述"},
         ],
-        "filters": {"offTopic": off_count, "noise": noise_count},
+        "filters": {"offTopic": off_count, "noise": noise_count, "agentRejected": agent_rejected},
         "sourcesHealth": health_data.get("sources", []),
         "liveUpdatedAt": health_data.get("updatedAt", ""),
         "blockedSources": BLOCKED,
         "geo": dict(geo_stats, provinces=prov_rows, cities=city_rows, gdCities=gd_cities),
         "stats": {
+            "agent": agent_stats,
             "unitType": {t: type_dist.get(t, 0) for t in UNIT_TYPE_ORDER},
             "unitsByType": units_by_type,
             "channel": dict(channel_dist),
@@ -882,6 +917,8 @@ def main() -> None:
              grade_dist["official"], grade_dist["aggregator"], grade_dist["ugc"], grade_dist["other"]))
     print("单位 %d 个，含薪资 %d 条，关键词 %d 条（已跑 %d）"
           % (len(unit_dist), len(sal_items), len(ledger), sum(1 for x in ledger if x["ran"])))
+    print("Agent 筛选：有效 %d / 待复核 %d / 无关 %d（已从默认展示隐藏无关 %d 条）"
+          % (agent_stats["valid"], agent_stats["review"], agent_stats["reject"], agent_rejected))
 
 
 if __name__ == "__main__":

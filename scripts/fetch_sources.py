@@ -155,6 +155,8 @@ def parse_wechat_article(html: str, url: str) -> dict:
         return htmllib.unescape(m.group(1)).strip() if m else default
 
     nickname = m1(r'var nickname\s*=\s*htmlDecode\("(.*?)"\)')
+    gh_id = m1(r'var user_name\s*=\s*"([^"]+)"')
+    biz = m1(r'var biz\s*=\s*"([^"]+)"')
     title = m1(r'<meta[^>]+property="og:title"[^>]+content="([^"]*)"')
     if not title:
         title = m1(r"var msg_title = '(.*?)'")
@@ -180,6 +182,8 @@ def parse_wechat_article(html: str, url: str) -> dict:
         "date": date,
         "content": body[:6000],
         "account": nickname,
+        "user_name": gh_id,
+        "biz": biz,
     }
 
 
@@ -285,7 +289,21 @@ def main() -> None:
                 code, raw = http_get(page)
                 codes.append(code)
                 art = parse_wechat_article(raw, page)
+                # 账号真实性核验：昵称 / 微信号 / biz 与配置逐项比对，不一致不采纳
+                if s.get("account") and art["account"] != s["account"]:
+                    errors.append("%s: 账号昵称不符（期望 %s，实际 %s）"
+                                  % (page, s["account"], art["account"] or "空"))
+                    continue
+                if s.get("user_name") and art["user_name"] != s["user_name"]:
+                    errors.append("%s: 微信号不符（期望 %s，实际 %s）"
+                                  % (page, s["user_name"], art["user_name"] or "空"))
+                    continue
+                if s.get("biz") and art["biz"] != s["biz"]:
+                    errors.append("%s: biz 不符（期望 %s，实际 %s）"
+                                  % (page, s["biz"], art["biz"] or "空"))
+                    continue
                 if art["title"]:
+                    art["accountVerified"] = True
                     rows.append(art)
                 else:
                     errors.append("%s: 未解析到文章标题" % page)
@@ -313,6 +331,8 @@ def main() -> None:
                     "date": r["date"], "dateSource": "原文" if r["date"] else "未知",
                     "sourceId": s["id"], "sourceName": s["name"], "tier": s["tier"],
                     "unit": s.get("unit") or "", "keepWhy": r["keepWhy"],
+                    "accountVerified": bool(r.get("accountVerified")),
+                    "accountId": r.get("user_name", ""), "biz": r.get("biz", ""),
                     "content": r["content"], "contentLen": len(r["content"]),
                     "firstSeen": now_iso, "lastSeen": now_iso, "timesSeen": 1,
                 }
@@ -325,6 +345,9 @@ def main() -> None:
                 if r["content"] and r["content"] != cur.get("content"):
                     cur["content"] = r["content"]
                     cur["contentLen"] = len(r["content"])
+                cur["accountVerified"] = bool(r.get("accountVerified"))
+                cur["accountId"] = r.get("user_name", "")
+                cur["biz"] = r.get("biz", "")
         ok = not errors
         health_map[s["id"]] = {
             "id": s["id"], "name": s["name"], "tier": s["tier"], "unit": s.get("unit") or "",

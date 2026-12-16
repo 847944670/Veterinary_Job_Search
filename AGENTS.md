@@ -53,7 +53,8 @@
 | `scripts/merge_raw.py` | 从磁盘原始响应全量重建 collected/stats（防重跑覆盖丢数据） | ✅ 新增 |
 | `scripts/extract.py` | LLM 结构化抽取 → normalized JSONL | ✅ 自测 7 项全绿 + mock 管道跑通 |
 | `scripts/build_site_data.py` / `build_site.py` | 真实数据 → 前端 JSON → 自包含 HTML（含单位类型/来源渠道分类） | ✅ 跑通 |
-| `scripts/build_db.py` | data.json 落本地 SQLite（`data/portal.sqlite3`） | ✅ 已接入建模流程 |
+| `scripts/build_db.py` | data.json 落本地 SQLite（`data/portal.sqlite3`，含 agent 判定字段） | ✅ 已接入建模流程 |
+| `scripts/agent_review.py` | Agent 内容识别筛选：有效 / 待复核 / 无关 + 理由 | ✅ 已接入建模流程（规则代理，LLM key 待填） |
 | `site/index.html` | 网站（9 页面，桌面左侧导航 / 手机底部 Tab，数据内联） | ✅ 含单位类型页 + 数据来源说明页 |
 | `scripts/deploy_site.py` | 一键重建 + 重新部署到云端同一站点（URL 不变） | ✅ 跑通（11 秒上线） |
 | `scripts/pipeline.py` | 一条命令：采集 → 建模建站 → 云端部署 → 提交推送 GitHub | ✅ 跑通（全链路 4 步 OK） |
@@ -276,3 +277,18 @@
 - 当前数字：有效 582 条（元宝搜索 547 / 官网直采 34 / 微信公众号 1）；单位类型 高校 146；SQLite items 628 行；`sourcesHealth` 12 源
 - 验证：`fetch_sources.py --source wechat_nongyan` 抓取成功 → 建模建站通过；`node --check` 通过；JS id 引用齐全
 - 局限/待办：**新文章需把链接补进 `scripts/sources.py` 的 `WECHAT_SOURCES`（或后续做投稿/人工录入入口）**；每日任务只重建本地站点与数据库，云端需另跑 `pipeline.py --no-collect`（本次已手动部署）
+
+**对话 20 — 公众号真实性核验 + Agent 内容识别筛选（2026-12-16）**
+- 背景：用户要求「保证微信公众号来源真实可信、搜索内容需要 agent 识别筛选有效内容」
+- **公众号真实性核验**（`scripts/fetch_sources.py`）：
+  - `parse_wechat_article` 增加解析 `var user_name`（微信号）、`var biz`
+  - 抓取时逐项比对配置的昵称 / 微信号 / biz，任一不符即记错误并丢弃；通过后 live 条目标 `accountVerified=true / accountId / biz`
+  - 「农研职通车」配置改为 `mode="vet"`（只收标题命中兽医/动物词的招聘文）；`wechat_accounts.json` wx07 新增 `verifyStatus`（昵称/微信号/biz 核验一致，标注为第三方招聘聚合号，非官方认证主体）
+- **Agent 识别筛选**（新增 `scripts/agent_review.py`）：
+  - 对每条内容按「兽医/动物/涉农关键词（标题权重高）+ 招聘意图 + 单位属性上下文 + 负向模板词」打分，输出 `agentVerdict`（有效 / 待复核 / 无关）、`agentCategory`、`agentScore`、`agentReasons`
+  - 接入 `build_site_data.py`：默认视图隐藏「无关」，保留「待复核」并标注；`stats.agent`、`filters.agentRejected` 写入 data.json，SQLite items 表新增 5 列（`agent_verdict/agent_category/agent_score/agent_reasons/account_verified`，共 40 列）
+  - 说明：`.env` 的 `LLM_API_KEY` 仍是占位符（"填你的…"），当前用可解释规则代理；后续填真实 Key 可在同结构上叠加 LLM 复核
+  - 站点改动：总览新增「Agent 内容识别筛选」面板（有效/待复核/判无关/识别总量）；岗位库新增「只看 Agent 有效」勾选、待复核/判无关标签；详情抽屉新增 Agent 判定区与公众号账号核验行；数据来源说明页补充 Agent 筛选说明与流程 STEP 5b
+- 当前数字：有效 557 条（原 582 − 25 条 Agent 判无关）；Agent 筛选：有效 543 / 待复核 14 / 无关 25；公众号条目 1 条（牡丹江医科大学 · 有效 · 账号已核验）；`portal.sqlite3` items 628 行 / 40 列
+- 验证：`build_site_data.py`、`build_site.py` 通过；`node --check` 通过；DOM id 引用齐全；SQLite 查询核对 agent 分组与公众号核验字段
+- 待办：填写真实 `LLM_API_KEY` 后可加 LLM 复核（重点看 14 条待复核）；14 条待复核中多为 Zoetis 英文岗位/面试文，可进一步加英文负向词收紧

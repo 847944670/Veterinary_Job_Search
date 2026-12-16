@@ -100,11 +100,11 @@ BY_ID = {s["id"]: s for s in SOURCES}
 # 因此这里配置文章链接清单，每天定时抓取清单里的文章并入库；有新文章时把链接追加到 urls。
 WECHAT_SOURCES = [
     dict(
-        id="wechat_nongyan", name="农研职通车", tier="微信公众号", mode="all",
+        id="wechat_nongyan", name="农研职通车", tier="微信公众号", mode="vet",
         unit="",
         urls=["https://mp.weixin.qq.com/s/X69V4i2AtOqNE__OY28I0w"],
         account="农研职通车", biz="MzI3ODk2MjcwNA==", user_name="gh_7980b7fdf51e",
-        note="农业/兽医招聘公众号；文章页直采正文与发布时间（var ct），每天定时刷新",
+        note="农业/兽医招聘公众号；仅收标题命中兽医/动物关键词的招聘文；抓取时校验昵称/微信号/biz",
     ),
 ]
 

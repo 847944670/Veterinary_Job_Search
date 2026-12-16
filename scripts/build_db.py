@@ -58,7 +58,12 @@ CREATE TABLE items (
   first_seen TEXT,
   times_seen INTEGER,
   dup_group TEXT,
-  dup_count INTEGER
+  dup_count INTEGER,
+  agent_verdict TEXT,
+  agent_category TEXT,
+  agent_score INTEGER,
+  agent_reasons TEXT,
+  account_verified INTEGER
 );
 CREATE TABLE wechat_accounts (
   id TEXT PRIMARY KEY,
@@ -141,7 +146,7 @@ def build_from_data(data: dict, db_path: Path = DB) -> dict:
 
         items = data.get("items") or []
         conn.executemany(
-            "INSERT OR REPLACE INTO items VALUES (" + ",".join("?" * 35) + ")",
+            "INSERT OR REPLACE INTO items VALUES (" + ",".join("?" * 40) + ")",
             [(
                 it.get("id"), it.get("title") or "", it.get("unit") or "",
                 it.get("unitType") or "", it.get("channel") or "", it.get("kind") or "",
@@ -160,6 +165,9 @@ def build_from_data(data: dict, db_path: Path = DB) -> dict:
                 it.get("origin") or "", it.get("sourceName") or "",
                 it.get("firstSeen") or "", it.get("timesSeen") or 1,
                 it.get("dupGroup") or "", it.get("dupCount") or 0,
+                it.get("agentVerdict") or "", it.get("agentCategory") or "",
+                it.get("agentScore") or 0, _dumps(it.get("agentReasons") or []),
+                1 if it.get("accountVerified") else 0,
             ) for it in items],
         )
 

@@ -484,6 +484,13 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
           <div class="gates" id="gates"></div>
         </div>
 
+        <div class="panel">
+          <h3><span class="bar"></span>Agent 内容识别筛选</h3>
+          <div class="hint">对每条采集内容判断是否真的与兽医求职相关：无关内容默认隐藏，待复核准予展示并标注；每条判定理由写在详情抽屉里</div>
+          <div class="gates" id="agentGates"></div>
+          <div class="hint" style="margin:10px 0 0">判定信号：标题/正文的兽医·动物·涉农关键词 + 招聘意图 + 单位属性上下文 + 负向模板词；微信公众号内容额外做账号核验。</div>
+        </div>
+
         <div class="grid2">
           <div class="panel"><h3><span class="bar"></span>来源分级构成</h3>
             <div class="hint">按站点性质自动分级，<a href="#" data-goto="source">规则见「数据来源」</a></div>
@@ -581,6 +588,7 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
             </select>
             <label class="chk"><input type="checkbox" id="dedup"> 折叠重复条目</label>
             <label class="chk"><input type="checkbox" id="onlySal"> 只看有薪资</label>
+            <label class="chk"><input type="checkbox" id="onlyAgent"> 只看 Agent 有效</label>
             <label class="chk"><input type="checkbox" id="showOff"> 显示疑似无关</label>
             <span class="pill" style="font-size:11px" id="winHint">—</span>
             <div class="ffoot">
@@ -678,7 +686,8 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
           ② 白名单官网栏目每日直采（标注为「官网直采」）；两者都命中的标「搜索 + 直采」；
           ③ 微信公众号：人工核验清单 + <strong>已接入「农研职通车」文章页直采</strong>（标注为「微信公众号」，每天定时抓取配置的文章链接；接口索引命中仍为 0）；
           ④ 用户投稿规划中。
-          每条记录在岗位库列表与详情抽屉里都会显示<strong>来源渠道 + 来源站点 + 原文链接 + 命中关键词</strong>。
+          每条记录在岗位库列表与详情抽屉里都会显示<strong>来源渠道 + 来源站点 + 原文链接 + 命中关键词</strong>；
+          搜索与直采内容上站前还会经过 <strong>Agent 识别筛选</strong>（兽医相关性 + 招聘意图 + 单位属性），无效内容默认隐藏、理由可查。
         </div>
         <div class="kpis" id="srcTopKpis"></div>
         <div class="grid2">
@@ -830,7 +839,7 @@ const GRADE = {
 const fmt = n => (n||0).toLocaleString('zh-CN');
 const esc = s => (s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = v => v>=10000 ? (v/10000).toFixed(v%10000?1:0)+'万' : Math.round(v/1000)+'K';
-const VALID = ITEMS.filter(i=>!i.isNoise && !i.offTopic);
+const VALID = ITEMS.filter(i=>!i.isNoise && !i.offTopic && i.agentVerdict!=='无关');
 const POOL_ALL = ITEMS.filter(i=>!i.isNoise);
 
 /* ---------- 顶部 / 侧栏 ---------- */
@@ -935,6 +944,21 @@ document.getElementById('gates').innerHTML = (DATA.gates||[]).map(g=>{
     <div class="track"><i style="width:${pct.toFixed(0)}%;background:${color}"></i></div></div>`;
 }).join('');
 
+const AG = ST.agent || {checked:0, valid:0, review:0, reject:0};
+const agTotal = Math.max(1, AG.checked||0);
+document.getElementById('agentGates').innerHTML = [
+  ['Agent 判定有效', AG.valid||0, 'var(--official)', '兽医/涉农相关 + 招聘意图，默认展示'],
+  ['待复核', AG.review||0, 'var(--agg)', '弱相关或线索不足，保留并标注「待复核」'],
+  ['Agent 判无关', AG.reject||0, 'var(--red)', '非兽医求职内容，默认隐藏；可勾「显示疑似无关」查看'],
+  ['已识别总量', AG.checked||0, 'var(--brand)', '参与筛选的干净条目（已先去掉噪音与疑似无关）']
+].map(([label,val,color,desc])=>{
+  const pct = agTotal ? (val/agTotal*100) : 0;
+  return `<div class="gate"><div class="t"><span>${label}</span><span>${pct.toFixed(0)}%</span></div>
+    <div class="n" style="color:${color}">${fmt(val)} <small>/ ${fmt(agTotal)}</small></div>
+    <div class="desc">${esc(desc)}</div>
+    <div class="track"><i style="width:${Math.max(2,pct).toFixed(0)}%;background:${color}"></i></div></div>`;
+}).join('');
+
 bars('gradeBars', ['official','aggregator','ugc','other'].map(k=>({
   label:GRADE[k].name, value:ST.grade[k]||0, color:GRADE[k].color})));
 bars('catBars', Object.entries(ST.category)
@@ -984,6 +1008,10 @@ function rowHTML(it){
   const channelTag = `<span class="tag ${chCls}" title="采集渠道：${esc(ch)}">${esc(ch)}</span>`;
   const typeTag = it.unitType && it.unitType!=='未标注'
     ? `<span class="tag utype" title="单位类型：${esc(it.unitType)}">${esc(it.unitType)}</span>` : '';
+  const agentTag = it.agentVerdict==='待复核'
+    ? '<span class="tag warn" title="Agent 判定：待复核，详情可看理由">待复核</span>'
+    : it.agentVerdict==='无关'
+    ? '<span class="tag muted" title="Agent 判定：无关">Agent 判无关</span>' : '';
   const geoLabel = it.city || it.province || '地点未标';
   return `<div class="row" data-id="${it.id}">
     <div>
@@ -997,7 +1025,7 @@ function rowHTML(it){
       </div>
       <div class="brief">${esc(it.brief)}${it.briefType==='sentence'?' <span style="color:#98a4b5">（正文摘句）</span>':''}</div>
       <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">
-        ${typeTag}${channelTag}${kind}<span class="tag ${it.grade}">${esc(it.gradeLabel)}</span>
+        ${typeTag}${channelTag}${agentTag}${kind}<span class="tag ${it.grade}">${esc(it.gradeLabel)}</span>
         ${sal?`<span class="tag sal">${esc(sal.raw)}</span>`:''}${dup}
         ${it.windowState==='expired'?'<span class="tag warn">2026 年前 · 已过期</span>':''}
         ${it.windowState==='unknown'?'<span class="tag ghost">日期未知</span>':''}
@@ -1083,7 +1111,7 @@ document.querySelectorAll('#gradeSeg button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#gradeSeg button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on'); gradeFilter = b.dataset.g; applyFilter();
 });
-['q','catSel','kindSel','typeSel','channelSel','provSel','citySel','sortSel','winSel','dedup','onlySal','showOff'].forEach(id=>{
+['q','catSel','kindSel','typeSel','channelSel','provSel','citySel','sortSel','winSel','dedup','onlySal','onlyAgent','showOff'].forEach(id=>{
   const el = document.getElementById(id);
   el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input', applyFilter);
 });
@@ -1101,6 +1129,7 @@ function applyFilter(){
   const song = document.getElementById('sortSel').value;
   const dedup = document.getElementById('dedup').checked;
   const onlySal = document.getElementById('onlySal').checked;
+  const onlyAgent = document.getElementById('onlyAgent').checked;
   const showOff = document.getElementById('showOff').checked;
   const win = document.getElementById('winSel').value;
   const seen = new Set();
@@ -1118,6 +1147,7 @@ function applyFilter(){
     if(prov && it.province!==prov) return false;
     if(city && !inCity(it, city)) return false;
     if(onlySal && !(it.salary||[]).some(s=>s.type==='salary')) return false;
+    if(onlyAgent && it.agentVerdict!=='有效') return false;
     if(dedup && it.dupGroup){
       if(seen.has(it.dupGroup)) return false;
       seen.add(it.dupGroup);
@@ -1148,7 +1178,7 @@ function renderJobs(){
     `窗口 ${W.from||''} ~ ${W.to||''} · 在招 ${fmt(W.in)} / 已过期 ${fmt(W.expired)} / 日期未知 ${fmt(W.unknown)}`;
   document.getElementById('resCount').innerHTML =
     `共 <b>${fmt(filtered.length)}</b> 条匹配 · 官方一手 <b>${fmt(filtered.filter(i=>i.grade==='official').length)}</b> 条 · 有薪资证据 <b>${fmt(filtered.filter(i=>(i.salary||[]).some(s=>s.type==='salary')).length)}</b> 条`
-    + ` <span class="m-hide" style="color:#9aa6b6">· 默认已隐藏 ${fmt((DATA.filters||{}).offTopic||0)} 条疑似无关、${fmt((DATA.filters||{}).noise||0)} 条人物主页</span>`;
+    + ` <span class="m-hide" style="color:#9aa6b6">· 默认已隐藏 ${fmt((DATA.filters||{}).offTopic||0)} 条疑似无关、${fmt((DATA.filters||{}).noise||0)} 条人物主页、${fmt((DATA.filters||{}).agentRejected||0)} 条 Agent 判无关</span>`;
   const start = (page-1)*pageSize, slice = filtered.slice(start, start+pageSize);
   if(!slice.length){
     el.innerHTML = '<div class="empty">没有匹配的条目，试试放宽筛选条件</div>';
@@ -1204,13 +1234,22 @@ function openDrawer(id){
         ${it.isNoise?'<span class="tag warn">非岗位·已过滤</span>':''}
       </div>
     </div>
+    <div class="dsec"><div class="lbl">Agent 识别筛选</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+        <span class="tag ${it.agentVerdict==='有效'?'official':it.agentVerdict==='待复核'?'warn':'muted'}">${esc(it.agentVerdict||'—')}</span>
+        <span class="tag ghost">${esc(it.agentCategory||'')}</span>
+        <span class="tag ghost">相关度 ${fmt(it.agentScore||0)}/100</span>
+      </div>
+      <div class="prov">${(it.agentReasons||[]).map(r=>'· '+esc(r)).join('<br>')||'—'}</div>
+    </div>
     <div class="dsec"><div class="lbl">基本信息</div>
       <div class="kv">
         <div class="k">招聘单位</div><div class="v">${esc(it.unit)}</div>
         <div class="k">单位类型</div><div class="v"><span class="tag utype">${esc(it.unitType||'未标注')}</span>
           <span style="color:var(--sub);font-size:11.5px">按主体名称自动归类</span></div>
         <div class="k">来源渠道</div><div class="v"><b>${esc(it.channel||'元宝搜索')}</b>
-          <span style="color:var(--sub)">${{'元宝搜索':'（腾讯云元宝搜索 SearchPro 关键词检索）','官网直采':'（白名单官网栏目每日直采）','搜索 + 直采':'（搜索与官网直采都命中，取直采发布日期）','微信公众号':'（人工核验清单，未自动抓取）'}[it.channel||'元宝搜索']||''}</span></div>
+          <span style="color:var(--sub)">${{'元宝搜索':'（腾讯云元宝搜索 SearchPro 关键词检索）','官网直采':'（白名单官网栏目每日直采）','搜索 + 直采':'（搜索与官网直采都命中，取直采发布日期）','微信公众号':'（公众号文章页直采，已做账号核验）'}[it.channel||'元宝搜索']||''}</span></div>
+        ${it.channel==='微信公众号'?`<div class="k">账号核验</div><div class="v">${it.accountVerified?'<span class="tag official">已核验</span> 昵称 / 微信号 / biz 与配置一致':'<span class="tag warn">未核验</span>'} ${it.accountId?`<code>${esc(it.accountId)}</code>`:''}</div>`:''}
         <div class="k">入职城市</div><div class="v"><b style="color:#1a4fbf">${esc(it.city||'—')}</b>
           ${it.province?`<span style="color:var(--sub)">（${esc(it.province)}）</span>`:''}
           ${it.multiCity?`<span class="tag warn" style="margin-left:6px">多地点：${esc((it.cityList||[]).join(' / '))}</span>`:''}</div>
@@ -1452,7 +1491,8 @@ document.getElementById('flow').innerHTML = [
   ['STEP 2c','公众号文章直采', '农研职通车等配置文章链接，每天读取正文与发布时间（var ct）'],
   ['STEP 3','原始快照落盘', '每次响应原样保存，'+(META.totalReturned||0)+' 条，永不修改'],
   ['STEP 4','URL 去重归一', '直采与搜索按 URL 对齐，同一条只留一份'],
-  ['STEP 5','分级与清洗', '站点分级 + 正文去导航 + 噪音过滤，'+(DATA.effective||0)+' 条上站'],
+  ['STEP 5','分级与清洗', '站点分级 + 正文去导航 + 噪音过滤'],
+  ['STEP 5b','Agent 识别筛选', '兽医相关性 + 招聘意图 + 单位属性判定：有效 / 待复核 / 无关，无关默认隐藏；'+(DATA.effective||0)+' 条上站'],
   ['STEP 6','入库 SQLite', '写入 '+(DB.path||'data/portal.sqlite3')+' 的 items 表，前端内联 data.json 只读展示']
 ].map(s=>`<div class="step"><div class="n">${s[0]}</div><div class="t">${s[1]}</div><div class="d">${s[2]}</div></div>`).join('');
 
@@ -1556,6 +1596,7 @@ document.getElementById('wxGrid').innerHTML = WXC.map(w=>{
       <div class="wx-tags">${(w.tags||[]).map(x=>`<span class="wx-tag">${esc(x)}</span>`).join('')}</div>
       <div class="wx-sec"><div class="lbl">核查依据</div>
         <div class="txt" style="color:var(--sub);font-size:11px">${esc(w.verifyNote)}</div>
+        ${w.verifyStatus?`<div class="txt" style="color:var(--official);font-size:11px;margin-top:4px">✔ ${esc(w.verifyStatus)}</div>`:''}
         <a class="link-mini" style="margin-top:6px" href="${esc(w.verify)}" target="_blank" rel="noopener">🔗 查看原文核查</a>
       </div>
     </div>
@@ -1588,7 +1629,7 @@ function activeFilterCount(){
   });
   if(document.getElementById('sortSel').value !== 'grade') n++;
   if(document.getElementById('winSel').value !== 'in') n++;
-  ['dedup','onlySal','showOff'].forEach(function(id){
+  ['dedup','onlySal','onlyAgent','showOff'].forEach(function(id){
     if(document.getElementById(id).checked) n++;
   });
   return n;
@@ -1621,7 +1662,7 @@ document.getElementById('fReset').addEventListener('click', function(){
   });
   document.getElementById('sortSel').value = 'grade';
   document.getElementById('winSel').value = 'in';
-  ['dedup','onlySal','showOff'].forEach(function(id){
+  ['dedup','onlySal','onlyAgent','showOff'].forEach(function(id){
     document.getElementById(id).checked = false;
   });
   renderChips();
