@@ -676,7 +676,8 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
           <b>这一页专门回答：每条数据到底是从哪来的。</b>渠道只有四条 ——
           ① 腾讯云元宝搜索 SearchPro 按关键词检索（标注为「元宝搜索」）；
           ② 白名单官网栏目每日直采（标注为「官网直采」）；两者都命中的标「搜索 + 直采」；
-          ③ 微信公众号目前只有人工核验清单、未接入抓取（命中 0 条）；④ 用户投稿规划中。
+          ③ 微信公众号：人工核验清单 + <strong>已接入「农研职通车」文章页直采</strong>（标注为「微信公众号」，每天定时抓取配置的文章链接；接口索引命中仍为 0）；
+          ④ 用户投稿规划中。
           每条记录在岗位库列表与详情抽屉里都会显示<strong>来源渠道 + 来源站点 + 原文链接 + 命中关键词</strong>。
         </div>
         <div class="kpis" id="srcTopKpis"></div>
@@ -708,15 +709,17 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
                 <td>11 个白名单站点（国家级兽医院所 / 高校人事处 / 省人社厅 / 协会）的招聘栏目，每天 22:00 自动翻一遍，拿的是原站发布日期</td>
                 <td><span class="tag official">已接入 · 每日定时</span></td><td class="num"><b id="srcDirect">—</b></td></tr>
               <tr><td>③</td><td style="white-space:nowrap"><b>微信公众号</b></td>
-                <td>6 个经人工核实的公众号关注清单（畜禽星火 / 国家兽医卫生 / 中国兽医协会 / 德康头条 / 双胞胎集团招聘 / 高校人才网）</td>
-                <td><span class="tag warn">仅清单 · 未接入抓取</span></td><td class="num"><b>0</b> <span style="color:var(--sub)">（接口命中 0 条）</span></td></tr>
+                <td>7 个经人工核实的公众号关注清单；其中「农研职通车」已接入文章页直采（每天定时抓取配置的文章链接，读取正文与发布时间）</td>
+                <td><span class="tag official">已接入 · 每日抓取</span></td><td class="num"><b id="srcWechat">—</b></td></tr>
               <tr><td>④</td><td style="white-space:nowrap"><b>用户投稿</b></td>
                 <td>结构化投稿表单 + 人工复核，用来补"谁去了、拿了多少、待得怎么样"</td>
                 <td><span class="tag ghost">规划中</span></td><td class="num"><b>0</b></td></tr>
             </tbody></table></div>
           <div class="note warn" style="margin:14px 0 0">
-            <b>为什么不把公众号当第一来源：</b>接口对 <code>mp.weixin.qq.com</code> 命中 0 条；直接打开微信原文链接会被反爬拦截（实测返回「环境异常」），
-            因此<b>取不到公众号文章的发布时间</b>。本站对公众号只做"清单 + 核验链接 + 时效判断规则"，不虚构文章时间。
+            <b>公众号怎么接入的：</b>元宝搜索接口对 <code>mp.weixin.qq.com</code> 命中仍为 0 条；但<strong>单篇文章页用普通浏览器 UA 可以直采</strong>
+            （正文与发布时间都能解析），所以「农研职通车」走的是「配置文章链接 → 每天定时抓取 → 入库展示」。
+            局限是<b>公众号历史文章列表需要微信客户端会话</b>，公开网页拿不到列表接口：新文章需把链接补进
+            <code>scripts/sources.py</code> 的 <code>WECHAT_SOURCES</code>，其余公众号仍只做人工核验清单，不虚构文章时间。
           </div>
         </div>
         <div class="panel">
@@ -828,8 +831,8 @@ python scripts/build_site.py</div></div>
     "snapshot": "data/raw/20261215/collected.json",
     "ledgerPath": "data/raw/20261215/stats.json"
   },
-  "total": 627,
-  "effective": 581,
+  "total": 628,
+  "effective": 582,
   "noiseCount": 16,
   "items": [
     {
@@ -1156,7 +1159,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0012",
+      "id": "lv0013",
       "title": "山东农业大学2026年公开招聘人员简章（第二批博士）",
       "unit": "山东农业大学",
       "city": "泰安",
@@ -1222,7 +1225,7 @@ python scripts/build_site.py</div></div>
       "channel": "官网直采"
     },
     {
-      "id": "lv0027",
+      "id": "lv0028",
       "title": "山东农业大学2026年诚聘海内外优秀人才简章",
       "unit": "山东农业大学",
       "city": "泰安",
@@ -1288,7 +1291,7 @@ python scripts/build_site.py</div></div>
       "channel": "官网直采"
     },
     {
-      "id": "lv0005",
+      "id": "lv0006",
       "title": "广东食品药品职业学院2026年公开招聘博士研究生公告",
       "unit": "广东省属事业单位（含省内高校/科研院所）",
       "city": "",
@@ -1416,7 +1419,7 @@ python scripts/build_site.py</div></div>
       "channel": "官网直采"
     },
     {
-      "id": "lv0019",
+      "id": "lv0020",
       "title": "广州中医药大学第三附属医院2026年第一批公开招聘工作人员公告",
       "unit": "广东省属事业单位（含省内高校/科研院所）",
       "city": "广州",
@@ -1540,7 +1543,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0006",
+      "id": "lv0007",
       "title": "华南农业大学2026年公开招聘专业技术人员（第三批）公告",
       "unit": "广东省属事业单位（含省内高校/科研院所）",
       "city": "",
@@ -1679,7 +1682,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0022",
+      "id": "lv0023",
       "title": "广东石油化工学院2026年公开招聘辅导员（第二批）公告",
       "unit": "广东省属事业单位（含省内高校/科研院所）",
       "city": "",
@@ -1864,7 +1867,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0008",
+      "id": "lv0009",
       "title": "山东农业大学作物微结构研究院隋森芳院士团队诚聘海内外优秀人才",
       "unit": "山东农业大学",
       "city": "泰安",
@@ -2054,7 +2057,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0028",
+      "id": "lv0029",
       "title": "中国农业科学院2026年度第二批统一公开招聘公告",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -2171,7 +2174,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0015",
+      "id": "lv0016",
       "title": "中国农业科学院2026年度第三批统一公开招聘公告",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -2752,7 +2755,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0031",
+      "id": "lv0032",
       "title": "中国兽医药品监察所（农业农村部兽药评审中心）2026年度公开招聘高校毕业生面试公告",
       "unit": "中国兽医药品监察所（农业农村部兽药评审中心）",
       "city": "北京",
@@ -3076,7 +3079,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0010",
+      "id": "lv0011",
       "title": "华中农业大学动物科学技术学院、动物医学院劳动聘用制农业农村部猪数智育种重点实验室秘书招聘公告",
       "unit": "华中农业大学",
       "city": "武汉",
@@ -3142,7 +3145,7 @@ python scripts/build_site.py</div></div>
       "channel": "官网直采"
     },
     {
-      "id": "lv0014",
+      "id": "lv0015",
       "title": "华中农业大学动物科学技术学院、动物医学院劳动聘用制医师助理招聘公告",
       "unit": "华中农业大学",
       "city": "武汉",
@@ -3264,7 +3267,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0011",
+      "id": "lv0012",
       "title": "华中农业大学动物科学技术学院、动物医学院劳动聘用制国家家畜工程中心主任助理招聘公告",
       "unit": "华中农业大学",
       "city": "武汉",
@@ -3461,7 +3464,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0013",
+      "id": "lv0014",
       "title": "中国农业科学院哈尔滨兽医研究所2026年第二、三批公开招聘笔试公告",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -3575,7 +3578,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0026",
+      "id": "lv0027",
       "title": "中国农业科学院哈尔滨兽医研究所高层次人才招聘公告",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -3816,7 +3819,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0004",
+      "id": "lv0005",
       "title": "华中农业大学动物科学技术学院、动物医学院劳动聘用制实验动物中心科研助理招聘公告",
       "unit": "华中农业大学",
       "city": "武汉",
@@ -3935,7 +3938,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0033",
+      "id": "lv0034",
       "title": "公开招聘表格下载",
       "unit": "中国农业科学院上海兽医研究所",
       "city": "上海",
@@ -4443,7 +4446,7 @@ python scripts/build_site.py</div></div>
       "channel": "官网直采"
     },
     {
-      "id": "lv0023",
+      "id": "lv0024",
       "title": "山东农业大学果树方向博士后招聘",
       "unit": "山东农业大学",
       "city": "泰安",
@@ -4638,7 +4641,7 @@ python scripts/build_site.py</div></div>
       "dupCount": 3
     },
     {
-      "id": "lv0032",
+      "id": "lv0033",
       "title": "山东农业大学养分资源高效利用理论与技术创新团队博士后招聘公告",
       "unit": "山东农业大学",
       "city": "泰安",
@@ -4863,7 +4866,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0016",
+      "id": "lv0017",
       "title": "中国动物卫生与流行病学中心2026年博士后研究人员招收公告",
       "unit": "中国动物卫生与流行病学中心",
       "city": "青岛",
@@ -5412,7 +5415,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0007",
+      "id": "lv0008",
       "title": "中国农业科学院哈尔滨兽医研究所2026年度第二、三批公开招聘面试公告",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -7181,7 +7184,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0009",
+      "id": "lv0010",
       "title": "禽呼吸道传染病创新团队编外派遣人员招聘",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -7407,7 +7410,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0030",
+      "id": "lv0031",
       "title": "后勤服务中心保卫科编外派遣人员招聘",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -7596,7 +7599,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0017",
+      "id": "lv0018",
       "title": "关于取消中国农业科学院哈尔滨兽医研究所2026年度第一批统一公开招聘岗位招聘计划的公告",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -7951,7 +7954,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0021",
+      "id": "lv0022",
       "title": "后勤服务中心编外派遣人员招聘",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -8014,7 +8017,7 @@ python scripts/build_site.py</div></div>
       "dupCount": 2
     },
     {
-      "id": "lv0020",
+      "id": "lv0021",
       "title": "动物流感基础与防控研究创新团队编外派遣人员招聘",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -8075,7 +8078,7 @@ python scripts/build_site.py</div></div>
       "channel": "官网直采"
     },
     {
-      "id": "lv0029",
+      "id": "lv0030",
       "title": "关于取消中国农业科学院哈尔滨兽医研究所2026年第一批公开招聘面试的公告",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -8248,7 +8251,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0018",
+      "id": "lv0019",
       "title": "后勤服务中心编外派遣人员招聘",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -8311,7 +8314,7 @@ python scripts/build_site.py</div></div>
       "dupCount": 2
     },
     {
-      "id": "lv0025",
+      "id": "lv0026",
       "title": "重要人兽共患病与烈性外来病团队编外派遣人员招聘",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -8510,7 +8513,7 @@ python scripts/build_site.py</div></div>
       "dupCount": 2
     },
     {
-      "id": "lv0024",
+      "id": "lv0025",
       "title": "禽免疫抑制病团队编外派遣人员招聘",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -12957,6 +12960,72 @@ python scripts/build_site.py</div></div>
       "origin": "search",
       "unitType": "高校",
       "channel": "元宝搜索"
+    },
+    {
+      "id": "lv0004",
+      "title": "【黑龙江】牡丹江医科大学招聘兽医博士，落实黑龙江省事业单位编制",
+      "unit": "牡丹江医科大学",
+      "city": "牡丹江",
+      "province": "黑龙江省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "地址：黑龙江省牡丹江市爱民区通乡街 → 黑龙江省牡丹江市爱民区通乡街",
+      "cityList": [
+        "牡丹江"
+      ],
+      "multiCity": false,
+      "kind": "岗位",
+      "site": "农研职通车",
+      "url": "https://mp.weixin.qq.com/s/X69V4i2AtOqNE__OY28I0w",
+      "date": "2026-12-13",
+      "dateNorm": "2026-12-13",
+      "windowState": "in",
+      "fetchedAt": "2026-12-16 10:20:09",
+      "category": "job",
+      "categoryLabel": "岗位（公众号）",
+      "queryId": "",
+      "query": "公众号原文 · 每日抓取",
+      "priority": "wechat",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "微信公众号「农研职通车」文章原文",
+      "brief": "要求博士研究生 · 专业 哲学、应用伦理、法学、政治学、社会学、民族学、马",
+      "briefType": "structured",
+      "summary": "牡丹江医科大学2026年博士招聘公告（二） 为加大力度引进人才，推动学校快速发展，根据《黑龙江省省直事业单位公开招聘工作人员实施细则》（黑人社发〔2014〕63号）等相关文件要求，结合我校发展建设目标及人才培养实际需求，经学校研究决定，拟面向社会引进教学、科研及医疗人员，现将有关事宜公告如下。 一、学校简介 详见牡丹江医科大学主页“学校简介”（http://www.mdjmu.cn/xygk/xxjj.htm） 二、需求专业 哲学、应用伦理、法学、政治学、社会学、民族学、马克思主义理论、应用经济学、教育学、心理学、体育学、中国语言文学、外国语言文学、中国史、数学、物理学、化学、生物学、统计学、生态学、科学技术史、力学、机械工程、光学",
+      "contentLen": 2283,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "origin": "wechat",
+      "sourceId": "wechat_nongyan",
+      "sourceName": "农研职通车",
+      "tier": "微信公众号",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-16T10:19:48",
+      "timesSeen": 2,
+      "unitType": "高校",
+      "channel": "微信公众号"
     },
     {
       "id": "it0426",
@@ -38250,6 +38319,32 @@ python scripts/build_site.py</div></div>
         "需去重",
         "时效校验"
       ]
+    },
+    {
+      "id": "wx07",
+      "name": "农研职通车",
+      "owner": "微信公众号「农研职通车」（微信号 gh_7980b7fdf51e；文章页未展示认证主体）",
+      "type": "招聘聚合",
+      "grade": "B",
+      "gradeLabel": "垂直招聘 · 每日更新",
+      "value": "农业/兽医领域招聘信息聚合号，发布高校、科研院所、事业单位的博士/教师/科研岗招聘公告，正文含报名时间与原文链接。2026-12-13 发布《【黑龙江】牡丹江医科大学招聘兽医博士，落实黑龙江省事业单位编制》。",
+      "forPhD": "直接获取兽医/农业类高校院所博士招聘公告与报名窗口，已接入每日直采入库",
+      "freq": "高频更新（按农业/兽医招聘公告发布）",
+      "verify": "https://mp.weixin.qq.com/s/X69V4i2AtOqNE__OY28I0w",
+      "verifyNote": "2026-12-13 20:30 发布，文章页可直接读取发布时间与正文（报名时间 2026-12-08 至 2027-05-30）",
+      "checkedAt": "2026-12-16",
+      "latestArticleTitle": "【黑龙江】牡丹江医科大学招聘兽医博士，落实黑龙江省事业单位编制",
+      "latestArticleDate": "2026-12-13",
+      "datePrecision": "day",
+      "timeliness": "fresh",
+      "timelinessLabel": "窗口内 · 2026-12-13 更新",
+      "freshRule": "每天定时抓取配置的文章链接，读取文章页 var ct 发布时间；只收 2026 年及以后发布的招聘公告",
+      "tags": [
+        "农业招聘",
+        "兽医博士",
+        "事业单位",
+        "每日直采"
+      ]
     }
   ],
   "keywords": [
@@ -38581,26 +38676,26 @@ python scripts/build_site.py</div></div>
   "gates": [
     {
       "label": "原文链接",
-      "ok": 581,
-      "total": 581,
+      "ok": 582,
+      "total": 582,
       "desc": "每条数据都带可点击的原始网址"
     },
     {
       "label": "发布日期",
-      "ok": 576,
-      "total": 581,
+      "ok": 577,
+      "total": 582,
       "desc": "能确定发布日期的条目（其余标未知，不臆测）"
     },
     {
       "label": "正文≥300字",
-      "ok": 565,
-      "total": 581,
+      "ok": 566,
+      "total": 582,
       "desc": "摘要与薪资提取的可信长度门槛"
     },
     {
       "label": "含薪资证据",
       "ok": 105,
-      "total": 581,
+      "total": 582,
       "desc": "正文出现可逐字核对的薪资表述"
     }
   ],
@@ -38887,9 +38982,34 @@ python scripts/build_site.py</div></div>
       "detailFail": 0,
       "lastRun": "2026-12-15T23:04:25",
       "elapsedMs": 1434
+    },
+    {
+      "id": "wechat_nongyan",
+      "name": "农研职通车",
+      "tier": "微信公众号",
+      "unit": "",
+      "mode": "all",
+      "urls": [
+        "https://mp.weixin.qq.com/s/X69V4i2AtOqNE__OY28I0w"
+      ],
+      "note": "农业/兽医招聘公众号；文章页直采正文与发布时间（var ct），每天定时刷新",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 1,
+      "kept": 1,
+      "new": 0,
+      "droppedIrrelevant": 0,
+      "droppedOld": 0,
+      "detailOk": 1,
+      "detailFail": 0,
+      "lastRun": "2026-12-16T10:20:09",
+      "elapsedMs": 1570
     }
   ],
-  "liveUpdatedAt": "2026-12-15T23:04:25",
+  "liveUpdatedAt": "2026-12-16T10:20:09",
   "blockedSources": [
     {
       "name": "中国农业科学院官网",
@@ -38941,9 +39061,9 @@ python scripts/build_site.py</div></div>
     }
   ],
   "geo": {
-    "located": 400,
-    "locatedInWindow": 311,
-    "cityOnly": 400,
+    "located": 401,
+    "locatedInWindow": 312,
+    "cityOnly": 401,
     "provinceOnly": 84,
     "unknown": 97,
     "guangzhou": 21,
@@ -38983,8 +39103,8 @@ python scripts/build_site.py</div></div>
       },
       {
         "province": "黑龙江省",
-        "count": 41,
-        "inWindow": 38
+        "count": 42,
+        "inWindow": 39
       },
       {
         "province": "北京市",
@@ -39333,6 +39453,12 @@ python scripts/build_site.py</div></div>
         "inWindow": 3
       },
       {
+        "city": "牡丹江",
+        "province": "黑龙江省",
+        "count": 3,
+        "inWindow": 2
+      },
+      {
         "city": "乌鲁木齐",
         "province": "新疆维吾尔自治区",
         "count": 3,
@@ -39397,12 +39523,6 @@ python scripts/build_site.py</div></div>
         "province": "广东省",
         "count": 2,
         "inWindow": 2
-      },
-      {
-        "city": "牡丹江",
-        "province": "黑龙江省",
-        "count": 2,
-        "inWindow": 1
       },
       {
         "city": "抚州",
@@ -39593,7 +39713,7 @@ python scripts/build_site.py</div></div>
   },
   "stats": {
     "unitType": {
-      "高校": 145,
+      "高校": 146,
       "企业": 19,
       "科研院所/实验室": 87,
       "政府/事业单位": 11,
@@ -39877,7 +39997,8 @@ python scripts/build_site.py</div></div>
     },
     "channel": {
       "元宝搜索": 547,
-      "官网直采": 34
+      "官网直采": 34,
+      "微信公众号": 1
     },
     "siteLedger": [
       {
@@ -40555,25 +40676,26 @@ python scripts/build_site.py</div></div>
     "origin": {
       "search": 547,
       "direct": 34,
-      "both": 0
+      "both": 0,
+      "wechat": 1
     },
     "todayNew": 34,
     "grade": {
       "official": 133,
-      "aggregator": 275,
+      "aggregator": 276,
       "ugc": 46,
       "other": 127
     },
     "window": {
       "from": "2026-01-01",
       "to": "2027-06-30",
-      "in": 463,
+      "in": 464,
       "expired": 113,
       "future": 0,
       "unknown": 5
     },
     "category": {
-      "job": 136,
+      "job": 137,
       "soe": 57,
       "academic": 160,
       "compensation": 78,
@@ -40713,7 +40835,7 @@ python scripts/build_site.py</div></div>
       },
       {
         "year": "2026",
-        "count": 463
+        "count": 464
       },
       {
         "year": "2025",
@@ -40724,35 +40846,35 @@ python scripts/build_site.py</div></div>
     "startupCount": 21,
     "salaryMax": 1500000.0,
     "salaryMedian": 150000.0,
-    "unitCount": 143,
+    "unitCount": 144,
     "kind": {
-      "岗位": 191,
+      "岗位": 192,
       "资讯": 323,
       "招生": 1,
       "口碑": 66
     },
-    "wechatCount": 0
+    "wechatCount": 1
   },
   "db": {
     "engine": "SQLite",
     "path": "data/portal.sqlite3",
-    "sizeKB": 1372.0,
-    "builtAt": "2026-12-16 09:43:04",
+    "sizeKB": 1384.0,
+    "builtAt": "2026-12-16 10:20:54",
     "tables": [
       {
         "name": "items",
         "label": "岗位与资讯条目",
-        "rows": 627
+        "rows": 628
       },
       {
         "name": "wechat_accounts",
         "label": "公众号关注清单",
-        "rows": 6
+        "rows": 7
       },
       {
         "name": "source_health",
         "label": "直采源健康记录",
-        "rows": 11
+        "rows": 12
       },
       {
         "name": "keywords",
@@ -41354,6 +41476,7 @@ const ORG = (ST.origin||{search:0,direct:0,both:0});
 const CHANNEL = ST.channel || {};
 document.getElementById('srcSearch').textContent = fmt(CHANNEL['元宝搜索']||0);
 document.getElementById('srcDirect').textContent = fmt(ORG.direct + ORG.both);
+document.getElementById('srcWechat').textContent = fmt(CHANNEL['微信公众号']||0);
 document.getElementById('srcTopKpis').innerHTML = [
   ['有效条目', fmt(DATA.effective), '去噪去重后上站，每条均可点回原文'],
   ['元宝搜索', fmt(CHANNEL['元宝搜索']||0), '腾讯云 SearchPro 按 27 条关键词检索'],
@@ -41397,6 +41520,7 @@ document.getElementById('flow').innerHTML = [
   ['STEP 1','关键词矩阵', (META.queriesRun||0)+' 条 P0 关键词，覆盖高校/企业/外企/实验室/薪资/口碑'],
   ['STEP 2','元宝搜索 SearchPro', '官方接口按关键词检索，返回正文与来源信息'],
   ['STEP 2b','一手源直采', '11 个白名单栏目每天 22:00 翻一遍，拿原站发布日期'],
+  ['STEP 2c','公众号文章直采', '农研职通车等配置文章链接，每天读取正文与发布时间（var ct）'],
   ['STEP 3','原始快照落盘', '每次响应原样保存，'+(META.totalReturned||0)+' 条，永不修改'],
   ['STEP 4','URL 去重归一', '直采与搜索按 URL 对齐，同一条只留一份'],
   ['STEP 5','分级与清洗', '站点分级 + 正文去导航 + 噪音过滤，'+(DATA.effective||0)+' 条上站'],
@@ -41494,7 +41618,7 @@ document.getElementById('wxGrid').innerHTML = WXC.map(w=>{
     <div class="wx-body">
       <div class="wx-sec"><div class="lbl">最近可确认的内容</div>
         <div class="txt">${esc(w.latestArticleTitle || '未能取到（微信原文链接被反爬拦截）')}
-          ${w.latestArticleDate?`<span style="color:var(--sub)"> · 时间 ${esc(w.latestArticleDate)}${w.datePrecision==='month'?'（精确到月）':'（精确到年）'}</span>`:''}</div>
+          ${w.latestArticleDate?`<span style="color:var(--sub)"> · 时间 ${esc(w.latestArticleDate)}${w.datePrecision==='day'?'':(w.datePrecision==='month'?'（精确到月）':'（精确到年）')}</span>`:''}</div>
       </div>
       <div class="wx-sec"><div class="lbl">时效判断规则</div><div class="txt">${esc(w.freshRule||'—')}</div></div>
       <div class="wx-sec"><div class="lbl">为什么值得关注</div><div class="txt">${w.value}</div></div>

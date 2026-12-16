@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import html as htmllib
 import json
 import re
 import ssl
@@ -35,7 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from sources import SOURCES  # noqa: E402
+from sources import SOURCES, WECHAT_SOURCES  # noqa: E402
 
 LIVE = ROOT / "data" / "site" / "live.json"
 HEALTH = ROOT / "data" / "site" / "source_health.json"
@@ -146,6 +147,42 @@ def clean_title(t: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+def parse_wechat_article(html: str, url: str) -> dict:
+    """从 mp.weixin.qq.com 文章页解析标题、发布时间、正文与公众号昵称。"""
+
+    def m1(pat: str, default: str = "") -> str:
+        m = re.search(pat, html, re.S)
+        return htmllib.unescape(m.group(1)).strip() if m else default
+
+    nickname = m1(r'var nickname\s*=\s*htmlDecode\("(.*?)"\)')
+    title = m1(r'<meta[^>]+property="og:title"[^>]+content="([^"]*)"')
+    if not title:
+        title = m1(r"var msg_title = '(.*?)'")
+    ct = m1(r'var ct\s*=\s*"(\d+)"')
+    date = ""
+    if ct:
+        try:
+            date = datetime.fromtimestamp(int(ct)).strftime("%Y-%m-%d")
+        except Exception:  # noqa: BLE001
+            date = ""
+    body = ""
+    i = html.find('id="js_content"')
+    if i >= 0:
+        gt = html.find(">", i)
+        seg = html[gt + 1: gt + 200000]
+        j = seg.find("<script")
+        if j > 0:
+            seg = seg[:j]
+        body = strip_tags(seg)
+    return {
+        "title": clean_title(title),
+        "url": url,
+        "date": date,
+        "content": body[:6000],
+        "account": nickname,
+    }
+
+
 def parse_list(html: str, page_url: str) -> list[dict]:
     """从列表页里抠出 (标题, 链接, 日期)。站点结构各异，用 li/tr 块 + 全文兜底。"""
     out, seen = [], set()
@@ -229,15 +266,83 @@ def main() -> None:
     live = load_json(LIVE, {"updatedAt": "", "items": []})
     live_items = {norm_url(x["url"]): x for x in live.get("items", [])}
     health = load_json(HEALTH, {"updatedAt": "", "sources": []})
-    valid_ids = {s["id"] for s in SOURCES}
+    all_sources = SOURCES + WECHAT_SOURCES
+    valid_ids = {s["id"] for s in all_sources}
     health_map = {h["id"]: h for h in health.get("sources", []) if h.get("id") in valid_ids}
 
-    targets = [s for s in SOURCES if not args.source or s["id"] == args.source]
+    targets = [s for s in all_sources if not args.source or s["id"] == args.source]
     log("=" * 78)
-    log("直采白名单：%d 个源，窗口 最近 %d 天（%s 起）" % (len(targets), args.days, since))
+    log("直采白名单：%d 个源（含公众号 %d 个），窗口 最近 %d 天（%s 起）"
+        % (len(targets), sum(1 for s in targets if s.get("tier") == "微信公众号"), args.days, since))
     log("=" * 78)
 
-    for s in targets:
+    # ---------- 微信公众号源：按配置的文章链接抓正文 ----------
+    for s in [x for x in targets if x.get("tier") == "微信公众号"]:
+        t0 = time.time()
+        rows, errors, codes = [], [], []
+        for page in s["urls"]:
+            try:
+                code, raw = http_get(page)
+                codes.append(code)
+                art = parse_wechat_article(raw, page)
+                if art["title"]:
+                    rows.append(art)
+                else:
+                    errors.append("%s: 未解析到文章标题" % page)
+                time.sleep(args.delay * 0.5)
+            except Exception as e:  # noqa: BLE001
+                errors.append("%s: %s" % (page, str(e)[:60]))
+        kept, dropped_old, dropped_irr = [], 0, 0
+        for r in rows:
+            ok, why = keep_item(r["title"], s.get("mode", "all"))
+            if not ok:
+                dropped_irr += 1
+                continue
+            if r["date"] and r["date"] < since:
+                dropped_old += 1
+                continue
+            r["keepWhy"] = why
+            kept.append(r)
+        new_count = 0
+        for r in kept:
+            k = norm_url(r["url"])
+            cur = live_items.get(k)
+            if cur is None:
+                live_items[k] = {
+                    "url": r["url"], "title": r["title"],
+                    "date": r["date"], "dateSource": "原文" if r["date"] else "未知",
+                    "sourceId": s["id"], "sourceName": s["name"], "tier": s["tier"],
+                    "unit": s.get("unit") or "", "keepWhy": r["keepWhy"],
+                    "content": r["content"], "contentLen": len(r["content"]),
+                    "firstSeen": now_iso, "lastSeen": now_iso, "timesSeen": 1,
+                }
+                new_count += 1
+            else:
+                cur["lastSeen"] = now_iso
+                cur["timesSeen"] = int(cur.get("timesSeen", 1)) + 1
+                if r["date"] and not cur.get("date"):
+                    cur["date"] = r["date"]
+                if r["content"] and r["content"] != cur.get("content"):
+                    cur["content"] = r["content"]
+                    cur["contentLen"] = len(r["content"])
+        ok = not errors
+        health_map[s["id"]] = {
+            "id": s["id"], "name": s["name"], "tier": s["tier"], "unit": s.get("unit") or "",
+            "mode": s.get("mode", "all"), "urls": s["urls"], "note": s["note"],
+            "status": "ok" if ok else "fail", "httpCodes": codes, "errors": errors,
+            "listTotal": len(rows), "kept": len(kept), "new": new_count,
+            "droppedIrrelevant": dropped_irr, "droppedOld": dropped_old,
+            "detailOk": len(kept), "detailFail": 0,
+            "lastRun": now_iso, "elapsedMs": int((time.time() - t0) * 1000),
+        }
+        (out_dir / ("%s.json" % s["id"])).write_text(
+            json.dumps({"source": s, "kept": kept, "errors": errors}, ensure_ascii=False, indent=2),
+            encoding="utf-8")
+        log("  %-16s %-4s 文章 %2d → 收录 %2d（新增 %2d） %5dms %s"
+            % (s["id"], "OK" if ok else "ERR", len(rows), len(kept), new_count,
+               int((time.time() - t0) * 1000), ("错误: " + errors[0][:50]) if errors else ""))
+
+    for s in [x for x in targets if x.get("tier") != "微信公众号"]:
         t0 = time.time()
         rows, errors, codes = [], [], []
         for page in s["urls"]:

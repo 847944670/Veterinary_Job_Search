@@ -631,6 +631,7 @@ def main() -> None:
                                 "cityList": g2.get("cityList", []),
                                 "multiCity": g2.get("multiCity", False)})
                 continue
+            is_wx = x.get("tier") == "微信公众号" or "mp.weixin.qq.com" in u
             title = clean_title((x.get("title") or "")[:90])
             sal = salary_points(content)
             brief, btype = make_brief(title, content, sal)
@@ -655,13 +656,14 @@ def main() -> None:
                 "windowState": window_state(nd),
                 "fetchedAt": (x.get("lastSeen") or "").replace("T", " "),
                 "category": "job",
-                "categoryLabel": "岗位（直采）",
+                "categoryLabel": "岗位（公众号）" if is_wx else "岗位（直采）",
                 "queryId": "",
-                "query": "站内直采 · 非搜索",
-                "priority": "direct",
-                "grade": "official",
-                "gradeLabel": "官方一手",
-                "gradeReason": "直采：%s 官方栏目原文" % (x.get("sourceName") or ""),
+                "query": "公众号原文 · 每日抓取" if is_wx else "站内直采 · 非搜索",
+                "priority": "wechat" if is_wx else "direct",
+                "grade": "aggregator" if is_wx else "official",
+                "gradeLabel": "聚合招聘" if is_wx else "官方一手",
+                "gradeReason": ("微信公众号「%s」文章原文" % (x.get("sourceName") or "")) if is_wx
+                               else ("直采：%s 官方栏目原文" % (x.get("sourceName") or "")),
                 "brief": brief,
                 "briefType": btype,
                 "summary": content[:320],
@@ -670,7 +672,7 @@ def main() -> None:
                 "axes": axis_scores(content),
                 "isNoise": is_noise(title, content),
                 "offTopic": off_topic(title, content),
-                "origin": "direct",
+                "origin": "wechat" if is_wx else "direct",
                 "sourceId": x.get("sourceId", ""),
                 "sourceName": x.get("sourceName", ""),
                 "tier": x.get("tier", ""),
@@ -845,6 +847,7 @@ def main() -> None:
                 "search": sum(1 for i in valid if i.get("origin") == "search"),
                 "direct": sum(1 for i in valid if i.get("origin") == "direct"),
                 "both": sum(1 for i in valid if i.get("origin") == "both"),
+                "wechat": sum(1 for i in valid if i.get("origin") == "wechat"),
             },
             "todayNew": sum(1 for i in items if (i.get("firstSeen") or "")[:10] == TODAY),
             "grade": dict(grade_dist),

@@ -95,6 +95,19 @@ SOURCES = [
 
 BY_ID = {s["id"]: s for s in SOURCES}
 
+# 微信公众号源：文章正文页可直接抓取（带浏览器 UA 即可，不需要微信客户端），
+# 但「公众号历史文章列表」需要微信客户端会话，公开网页拿不到列表接口；
+# 因此这里配置文章链接清单，每天定时抓取清单里的文章并入库；有新文章时把链接追加到 urls。
+WECHAT_SOURCES = [
+    dict(
+        id="wechat_nongyan", name="农研职通车", tier="微信公众号", mode="all",
+        unit="",
+        urls=["https://mp.weixin.qq.com/s/X69V4i2AtOqNE__OY28I0w"],
+        account="农研职通车", biz="MzI3ODk2MjcwNA==", user_name="gh_7980b7fdf51e",
+        note="农业/兽医招聘公众号；文章页直采正文与发布时间（var ct），每天定时刷新",
+    ),
+]
+
 # 实测确认抓不到 / 抓不稳的源：不放进白名单，但在网站「数据源健康」里如实列出，避免假装覆盖
 BLOCKED = [
     dict(name="中国农业科学院官网", url="https://www.caas.cn/rc/rczp/index.html",

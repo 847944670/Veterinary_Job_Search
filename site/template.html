@@ -676,7 +676,8 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
           <b>这一页专门回答：每条数据到底是从哪来的。</b>渠道只有四条 ——
           ① 腾讯云元宝搜索 SearchPro 按关键词检索（标注为「元宝搜索」）；
           ② 白名单官网栏目每日直采（标注为「官网直采」）；两者都命中的标「搜索 + 直采」；
-          ③ 微信公众号目前只有人工核验清单、未接入抓取（命中 0 条）；④ 用户投稿规划中。
+          ③ 微信公众号：人工核验清单 + <strong>已接入「农研职通车」文章页直采</strong>（标注为「微信公众号」，每天定时抓取配置的文章链接；接口索引命中仍为 0）；
+          ④ 用户投稿规划中。
           每条记录在岗位库列表与详情抽屉里都会显示<strong>来源渠道 + 来源站点 + 原文链接 + 命中关键词</strong>。
         </div>
         <div class="kpis" id="srcTopKpis"></div>
@@ -708,15 +709,17 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
                 <td>11 个白名单站点（国家级兽医院所 / 高校人事处 / 省人社厅 / 协会）的招聘栏目，每天 22:00 自动翻一遍，拿的是原站发布日期</td>
                 <td><span class="tag official">已接入 · 每日定时</span></td><td class="num"><b id="srcDirect">—</b></td></tr>
               <tr><td>③</td><td style="white-space:nowrap"><b>微信公众号</b></td>
-                <td>6 个经人工核实的公众号关注清单（畜禽星火 / 国家兽医卫生 / 中国兽医协会 / 德康头条 / 双胞胎集团招聘 / 高校人才网）</td>
-                <td><span class="tag warn">仅清单 · 未接入抓取</span></td><td class="num"><b>0</b> <span style="color:var(--sub)">（接口命中 0 条）</span></td></tr>
+                <td>7 个经人工核实的公众号关注清单；其中「农研职通车」已接入文章页直采（每天定时抓取配置的文章链接，读取正文与发布时间）</td>
+                <td><span class="tag official">已接入 · 每日抓取</span></td><td class="num"><b id="srcWechat">—</b></td></tr>
               <tr><td>④</td><td style="white-space:nowrap"><b>用户投稿</b></td>
                 <td>结构化投稿表单 + 人工复核，用来补"谁去了、拿了多少、待得怎么样"</td>
                 <td><span class="tag ghost">规划中</span></td><td class="num"><b>0</b></td></tr>
             </tbody></table></div>
           <div class="note warn" style="margin:14px 0 0">
-            <b>为什么不把公众号当第一来源：</b>接口对 <code>mp.weixin.qq.com</code> 命中 0 条；直接打开微信原文链接会被反爬拦截（实测返回「环境异常」），
-            因此<b>取不到公众号文章的发布时间</b>。本站对公众号只做"清单 + 核验链接 + 时效判断规则"，不虚构文章时间。
+            <b>公众号怎么接入的：</b>元宝搜索接口对 <code>mp.weixin.qq.com</code> 命中仍为 0 条；但<strong>单篇文章页用普通浏览器 UA 可以直采</strong>
+            （正文与发布时间都能解析），所以「农研职通车」走的是「配置文章链接 → 每天定时抓取 → 入库展示」。
+            局限是<b>公众号历史文章列表需要微信客户端会话</b>，公开网页拿不到列表接口：新文章需把链接补进
+            <code>scripts/sources.py</code> 的 <code>WECHAT_SOURCES</code>，其余公众号仍只做人工核验清单，不虚构文章时间。
           </div>
         </div>
         <div class="panel">
@@ -1402,6 +1405,7 @@ const ORG = (ST.origin||{search:0,direct:0,both:0});
 const CHANNEL = ST.channel || {};
 document.getElementById('srcSearch').textContent = fmt(CHANNEL['元宝搜索']||0);
 document.getElementById('srcDirect').textContent = fmt(ORG.direct + ORG.both);
+document.getElementById('srcWechat').textContent = fmt(CHANNEL['微信公众号']||0);
 document.getElementById('srcTopKpis').innerHTML = [
   ['有效条目', fmt(DATA.effective), '去噪去重后上站，每条均可点回原文'],
   ['元宝搜索', fmt(CHANNEL['元宝搜索']||0), '腾讯云 SearchPro 按 27 条关键词检索'],
@@ -1445,6 +1449,7 @@ document.getElementById('flow').innerHTML = [
   ['STEP 1','关键词矩阵', (META.queriesRun||0)+' 条 P0 关键词，覆盖高校/企业/外企/实验室/薪资/口碑'],
   ['STEP 2','元宝搜索 SearchPro', '官方接口按关键词检索，返回正文与来源信息'],
   ['STEP 2b','一手源直采', '11 个白名单栏目每天 22:00 翻一遍，拿原站发布日期'],
+  ['STEP 2c','公众号文章直采', '农研职通车等配置文章链接，每天读取正文与发布时间（var ct）'],
   ['STEP 3','原始快照落盘', '每次响应原样保存，'+(META.totalReturned||0)+' 条，永不修改'],
   ['STEP 4','URL 去重归一', '直采与搜索按 URL 对齐，同一条只留一份'],
   ['STEP 5','分级与清洗', '站点分级 + 正文去导航 + 噪音过滤，'+(DATA.effective||0)+' 条上站'],
@@ -1542,7 +1547,7 @@ document.getElementById('wxGrid').innerHTML = WXC.map(w=>{
     <div class="wx-body">
       <div class="wx-sec"><div class="lbl">最近可确认的内容</div>
         <div class="txt">${esc(w.latestArticleTitle || '未能取到（微信原文链接被反爬拦截）')}
-          ${w.latestArticleDate?`<span style="color:var(--sub)"> · 时间 ${esc(w.latestArticleDate)}${w.datePrecision==='month'?'（精确到月）':'（精确到年）'}</span>`:''}</div>
+          ${w.latestArticleDate?`<span style="color:var(--sub)"> · 时间 ${esc(w.latestArticleDate)}${w.datePrecision==='day'?'':(w.datePrecision==='month'?'（精确到月）':'（精确到年）')}</span>`:''}</div>
       </div>
       <div class="wx-sec"><div class="lbl">时效判断规则</div><div class="txt">${esc(w.freshRule||'—')}</div></div>
       <div class="wx-sec"><div class="lbl">为什么值得关注</div><div class="txt">${w.value}</div></div>

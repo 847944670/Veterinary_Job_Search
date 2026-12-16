@@ -54,7 +54,7 @@
 | `scripts/extract.py` | LLM 结构化抽取 → normalized JSONL | ✅ 自测 7 项全绿 + mock 管道跑通 |
 | `scripts/build_site_data.py` / `build_site.py` | 真实数据 → 前端 JSON → 自包含 HTML（含单位类型/来源渠道分类） | ✅ 跑通 |
 | `scripts/build_db.py` | data.json 落本地 SQLite（`data/portal.sqlite3`） | ✅ 已接入建模流程 |
-| `site/index.html` | 网站（8 页面，桌面左侧导航 / 手机底部 Tab，数据内联，1735KB） | ✅ 静态 + 桌面 + 手机 390px 渲染验证通过 |
+| `site/index.html` | 网站（9 页面，桌面左侧导航 / 手机底部 Tab，数据内联） | ✅ 含单位类型页 + 数据来源说明页 |
 | `scripts/deploy_site.py` | 一键重建 + 重新部署到云端同一站点（URL 不变） | ✅ 跑通（11 秒上线） |
 | `scripts/pipeline.py` | 一条命令：采集 → 建模建站 → 云端部署 → 提交推送 GitHub | ✅ 跑通（全链路 4 步 OK） |
 | 云端站点 | https://37pxoe42jt6g70ml0ax.traesite.cn（Site ID `37pxoe42jt6g70ml0ax`，所有人可见） | ✅ 已上线 |
@@ -62,7 +62,8 @@
 | `docs/LLM抽取说明.md` | 抽取脚本使用说明 | ✅ |
 | `docs/数据源评估报告.md` | 441 条真实数据的来源分级评估 | ✅ |
 | `.env` | 密钥配置（已 gitignore） | ⚠️ LLM_API_KEY 待填 |
-| 后端 / 数据库落地 | — | ❌ 未开始 |
+| 本地数据库 | `data/portal.sqlite3`（SQLite，随建模自动重建） | ✅ 已落地 |
+| 后端 / Postgres 落地 | — | ❌ 未开始 |
 
 ---
 
@@ -260,3 +261,18 @@
 - 验证：`build_site_data.py` 与 `build_site.py` 运行通过；`site/index.html` 1810 KB；内联 JS 经 `node --check` 通过；JS 引用的 DOM id 全部存在；SQLite 查询核对 `items=627`
 - 已通过 `python scripts/pipeline.py --no-collect` 部署上线（云端站点已更新）并推送 GitHub；推送时 7890 代理已不可用，执行了 `git config --unset http.proxy` / `--unset https.proxy` 后直连成功
 - 已知不足：313 条未能从标题抽取到单位主体（`unit` 为「未标注单位」）；医院类目里仍有几条标题片段误入（如「最近总是刷到宠物医院」），待后续收紧 extract_unit；数据来源未新增真实抓取源（避免假装覆盖）
+
+**对话 19 — 接入公众号「农研职通车」每日直采（2026-12-16）**
+- 背景：用户提供文章链接 `https://mp.weixin.qq.com/s/X69V4i2AtOqNE__OY28I0w`，要求把「农研直通车」（文章页实际昵称 **农研职通车**，微信号 `gh_7980b7fdf51e`，biz `MzI3ODk2MjcwNA==`）纳入搜索源，每天更新入库展示
+- 实测结论：
+  - 单篇 mp.weixin.qq.com 文章页用普通浏览器 UA **可以直接抓取**（3.9MB HTML），能解析 `var nickname`、`og:title`、`var ct` 发布时间（该文 2026-12-13 20:30）、`id="js_content"` 正文（2341 字）
+  - 元宝搜索对「农研职通车」/文章标题均返回公众号 0 条；`mp/profile_ext` 历史列表返回「请在微信客户端打开链接」；搜狗微信返回空 → **无法自动发现新文章**，只能按配置的文章链接抓取
+- 实现：
+  - `scripts/sources.py` 新增 `WECHAT_SOURCES`（id `wechat_nongyan`，tier 微信公众号，urls 配文章链接）
+  - `scripts/fetch_sources.py` 新增公众号分支 + `parse_wechat_article()`：抓配置链接 → 解析标题/时间/正文 → 按 URL 去重写 `data/site/live.json`、写健康记录（source_health 现 12 源）；`run_daily.py` 原来就会每天 22:00 跑 fetch_sources，因此自动纳入每日任务
+  - `scripts/build_site_data.py`：live 合并识别 `tier=微信公众号` → `origin=wechat`、`channel=微信公众号`、`grade=aggregator`、`categoryLabel=岗位（公众号）`、`query=公众号原文 · 每日抓取`；`stats.origin` 新增 `wechat`
+  - `data/site/wechat_accounts.json` 新增 `wx07 农研职通车`（B 级，2026-12-13 最新文章，timeliness=fresh）
+  - `site/template.html`：数据来源说明页更新公众号顺位/说明/流程（STEP 2c）、`srcWechat` 计数、文章日期精确到日展示
+- 当前数字：有效 582 条（元宝搜索 547 / 官网直采 34 / 微信公众号 1）；单位类型 高校 146；SQLite items 628 行；`sourcesHealth` 12 源
+- 验证：`fetch_sources.py --source wechat_nongyan` 抓取成功 → 建模建站通过；`node --check` 通过；JS id 引用齐全
+- 局限/待办：**新文章需把链接补进 `scripts/sources.py` 的 `WECHAT_SOURCES`（或后续做投稿/人工录入入口）**；每日任务只重建本地站点与数据库，云端需另跑 `pipeline.py --no-collect`（本次已手动部署）
