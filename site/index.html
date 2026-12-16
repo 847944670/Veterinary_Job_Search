@@ -409,6 +409,15 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
   .top .right .pill{font-size:9.5px;padding:3px 7px}
   .tb{font-size:11px}
 }
+/* ---------- 精简模式：默认只突出招聘信息 ---------- */
+.slim-hide{display:none}
+.note{display:none}
+body.shownotes .note{display:block}
+.quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.quick .pill{cursor:pointer}
+.quick .pill:hover{border-color:var(--brand);color:var(--brand)}
+/* 低频筛选项收起：维度 / 类型 / 来源渠道（详情抽屉里仍可见） */
+#catSel,#kindSel,#channelSel{display:none}
 </style>
 </head>
 <body>
@@ -421,8 +430,8 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
     </div>
     <nav class="nav" id="nav">
       <div class="navgrp">数据浏览</div>
-      <a class="on" data-page="overview"><span class="ic2">▤</span>总览<span class="cnt" id="nOverview">—</span></a>
-      <a data-page="jobs"><span class="ic2">☰</span>岗位库<span class="cnt" id="nJobs">—</span></a>
+      <a data-page="overview"><span class="ic2">▤</span>总览<span class="cnt" id="nOverview">—</span></a>
+      <a class="on" data-page="jobs"><span class="ic2">☰</span>岗位库<span class="cnt" id="nJobs">—</span></a>
       <a data-page="unittype"><span class="ic2">▦</span>单位类型<span class="cnt" id="nUnit">—</span></a>
       <a data-page="geo"><span class="ic2">◎</span>地域分布<span class="cnt" id="nGeo">—</span></a>
       <a data-page="salary"><span class="ic2">¥</span>薪资洞察<span class="cnt" id="nSalary">—</span></a>
@@ -447,13 +456,13 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
       </div>
       <div class="right">
         <span class="pill g"><span class="dot"></span><span id="topCount">—</span> 条有效数据</span>
-        <span class="pill">原文链接 <b id="topLinkRate">—</b></span>
+        <span class="pill" id="noteToggle" style="cursor:pointer" title="显示 / 隐藏页面说明">ⓘ 说明</span>
       </div>
     </div>
 
     <div class="content">
       <!-- ============ 总览 ============ -->
-      <section class="page on" id="p-overview">
+      <section class="page" id="p-overview">
         <div class="kpis">
           <div class="kpi"><div class="k">有效数据<span class="tag ghost">已过滤噪音</span></div>
             <div class="v" id="k1">—</div><div class="d">去重后 <b id="k1d">—</b> 条，原始返回 <b id="k1raw">—</b> 条</div></div>
@@ -465,6 +474,7 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
             <div class="v" id="k4">—</div><div class="d">按标题抽取的招聘主体</div></div>
         </div>
 
+        <div class="slim-hide">
         <div class="note">
           <b>数据来源承诺：</b>本站所有数字都来自 <b>腾讯云元宝搜索 SearchPro</b> 的返回结果快照（批次 <span id="noteBatch">—</span>）
           与 <b>白名单官网栏目直采</b>，不做人工编造、不做推算填充。每条记录都标注 <b>来源渠道（元宝搜索 / 官网直采）</b>，
@@ -518,6 +528,17 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
             <div class="hint">同一来源站点反复出现，说明它是这个领域的主阵地</div>
             <div id="siteBars"></div></div>
         </div>
+        </div>
+
+        <div class="quick">
+          <span class="hint" style="margin:0">快速入口</span>
+          <span class="pill" data-goto="unittype" style="cursor:pointer">单位类型</span>
+          <span class="pill" data-goto="geo" style="cursor:pointer">地域分布</span>
+          <span class="pill" data-goto="salary" style="cursor:pointer">薪资洞察</span>
+          <span class="pill" data-goto="reputation" style="cursor:pointer">口碑雷达</span>
+          <span class="pill" data-goto="source" style="cursor:pointer">数据来源说明</span>
+          <span class="pill" data-goto="ledger" style="cursor:pointer">关键词台账</span>
+        </div>
 
         <div class="panel">
           <h3><span class="bar"></span>最新收录</h3>
@@ -564,7 +585,7 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
       </section>
 
       <!-- ============ 岗位库 ============ -->
-      <section class="page" id="p-jobs">
+      <section class="page on" id="p-jobs">
         <div class="toolbar">
           <div class="jobbar">
             <input type="search" id="q" placeholder="搜索标题 / 单位 / 正文关键词…">
@@ -61761,7 +61782,7 @@ python scripts/build_site.py</div></div>
     "latest": {
       "date": "2026-12-16",
       "day": "20261216",
-      "builtAt": "2026-12-16 12:09:31",
+      "builtAt": "2026-12-16 12:34:58",
       "total": 628,
       "effective": 557,
       "newItems": 1,
@@ -61777,7 +61798,7 @@ python scripts/build_site.py</div></div>
       {
         "date": "2026-12-16",
         "day": "20261216",
-        "builtAt": "2026-12-16 12:09:31",
+        "builtAt": "2026-12-16 12:34:58",
         "total": 628,
         "effective": 557,
         "newItems": 1,
@@ -61795,7 +61816,7 @@ python scripts/build_site.py</div></div>
     "engine": "SQLite",
     "path": "data/portal.sqlite3",
     "sizeKB": 2268.0,
-    "builtAt": "2026-12-16 12:09:32",
+    "builtAt": "2026-12-16 12:34:58",
     "tables": [
       {
         "name": "items",
@@ -61848,7 +61869,8 @@ const POOL_ALL = ITEMS.filter(i=>!i.isNoise);
 /* ---------- 顶部 / 侧栏 ---------- */
 document.getElementById('topCount').textContent = fmt(DATA.effective);
 const linkRate = (VALID.filter(i=>i.url.startsWith('http')).length / Math.max(1,VALID.length) * 100).toFixed(0)+'%';
-document.getElementById('topLinkRate').textContent = linkRate;
+const _tlr = document.getElementById('topLinkRate');
+if(_tlr) _tlr.textContent = linkRate;
 document.getElementById('fBatch').textContent = META.batch || '—';
 document.getElementById('fTime').textContent = (META.collectedAt||'').replace('T',' ') || '—';
 document.getElementById('fSnap').textContent = '快照 ' + (META.snapshot || '').replace('data/raw/','').replace('/collected.json','');
@@ -61874,7 +61896,7 @@ const TITLES = {
   wechat:['公众号清单','人工核实的高价值公众号关注清单']
 };
 function go(page, keepHash){
-  if(!TITLES[page]) page = 'overview';
+  if(!TITLES[page]) page = 'jobs';
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on', a.dataset.page===page));
   document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on', s.id==='p-'+page));
   const t = TITLES[page] || ['',''];
@@ -62013,11 +62035,6 @@ function isRep(i){
 /* ---------- 行模板 ---------- */
 function rowHTML(it){
   const sal = (it.salary||[]).filter(s=>s.type==='salary')[0];
-  const dup = it.dupCount>1 ? `<span class="tag ghost">同题 ${it.dupCount} 源</span>` : '';
-  const kind = `<span class="tag soft">${esc(it.kind)}</span>`;
-  const ch = it.channel || '元宝搜索';
-  const chCls = ch==='官网直采'||ch==='搜索 + 直采' ? 'direct' : ch==='元宝搜索' ? 'search' : 'ugc';
-  const channelTag = `<span class="tag ${chCls}" title="采集渠道：${esc(ch)}">${esc(ch)}</span>`;
   const typeTag = it.unitType && it.unitType!=='未标注'
     ? `<span class="tag utype" title="单位类型：${esc(it.unitType)}">${esc(it.unitType)}</span>` : '';
   const agentTag = it.agentVerdict==='待复核'
@@ -62034,17 +62051,13 @@ function rowHTML(it){
       <div class="meta">
         <span class="geo">📍 ${esc(geoLabel)}${it.multiCity?'（多地）':''}</span><span class="sp">·</span>
         <span title="招聘单位">🏢 ${esc(it.unit)}</span><span class="sp">·</span>
-        <span class="m-hide">${esc(it.site)}</span><span class="sp m-hide">·</span>
-        <span>${esc(it.date||'日期未知')}</span><span class="sp m-hide">·</span>
-        <span class="m-hide">${esc(it.query)}</span>
+        <span>${esc(it.date||'日期未知')}</span>
       </div>
       <div class="brief">${(it.briefKeywords&&it.briefKeywords.length)?it.briefKeywords.map(k=>`<span class="kw">${esc(k)}</span>`).join(''):esc(it.brief)}</div>
       <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">
-        ${typeTag}${channelTag}${agentTag}${expireTag}${kind}<span class="tag ${it.grade}">${esc(it.gradeLabel)}</span>
-        ${sal?`<span class="tag sal">${esc(sal.raw)}</span>`:''}${dup}
+        ${typeTag}${agentTag}${expireTag}
+        ${sal?`<span class="tag sal">${esc(sal.raw)}</span>`:''}
         ${it.windowState==='expired'?'<span class="tag warn">2026 年前 · 已过期</span>':''}
-        ${it.windowState==='unknown'?'<span class="tag ghost">日期未知</span>':''}
-        <span class="tag ghost m-hide">正文 ${fmt(it.contentLen)} 字</span>
       </div>
     </div>
     <div class="side2">
@@ -62057,7 +62070,7 @@ function rowHTML(it){
 
 /* 总览最新收录 */
 document.getElementById('latestRows').innerHTML = VALID.filter(i=>i.windowState==='in').slice()
-  .sort((a,b)=>(b.dateNorm||'').localeCompare(a.dateNorm||'')).slice(0,6).map(rowHTML).join('');
+  .sort((a,b)=>(b.dateNorm||'').localeCompare(a.dateNorm||'')).slice(0,12).map(rowHTML).join('');
 bindRows('latestRows');
 
 /* ---------- 岗位库 ---------- */
@@ -62731,7 +62744,9 @@ document.getElementById('fOff').textContent = fmt((DATA.filters||{}).offTopic||0
 applyFilter();
 labelTables();
 const initPage = (location.hash||'').slice(1);
-if(initPage && TITLES[initPage]) go(initPage, true);
+if(initPage && TITLES[initPage]) go(initPage, true); else go('jobs', true);
+const _noteBtn = document.getElementById('noteToggle');
+if(_noteBtn) _noteBtn.onclick = ()=>{ document.body.classList.toggle('shownotes'); };
 </script>
 </body>
 </html>
