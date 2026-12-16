@@ -343,3 +343,15 @@
   - 顶栏去掉「原文链接率」胶囊（JS 改为存在性判断，不再依赖该元素）
 - 验证：`build_site.py` 通过（2563KB），`node --check` 通过，初始 `page on = p-jobs`、`nav on = jobs`，`slim-hide`/`noteToggle`/`quick` 均已生成；已部署并推送 GitHub
 - 备注：被隐藏的统计面板数据仍照常计算入库，只是不在总览默认展示；如需恢复展示，删掉 `.slim-hide` 包层或 `.note{display:none}` 即可
+
+**对话 25 — 无明确招聘信息的不纳入统计（2026-12-16）**
+- 背景：用户要求「无明确招聘信息的不作为统计在内」
+- 新增 `qualification.has_explicit_recruit(title, content, kind, qual, attachments)`，按「是否有明确招聘信息」做判定：
+  - 直接排除：招生简章（kind=招生）、口碑/经历内容（kind=口碑）、标题为课题申报/行业资讯/就业分析/面试攻略/公司简介/会议新闻/合作机会等非招聘主题、招聘结果公示（拟聘/录用名单）
+  - 纳入：标题明确招聘且带岗位/学历/专业/年龄/报名/截止/人数/附件等具体信息；或职位详情页（BOSS/高校人才网等：含岗位职责/任职要求/薪资/学历/地点/投递/招N人等 ≥2~3 组信号）；外企英文 JD 页（英文岗位名 + job description/responsibilities/we're hiring 等）
+  - 每条新增 `hasRecruit` / `recruitReason` 字段；SQLite items 表新增 `has_recruit` / `recruit_reason` 两列（共 47 列，加索引）
+- 统计口径：`build_site_data.py` 的 `valid` 改为「非噪音 + 非疑似无关 + Agent 非无关 + hasRecruit」，所有统计（有效数 / 薪资 / 地域 / 单位类型 / 专业 / 来源站点 / 陷阱面板等）与前端 `VALID` 同步剔除无明确招聘信息条目；`DATA.filters.nonRecruit` 记录被剔除数量
+- 结果：有效条目 557 → **461**（剔除 96 条：口碑 65、非招聘主题 23、缺招聘要素 5、结果公示 2、招生 1）；SQLite `has_recruit=1` 498 行（含被 Agent 判无关等其它未纳入的）
+- 界面：岗位列表隐藏数量提示补上「无明确招聘信息」条数；勾选项文案改为「显示未纳入条目」（勾选后仍能查看被剔除内容）；详情抽屉新增「是否纳入统计：明确招聘信息」判定与理由
+- 验证：建站通过（2622KB），JS 语法通过，`valid in JS calc == DATA.effective == 461`，SQLite 47 列；已部署并推送 GitHub
+- 待办：少数纯英文职位页/非标职位页可能仍被误剔，可继续按样本微调 `has_explicit_recruit`；被剔除条目仍保留在 `items` 与归档里，随时可复核

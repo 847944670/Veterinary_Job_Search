@@ -619,6 +619,7 @@ def main() -> None:
                                            geo["city"] or geo["province"], "元宝搜索")
         expire_date = qual.get("deadline") or ""
         expire_state = ("expired" if expire_date < today_str else "active") if expire_date else "unknown"
+        rec_ok, rec_reason = qualification.has_explicit_recruit(title, content, kind_val, qual, [])
         items.append({
             "id": "it%04d" % i,
             "title": title,
@@ -662,6 +663,8 @@ def main() -> None:
             "axes": axis_scores(content),
             "isNoise": noisy,
             "offTopic": off,
+            "hasRecruit": rec_ok,
+            "recruitReason": rec_reason,
         })
 
     # ---------- 合并「一手源直采」（fetch_sources.py 产出） ----------
@@ -729,6 +732,7 @@ def main() -> None:
                                                "微信公众号" if is_wx else "官网直采")
             lexpire = qual.get("deadline") or ""
             lexpire_state = ("expired" if lexpire < today_str else "active") if lexpire else "unknown"
+            lrec_ok, lrec_reason = qualification.has_explicit_recruit(title, content, lkind, qual, latts)
             it = {
                 "id": "lv%04d" % j,
                 "title": title,
@@ -775,6 +779,8 @@ def main() -> None:
                 "axes": axis_scores(content),
                 "isNoise": is_noise(title, content),
                 "offTopic": off_topic(title, content),
+                "hasRecruit": lrec_ok,
+                "recruitReason": lrec_reason,
                 "origin": "wechat" if is_wx else "direct",
                 "sourceId": x.get("sourceId", ""),
                 "sourceName": x.get("sourceName", ""),
@@ -809,9 +815,12 @@ def main() -> None:
     wechat = json.loads(wx_path.read_text(encoding="utf-8")) if wx_path.exists() else []
 
     clean_items = [i for i in items if not i["isNoise"] and not i["offTopic"]]
-    valid = [i for i in clean_items if i.get("agentVerdict") != "无关"]
+    agent_ok = [i for i in clean_items if i.get("agentVerdict") != "无关"]
+    # 无明确招聘信息的（招生简章 / 口碑经历 / 课题申报 / 行业泛资讯）不计入统计
+    valid = [i for i in agent_ok if i.get("hasRecruit")]
+    non_recruit_count = len(agent_ok) - len(valid)
     off_count = sum(1 for i in items if i["offTopic"])
-    agent_rejected = len(clean_items) - len(valid)
+    agent_rejected = len(clean_items) - len(agent_ok)
     agent_stats = {
         "checked": len(clean_items),
         "valid": sum(1 for i in clean_items if i.get("agentVerdict") == "有效"),
@@ -954,7 +963,8 @@ def main() -> None:
             {"label": "含薪资证据", "ok": len(sal_items), "total": len(valid),
              "desc": "正文出现可逐字核对的薪资表述"},
         ],
-        "filters": {"offTopic": off_count, "noise": noise_count, "agentRejected": agent_rejected},
+        "filters": {"offTopic": off_count, "noise": noise_count, "agentRejected": agent_rejected,
+                    "nonRecruit": non_recruit_count},
         "sourcesHealth": health_data.get("sources", []),
         "liveUpdatedAt": health_data.get("updatedAt", ""),
         "blockedSources": BLOCKED,

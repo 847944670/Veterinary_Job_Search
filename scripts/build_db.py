@@ -68,7 +68,9 @@ CREATE TABLE items (
   qual_json TEXT,
   attachments_json TEXT,
   expire_date TEXT,
-  expire_state TEXT
+  expire_state TEXT,
+  has_recruit INTEGER,
+  recruit_reason TEXT
 );
 CREATE TABLE daily_snapshots (
   date TEXT PRIMARY KEY,
@@ -138,6 +140,7 @@ CREATE INDEX idx_items_date ON items(date);
 CREATE INDEX idx_items_query ON items(query_id);
 CREATE INDEX idx_items_major ON items(major_type);
 CREATE INDEX idx_items_expire ON items(expire_date);
+CREATE INDEX idx_items_recruit ON items(has_recruit);
 """
 
 TABLES = [
@@ -165,7 +168,7 @@ def build_from_data(data: dict, db_path: Path = DB) -> dict:
 
         items = data.get("items") or []
         conn.executemany(
-            "INSERT OR REPLACE INTO items VALUES (" + ",".join("?" * 45) + ")",
+            "INSERT OR REPLACE INTO items VALUES (" + ",".join("?" * 47) + ")",
             [(
                 it.get("id"), it.get("title") or "", it.get("unit") or "",
                 it.get("unitType") or "", it.get("channel") or "", it.get("kind") or "",
@@ -192,6 +195,8 @@ def build_from_data(data: dict, db_path: Path = DB) -> dict:
                 _dumps(it.get("attachments") or []),
                 it.get("expireDate") or "",
                 it.get("expireState") or "unknown",
+                1 if it.get("hasRecruit") else 0,
+                it.get("recruitReason") or "",
             ) for it in items],
         )
 

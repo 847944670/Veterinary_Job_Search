@@ -622,7 +622,7 @@ body.shownotes .note{display:block}
             <label class="chk"><input type="checkbox" id="dedup"> 折叠重复条目</label>
             <label class="chk"><input type="checkbox" id="onlySal"> 只看有薪资</label>
             <label class="chk"><input type="checkbox" id="onlyAgent"> 只看 Agent 有效</label>
-            <label class="chk"><input type="checkbox" id="showOff"> 显示疑似无关</label>
+            <label class="chk"><input type="checkbox" id="showOff"> 显示未纳入条目</label>
             <span class="pill" style="font-size:11px" id="winHint">—</span>
             <div class="ffoot">
               <button id="fReset">重置</button>
@@ -879,7 +879,7 @@ const GRADE = {
 const fmt = n => (n||0).toLocaleString('zh-CN');
 const esc = s => (s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = v => v>=10000 ? (v/10000).toFixed(v%10000?1:0)+'万' : Math.round(v/1000)+'K';
-const VALID = ITEMS.filter(i=>!i.isNoise && !i.offTopic && i.agentVerdict!=='无关');
+const VALID = ITEMS.filter(i=>!i.isNoise && !i.offTopic && i.agentVerdict!=='无关' && i.hasRecruit!==false);
 const POOL_ALL = ITEMS.filter(i=>!i.isNoise);
 
 /* ---------- 顶部 / 侧栏 ---------- */
@@ -1231,7 +1231,7 @@ function renderJobs(){
     `窗口 ${W.from||''} ~ ${W.to||''} · 在招 ${fmt(W.in)} / 已过期 ${fmt(W.expired)} / 日期未知 ${fmt(W.unknown)}`;
   document.getElementById('resCount').innerHTML =
     `共 <b>${fmt(filtered.length)}</b> 条匹配 · 官方一手 <b>${fmt(filtered.filter(i=>i.grade==='official').length)}</b> 条 · 有薪资证据 <b>${fmt(filtered.filter(i=>(i.salary||[]).some(s=>s.type==='salary')).length)}</b> 条`
-    + ` <span class="m-hide" style="color:#9aa6b6">· 默认已隐藏 ${fmt((DATA.filters||{}).offTopic||0)} 条疑似无关、${fmt((DATA.filters||{}).noise||0)} 条人物主页、${fmt((DATA.filters||{}).agentRejected||0)} 条 Agent 判无关</span>`;
+    + ` <span class="m-hide" style="color:#9aa6b6">· 默认已隐藏 ${fmt((DATA.filters||{}).nonRecruit||0)} 条无明确招聘信息、${fmt((DATA.filters||{}).offTopic||0)} 条疑似无关、${fmt((DATA.filters||{}).noise||0)} 条人物主页、${fmt((DATA.filters||{}).agentRejected||0)} 条 Agent 判无关</span>`;
   const start = (page-1)*pageSize, slice = filtered.slice(start, start+pageSize);
   if(!slice.length){
     el.innerHTML = '<div class="empty">没有匹配的条目，试试放宽筛选条件</div>';
@@ -1285,6 +1285,11 @@ function openDrawer(id){
         ${it.unitType&&it.unitType!=='未标注'?`<span class="tag utype">${esc(it.unitType)}</span>`:''}
         <span class="tag ghost">${esc(it.categoryLabel)}</span>
         ${it.isNoise?'<span class="tag warn">非岗位·已过滤</span>':''}
+      </div>
+    </div>
+    <div class="dsec"><div class="lbl">是否纳入统计：明确招聘信息</div>
+      <div class="kv">
+        <div class="k">判定</div><div class="v"><span class="tag ${it.hasRecruit?'official':'muted'}">${it.hasRecruit?'纳入统计':'不纳入统计'}</span> <span style="color:var(--sub)">${esc(it.recruitReason||'')}</span></div>
       </div>
     </div>
     <div class="dsec"><div class="lbl">Agent 识别筛选</div>

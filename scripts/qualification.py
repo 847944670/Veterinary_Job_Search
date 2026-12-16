@@ -18,6 +18,86 @@ import re
 
 MAJOR_TYPE_ORDER = ["兽医相关", "不限专业", "其他专业", "未标明"]
 
+# ---------- 是否属于「明确招聘信息」的分类规则 ----------
+REC_TITLE_RE = re.compile(
+    r"招聘|诚聘|诚招|招募|招录|选聘|聘用|招收|校招|校园招聘|人才引进|引进|岗位|职位|招贤|诚邀")
+NEG_TITLE_RE = re.compile(
+    r"招生|简章|报考|分数线|排名|后悔|天坑|专业好吗|分享|揭秘|故事|新闻|现状|体验|访谈|"
+    r"课题|项目申报|申报通知|基金|评审|公示|名单|论坛|会议|培训班|大赛|政策|解读|指南|"
+    r"报告|任命|专访|合作机会|盘点|值不值|怎么样|就业真实情况|毕业能做什么|能做什么|"
+    r"专业介绍|公司简介|招收简章|招生简章")
+STRONG_JD_RE = re.compile(
+    r"招聘人数|招聘单位|招聘岗位|职位类别|学历要求|岗位职责|任职要求|岗位要求|职位描述|"
+    r"任职资格|职位介绍|投递简历|报名方式|薪资待遇|招聘公告|招聘启事|招聘简章")
+JD_G1_RE = re.compile(r"岗位职责|任职资格|任职要求|岗位要求|职位要求|职位描述|工作内容|任职条件|岗位条件")
+JD_G2_RE = re.compile(r"薪资|月薪|年薪|税前|面议|五险一金|节日福利|带薪年假|包住|餐补|双休|"
+                      r"\d+(?:\.\d+)?\s*[-~—至]\s*\d+(?:\.\d+)?\s*[kK万]|福利")
+JD_G3_RE = re.compile(r"学历|博士|硕士|本科|大专|研究生|学位")
+JD_G4_RE = re.compile(r"招聘人数|招\s*\d+\s*人|招聘\s*\d+\s*人|若干人|工作地点|职位类别|投递|简历|"
+                      r"报名|截止|发布|招聘中")
+JD_G5_RE = re.compile(r"专业|年龄|职称|工作经验|经验不限|应届|职位")
+NEG_TITLE_EN_RE = re.compile(r"interview|case study|open roles|hiring trend|headcount|job interview|salary guide", re.I)
+EN_ROLE_RE = re.compile(
+    r"(?i)\b(scientist|specialist|manager|director|head of|engineer|technician|researcher|"
+    r"associate|analyst|coordinator|veterinarian|postdoc|principal|lead|consultant|supervisor)\b")
+EN_JD_RE = re.compile(
+    r"(?i)(job description|position summary|responsibilities|qualifications|requirements|"
+    r"we['’]re hiring|we are hiring|is hiring|recruiting|apply now|full[- ]time|salary|base pay|"
+    r"job at|posted on|open position|join our team)")
+
+
+def has_explicit_recruit(title: str, content: str, kind: str, qual: dict | None = None,
+                         attachments: list[dict] | None = None) -> tuple[bool, str]:
+    """判断条目是否包含「明确招聘信息」，用于统计与列表默认展示。
+
+    返回 (bool, reason)。非招聘的招生简章、口碑经历、课题申报、行业资讯等不计入统计。
+    """
+    qual = qual or {}
+    t = _norm(title)
+    body = (content or "")[:3500]
+    text = t + " " + body
+    if kind == "招生":
+        return False, "招生简章（非招聘）"
+    if kind == "口碑":
+        return False, "口碑/经历内容（非招聘）"
+    neg = bool(NEG_TITLE_RE.search(t) or NEG_TITLE_EN_RE.search(t))
+    title_rec = bool(REC_TITLE_RE.search(t))
+    if neg:
+        if not title_rec:
+            return False, "标题为资讯/申报/招生等非招聘主题"
+        if re.search(r"公示|名单|结果|拟聘|录用", t):
+            return False, "公示/录用结果（非在招信息）"
+    qual_ok = bool(
+        qual.get("headcount")
+        or (qual.get("education") and qual.get("education") != "未标明")
+        or qual.get("ageLimit")
+        or qual.get("deadline")
+        or (qual.get("majorType") and qual.get("majorType") != "未标明")
+        or attachments)
+    if title_rec:
+        if re.search(r"招聘.{0,8}(趋势|政策|年龄|歧视|骗局|陷阱|指南|攻略|技巧|会|活动|数据|报告)", t) and not qual_ok:
+            return False, "泛招聘话题（非具体岗位）"
+        if kind == "岗位" or qual_ok or STRONG_JD_RE.search(text) or JD_G1_RE.search(text):
+            return True, "标题明确招聘 + 具体信息"
+        # 标题有招聘但正文完全没有岗位细节
+        groups = sum(1 for rx in (JD_G1_RE, JD_G2_RE, JD_G3_RE, JD_G4_RE, JD_G5_RE) if rx.search(text))
+        if groups >= 2:
+            return True, "标题明确招聘"
+        return False, "标题含招聘字样但无明确招聘细节"
+    # 英文职位页（如 Zoetis 等外企 JD 页）：英文岗位名 + JD 信号
+    if EN_ROLE_RE.search(text) and EN_JD_RE.search(text):
+        if not re.search(r"interview|面试|真题|案例分析|headcount|open roles|hiring trend", t, re.I):
+            return True, "英文职位页（含岗位说明）"
+    # 非招聘标题：职位详情页 / 企业岗位页（如 BOSS、高校人才网职位页）
+    groups = sum(1 for rx in (JD_G1_RE, JD_G2_RE, JD_G3_RE, JD_G4_RE, JD_G5_RE) if rx.search(text))
+    if STRONG_JD_RE.search(text) and groups >= 1:
+        return True, "职位详情页（含岗位要求/报名信息）"
+    if groups >= 3:
+        return True, "职位详情页（含薪资/学历/地点等）"
+    if qual_ok and groups >= 2:
+        return True, "含岗位字段的招聘信息"
+    return False, "无明确招聘信息（缺岗位/要求/报名等要素）"
+
 VET_MAJOR_KW = [
     "兽医", "獸醫", "动物医学", "动物药学", "动物科学", "畜牧", "畜牧兽医", "预防兽医",
     "临床兽医", "基础兽医", "动物营养", "动物遗传", "动物繁殖", "动物检疫", "动物卫生",
