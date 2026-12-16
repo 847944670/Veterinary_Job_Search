@@ -65,6 +65,7 @@ CREATE TABLE items (
   agent_reasons TEXT,
   account_verified INTEGER,
   major_type TEXT,
+  degree_level TEXT,
   qual_json TEXT,
   attachments_json TEXT,
   expire_date TEXT,
@@ -139,6 +140,7 @@ CREATE INDEX idx_items_window ON items(window_state);
 CREATE INDEX idx_items_date ON items(date);
 CREATE INDEX idx_items_query ON items(query_id);
 CREATE INDEX idx_items_major ON items(major_type);
+CREATE INDEX idx_items_degree ON items(degree_level);
 CREATE INDEX idx_items_expire ON items(expire_date);
 CREATE INDEX idx_items_recruit ON items(has_recruit);
 """
@@ -168,7 +170,7 @@ def build_from_data(data: dict, db_path: Path = DB) -> dict:
 
         items = data.get("items") or []
         conn.executemany(
-            "INSERT OR REPLACE INTO items VALUES (" + ",".join("?" * 47) + ")",
+            "INSERT OR REPLACE INTO items VALUES (" + ",".join("?" * 48) + ")",
             [(
                 it.get("id"), it.get("title") or "", it.get("unit") or "",
                 it.get("unitType") or "", it.get("channel") or "", it.get("kind") or "",
@@ -191,6 +193,7 @@ def build_from_data(data: dict, db_path: Path = DB) -> dict:
                 it.get("agentScore") or 0, _dumps(it.get("agentReasons") or []),
                 1 if it.get("accountVerified") else 0,
                 it.get("majorType") or "未标明",
+                it.get("degreeLevel") or "未标明",
                 _dumps(it.get("qual") or {}),
                 _dumps(it.get("attachments") or []),
                 it.get("expireDate") or "",

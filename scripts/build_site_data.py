@@ -231,7 +231,24 @@ NEG_KW = ["低", "累", "压力", "卷", "差", "后悔", "加班", "不稳", "�
 
 CAT_LABEL = {"job": "岗位总览", "academic": "高校院所", "soe": "国企民企", "foreign": "外企",
              "lab": "实验室", "compensation": "薪资待遇", "requirement": "任职要求",
-             "reputation": "口碑经历", "biomed": "生物医药/交叉", "city": "城市长尾"}
+             "reputation": "口碑经历", "biomed": "生物医药/交叉", "master": "硕士/硕博",
+             "city": "城市长尾"}
+
+DEGREE_ORDER = ["博士", "硕士", "博士/硕士", "本科及以下", "未标明"]
+
+
+def degree_level(qual: dict) -> str:
+    """把任职资格里的学历要求归成 5 档，供岗位库「学历层次」筛选与统计。"""
+    e = (qual or {}).get("education") or ""
+    if "博士" in e and "硕士" in e:
+        return "博士/硕士"
+    if "博士" in e:
+        return "博士"
+    if "硕士" in e:
+        return "硕士"
+    if "本科" in e or "大专" in e:
+        return "本科及以下"
+    return "未标明"
 
 NAV_PATTERNS = [
     r"^首页\s*[>|》]+.*?正文\s*",
@@ -654,6 +671,7 @@ def main() -> None:
             "briefKeywords": bkw,
             "qual": qual,
             "majorType": qual["majorType"],
+            "degreeLevel": degree_level(qual),
             "expireDate": expire_date,
             "expireState": expire_state,
             "attachments": [],
@@ -770,6 +788,7 @@ def main() -> None:
                 "briefKeywords": bkw,
                 "qual": qual,
                 "majorType": qual["majorType"],
+                "degreeLevel": degree_level(qual),
                 "expireDate": lexpire,
                 "expireState": lexpire_state,
                 "attachments": latts,
@@ -842,6 +861,7 @@ def main() -> None:
     type_dist = Counter(i["unitType"] for i in valid)
     channel_dist = Counter(i["channel"] for i in valid)
     major_dist = Counter(i.get("majorType") or "未标明" for i in valid)
+    degree_dist = Counter(i.get("degreeLevel") or "未标明" for i in valid)
     attach_items = sum(1 for i in valid if i.get("attachments"))
     attach_links = sum(len(i.get("attachments") or []) for i in valid)
     expire_dist = Counter(i.get("expireState") or "unknown" for i in valid)
@@ -921,7 +941,7 @@ def main() -> None:
             "ran": bool(r), "returned": (r or {}).get("returned", 0),
             "kept": (r or {}).get("new", 0), "wx": (r or {}).get("wx", 0),
         })
-    order_cat = ["job", "academic", "soe", "foreign", "lab", "biomed", "compensation",
+    order_cat = ["job", "academic", "soe", "foreign", "lab", "biomed", "master", "compensation",
                  "requirement", "reputation", "city"]
     ledger.sort(key=lambda x: (order_cat.index(x["category"]) if x["category"] in order_cat else 99,
                                x["id"]))
@@ -974,6 +994,8 @@ def main() -> None:
             "agent": agent_stats,
             "majorType": {t: major_dist.get(t, 0) for t in qualification.MAJOR_TYPE_ORDER},
             "majorOrder": qualification.MAJOR_TYPE_ORDER,
+            "degreeLevel": {t: degree_dist.get(t, 0) for t in DEGREE_ORDER},
+            "degreeOrder": DEGREE_ORDER,
             "attachments": {"items": attach_items, "links": attach_links},
             "expire": {"active": expire_dist.get("active", 0),
                        "expired": expire_dist.get("expired", 0),

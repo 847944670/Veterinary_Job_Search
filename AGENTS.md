@@ -48,7 +48,7 @@
 | 文件 | 作用 | 状态 |
 |---|---|---|
 | `scripts/yuanbao_search.py` | 元宝搜索客户端 + 探针 | ✅ 跑通 |
-| `scripts/keywords.py` | 关键词矩阵 185 条（P0=38/P1=60/P2=87，10 维度） | ✅ 跑通（P0 38 条全跑） |
+| `scripts/keywords.py` | 关键词矩阵 215 条（P0=48/P1=74/P2=93，11 维度，含硕士/硕博） | ✅ 跑通（P0 48 条 + 硕士 30 条全跑） |
 | `scripts/collect.py` | 批量采集编排（断点续跑/去重/来源统计） | ✅ 27 条 P0 全跑通 |
 | `scripts/merge_raw.py` | 从磁盘原始响应全量重建 collected/stats（防重跑覆盖丢数据） | ✅ 新增 |
 | `scripts/extract.py` | LLM 结构化抽取 → normalized JSONL | ✅ 自测 7 项全绿 + mock 管道跑通 |
@@ -372,3 +372,18 @@
 - 模板 `site/template.html`：关键词台账/数据来源顺位表/页面描述等 6 处硬编码 27 条 → 185 条（P0 38 条已跑）；清理已移除元素 `topLinkRate` 的残留 JS 引用
 - 验证：`build_site.py` 通过（3722 KB / 3633 KiB），内联 JS 经 `node --check` 通过，`getElementById` 引用 89 个全部存在；`data/queries/keywords.json`、`data/site/data.json`、`data/portal.sqlite3`、`data/daily/20261216/` 均已更新
 - 待办：P1（60 条）/ P2（87 条）尚未实际跑批，可按需 `--priority P1` 分批跑（注意控制配额与耗时）；生物医学交叉词带来较多待复核（68 条），后续可填 LLM Key 做复核；`biomed` 类条目占位较多，如需收紧可调 `has_explicit_recruit`
+
+**对话 27 — 搜索词补硕士/硕博 + 学历层次筛选（2026-12-16）**
+- 背景：用户反馈「主要看博士和硕士的」。原矩阵 185 条全部只含「博士」，未主动检索硕士岗位
+- 关键词矩阵 185 → **215 条**（P0=48 / P1=74 / P2=93，11 维度）：新增 `master`（硕士/硕博）分类 30 条（`ms_01`–`ms_30`），P0 10 条：兽医硕士招聘2026、动物医学硕士招聘、畜牧兽医硕士招聘、硕博兽医招聘、生物医药硕士招聘2026、生物医学硕士招聘、兽医硕士高校人才引进、兽药研发硕士、疫苗研发硕士、宠物医生硕士；P1/P2 覆盖动物科学/兽医公共卫生/实验动物/动物营养/免疫学/诊断试剂/微生物/生物技术/动保企业/温氏牧原/动保外企/事业单位/编制/辅导员/薪资/现状/执业兽医/农牧管培生等
+- 实跑 `collect.py --ids ms_01..ms_30 --batch 20261215`：续跑载入 863 条 → 30 条查询返回 1982 条、去重后 **1430 条**（新增 567 条），公众号命中 0；关键词已跑 68 条（原 38 + 硕士 30），`data/queries/keywords.json` 已导出 215 条
+- 学历层次字段：`build_site_data.py` 新增 `degree_level(qual)` → 5 档 `博士 / 硕士 / 博士/硕士 / 本科及以下 / 未标明`；每条新增 `degreeLevel`，`stats.degreeLevel`、`stats.degreeOrder` 写入；`CAT_LABEL` 加 `master: 硕士/硕博` 并加入台账分类排序
+- `build_db.py`：items 表新增 `degree_level` 列与索引（共 **48 列** / 6 表 + 11 索引）
+- 站点（`site/template.html`）：
+  - 站点标题/品牌改为「兽医硕博就业情报站 / 兽医硕博就业情报」
+  - 岗位库筛选新增「全部学历层次」下拉 `#degreeSel`（博士 / 硕士 / 博士/硕士 / 本科及以下 / 未标明，带条数），接入 applyFilter、事件监听、手机筛选弹层计数与重置
+  - 详情抽屉「基本信息」新增「学历层次」行（degreeLevel + 原文 education）
+  - 关键词台账/数据来源顺位表/页面描述等文案更新为 215 条（P0 48 条已跑，含硕士/硕博）
+- 最新数据：总条目 **1465** → 有效 **1165**（原 700）；学历层次：博士 432 / 硕士 297 / 博士·硕士 373 / 本科及以下 34 / 未标明 29（博士+硕士相关 1102 条，占 94.6%）；Agent 有效 1175 / 待复核 106 / 无关 25；filters `{offTopic:133, noise:26, agentRejected:25, nonRecruit:116}`；来源渠道 搜索/公众号/直采同步更新；SQLite items 1465 行 48 列
+- 验证：`build_site_data.py`、`build_site.py` 通过（5982 KB / 5839 KiB）；内联 JS `node --check` 通过；`getElementById` 89-90 个引用全部存在；`degreeLevel` 字段无缺失，`stats.degreeLevel` 合计 == `effective` 1165
+- 待办：`run_daily.py` 仍只跑 P0，扩充后每日会跑 48 条（含 10 条硕士 P0）；P1/P2 硕士长尾词（20 条已跑，其余 P1/P2 未跑）可按需补；站点自包含 HTML 已增至 ~6MB，后续可考虑摘要瘦身或拆数据文件

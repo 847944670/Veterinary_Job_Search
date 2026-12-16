@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>兽医博士就业情报站</title>
+<title>兽医硕博就业情报站</title>
 <style>
 :root{
   --bg:#f4f6fa; --panel:#fff; --ink:#151c2c; --ink2:#3d4a5e; --sub:#6b7789; --line:#e3e8f0;
@@ -426,7 +426,7 @@ body.shownotes .note{display:block}
     <button class="navclose" id="navClose" aria-label="关闭菜单">✕</button>
     <div class="brand">
       <div class="ic">🐾</div>
-      <div><b>兽医博士就业情报</b><em>真实采集 · 可逐条核验</em></div>
+      <div><b>兽医硕博就业情报</b><em>真实采集 · 可逐条核验</em></div>
     </div>
     <nav class="nav" id="nav">
       <div class="navgrp">数据浏览</div>
@@ -602,6 +602,7 @@ body.shownotes .note{display:block}
             </div>
             <select id="catSel"><option value="">全部维度</option></select>
             <select id="kindSel"><option value="">全部类型</option></select>
+            <select id="degreeSel"><option value="">全部学历层次</option></select>
             <select id="majorSel"><option value="">全部专业要求</option></select>
             <select id="typeSel"><option value="">全部单位类型</option></select>
             <select id="channelSel"><option value="">全部来源渠道</option></select>
@@ -692,11 +693,11 @@ body.shownotes .note{display:block}
       <section class="page" id="p-ledger">
         <div class="note">
           <b>怎么保证“数据来源”不是嘴上说说：</b>这一页是采集台账。
-          关键词矩阵共 185 条（P0 38 条已跑），每条都记录本次是否真跑、接口返回多少条、去重后留下多少条、命中公众号几条。
+          关键词矩阵共 215 条（P0 48 条已跑，覆盖兽医 / 动物医学 / 生物医学 / 生物医药，博士 + 硕士 / 硕博岗位），每条都记录本次是否真跑、接口返回多少条、去重后留下多少条、命中公众号几条。
           返回 0 或留存很低的关键词，就是这批数据的<b>覆盖缺口</b>，不做掩盖。
         </div>
         <div class="kpis">
-          <div class="kpi"><div class="k">关键词总数</div><div class="v" id="l1">—</div><div class="d">10 个维度矩阵</div></div>
+          <div class="kpi"><div class="k">关键词总数</div><div class="v" id="l1">—</div><div class="d">11 个维度矩阵（含硕士/硕博）</div></div>
           <div class="kpi"><div class="k">本次实际跑批</div><div class="v" id="l2">—</div><div class="d">P0 批次</div></div>
           <div class="kpi"><div class="k">接口返回合计</div><div class="v" id="l3">—</div><div class="d">含跨关键词重复</div></div>
           <div class="kpi"><div class="k">去重后留存</div><div class="v" id="l4">—</div><div class="d">按 URL 归并</div></div>
@@ -752,7 +753,7 @@ body.shownotes .note{display:block}
             <thead><tr><th>顺位</th><th>来源类型</th><th>具体是什么</th><th>接入状态</th><th class="num">条数</th></tr></thead>
             <tbody>
               <tr><td><b>①</b></td><td style="white-space:nowrap"><b>搜索接口</b></td>
-                <td>腾讯云元宝搜索 SearchPro（wsa.tencentcloudapi.com），按关键词矩阵检索（共 185 条，P0 38 条已跑，覆盖兽医 / 动物医学 / 生物医学 / 生物医药等），返回正文 + 来源站点 + 目标网址</td>
+                <td>腾讯云元宝搜索 SearchPro（wsa.tencentcloudapi.com），按关键词矩阵检索（共 215 条，P0 48 条已跑，覆盖兽医 / 动物医学 / 生物医学 / 生物医药，博士 + 硕士 / 硕博岗位），返回正文 + 来源站点 + 目标网址</td>
                 <td><span class="tag official">已接入 · 覆盖最广</span></td><td class="num"><b id="srcSearch">—</b></td></tr>
               <tr><td>②</td><td style="white-space:nowrap"><b>一手源直采</b></td>
                 <td>11 个白名单站点（国家级兽医院所 / 高校人事处 / 省人社厅 / 协会）的招聘栏目，每天 22:00 自动翻一遍，拿的是原站发布日期</td>
@@ -904,7 +905,7 @@ const TITLES = {
   geo:['地域分布','按省 / 市整合，广州、深圳、广东优先；点条形直接筛岗位'],
   salary:['薪资洞察','只展示正文里能逐字核对的薪资证据，不做换算推算'],
   reputation:['口碑雷达','六轴提及热度 · 当前为关键词统计，未升级为打分'],
-  ledger:['关键词台账','185 条关键词的执行记录（含兽医 / 动物医学 / 生物医学 / 生物医药交叉词），覆盖缺口如实标注'],
+  ledger:['关键词台账','215 条关键词的执行记录（含兽医 / 动物医学 / 生物医学 / 生物医药交叉词与硕士 / 硕博词），覆盖缺口如实标注'],
   source:['数据来源说明','每条数据从哪来：渠道顺位、来源站点台账、数据库存储、采集链路与合规声明'],
   wechat:['公众号清单','人工核实的高价值公众号关注清单']
 };
@@ -1102,6 +1103,9 @@ function fillSelects(){
   const kinds = [...new Set(VALID.map(i=>i.kind))];
   document.getElementById('kindSel').innerHTML = '<option value="">全部类型</option>' +
     kinds.map(k=>`<option value="${k}">${k}</option>`).join('');
+  const degrees = ST.degreeOrder || ['博士','硕士','博士/硕士','本科及以下','未标明'];
+  document.getElementById('degreeSel').innerHTML = '<option value="">全部学历层次</option>' +
+    degrees.filter(t=>(ST.degreeLevel||{})[t]).map(t=>`<option value="${t}">${t}（${ST.degreeLevel[t]}）</option>`).join('');
   const majors = ST.majorOrder || ['兽医相关','不限专业','其他专业','未标明'];
   document.getElementById('majorSel').innerHTML = '<option value="">全部专业要求</option>' +
     majors.filter(t=>(ST.majorType||{})[t]).map(t=>`<option value="${t}">${t}（${ST.majorType[t]}）</option>`).join('');
@@ -1155,7 +1159,7 @@ document.querySelectorAll('#gradeSeg button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#gradeSeg button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on'); gradeFilter = b.dataset.g; applyFilter();
 });
-['q','catSel','kindSel','majorSel','typeSel','channelSel','provSel','citySel','sortSel','winSel','dedup','onlySal','onlyAgent','showOff'].forEach(id=>{
+['q','catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','provSel','citySel','sortSel','winSel','dedup','onlySal','onlyAgent','showOff'].forEach(id=>{
   const el = document.getElementById(id);
   el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input', applyFilter);
 });
@@ -1166,6 +1170,7 @@ function applyFilter(){
   const q = document.getElementById('q').value.trim().toLowerCase();
   const cat = document.getElementById('catSel').value;
   const kind = document.getElementById('kindSel').value;
+  const degree = document.getElementById('degreeSel').value;
   const major = document.getElementById('majorSel').value;
   const type = document.getElementById('typeSel').value;
   const channel = document.getElementById('channelSel').value;
@@ -1187,6 +1192,7 @@ function applyFilter(){
     if(gradeFilter && it.grade!==gradeFilter) return false;
     if(cat && it.category!==cat) return false;
     if(kind && it.kind!==kind) return false;
+    if(degree && (it.degreeLevel||'未标明')!==degree) return false;
     if(major && (it.majorType||'未标明')!==major) return false;
     if(type && it.unitType!==type) return false;
     if(channel && it.channel!==channel) return false;
@@ -1302,6 +1308,8 @@ function openDrawer(id){
         <div class="k">招聘单位</div><div class="v">${esc(it.unit)}</div>
         <div class="k">单位类型</div><div class="v"><span class="tag utype">${esc(it.unitType||'未标注')}</span>
           <span style="color:var(--sub);font-size:11.5px">按主体名称自动归类</span></div>
+        <div class="k">学历层次</div><div class="v"><span class="tag soft">${esc(it.degreeLevel||'未标明')}</span>
+          <span style="color:var(--sub);font-size:11.5px">${esc((it.qual||{}).education||'')}</span></div>
         <div class="k">来源渠道</div><div class="v"><b>${esc(it.channel||'元宝搜索')}</b>
           <span style="color:var(--sub)">${{'元宝搜索':'（腾讯云元宝搜索 SearchPro 关键词检索）','官网直采':'（白名单官网栏目每日直采）','搜索 + 直采':'（搜索与官网直采都命中，取直采发布日期）','微信公众号':'（公众号文章页直采，已做账号核验）'}[it.channel||'元宝搜索']||''}</span></div>
         ${it.channel==='微信公众号'?`<div class="k">账号核验</div><div class="v">${it.accountVerified?'<span class="tag official">已核验</span> 昵称 / 微信号 / biz 与配置一致':'<span class="tag warn">未核验</span>'} ${it.accountId?`<code>${esc(it.accountId)}</code>`:''}</div>`:''}
@@ -1514,7 +1522,7 @@ document.getElementById('srcDirect').textContent = fmt(ORG.direct + ORG.both);
 document.getElementById('srcWechat').textContent = fmt(CHANNEL['微信公众号']||0);
 document.getElementById('srcTopKpis').innerHTML = [
   ['有效条目', fmt(DATA.effective), '去噪去重后上站，每条均可点回原文'],
-  ['元宝搜索', fmt(CHANNEL['元宝搜索']||0), '腾讯云 SearchPro 按 185 条关键词矩阵检索（P0 38 条已跑）'],
+  ['元宝搜索', fmt(CHANNEL['元宝搜索']||0), '腾讯云 SearchPro 按 215 条关键词矩阵检索（P0 48 条已跑）'],
   ['官网直采', fmt((CHANNEL['官网直采']||0)+(CHANNEL['搜索 + 直采']||0)), '11 个白名单官网栏目每日翻一遍'],
   ['数据库行数', fmt((((DB.tables||[]).filter(t=>t.name==='items'))[0]||{}).rows||0),
    (DB.engine||'SQLite')+' · '+(DB.path||'data/portal.sqlite3')]
@@ -1702,7 +1710,7 @@ function activeFilterCount(){
   let n = 0;
   if(document.getElementById('q').value.trim()) n++;
   if(gradeFilter) n++;
-  ['catSel','kindSel','majorSel','typeSel','channelSel','provSel','citySel'].forEach(function(id){
+  ['catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','provSel','citySel'].forEach(function(id){
     if(document.getElementById(id).value) n++;
   });
   if(document.getElementById('sortSel').value !== 'date') n++;
@@ -1735,7 +1743,7 @@ document.getElementById('fReset').addEventListener('click', function(){
   document.querySelectorAll('#gradeSeg button').forEach(function(x){
     x.classList.toggle('on', !x.dataset.g);
   });
-  ['catSel','kindSel','majorSel','typeSel','channelSel','provSel','citySel'].forEach(function(id){
+  ['catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','provSel','citySel'].forEach(function(id){
     document.getElementById(id).value = '';
   });
   document.getElementById('sortSel').value = 'date';
