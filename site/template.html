@@ -79,6 +79,10 @@ a{color:inherit}
 .bar-row .bl{width:152px;text-align:right;color:var(--sub);flex-shrink:0;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap}
 .row .meta .geo{color:#1a4fbf;font-weight:600}
+.row .meta .deg{color:#5b3bc4;font-weight:600}
+.row .meta .due-ok{color:#0b7a43;font-weight:600}
+.row .meta .due-end{color:#d93a3a;font-weight:600}
+.row .meta .due-na{color:#9aa6b6}
 .bar-track{flex:1;background:#f1f4f9;border-radius:5px;height:16px;overflow:hidden}
 .bar-fill{height:100%;border-radius:5px;min-width:6px}
 .bar-row .bv{width:40px;color:var(--ink2);font-weight:600;text-align:right}
@@ -1055,21 +1059,27 @@ function rowHTML(it){
     ? '<span class="tag warn" title="Agent 判定：待复核，详情可看理由">待复核</span>'
     : it.agentVerdict==='无关'
     ? '<span class="tag muted" title="Agent 判定：无关">Agent 判无关</span>' : '';
-  const expireTag = it.expireDate
-    ? `<span class="tag ${it.expireState==='expired'?'warn':'official'}" title="最后失效时间（报名截止）：${esc(it.expireDate)}">${it.expireState==='expired'?'已失效':'失效'} ${esc(it.expireDate)}</span>`
-    : '';
-  const geoLabel = it.city || it.province || '地点未标';
+  const geoLabel = it.workplace || it.city || it.province || '地点未标';
+  const multi = it.multiCity ? '（多地）' : '';
+  const placeTitle = '具体工作地点' + (it.workplaceSource ? '（' + it.workplaceSource + '）' : '');
+  const deg = it.degreeLevel || '未标明';
+  const dueCls = it.expireDate ? (it.expireState==='expired' ? 'due-end' : 'due-ok') : 'due-na';
+  const dueTxt = it.expireDate
+    ? (it.expireState==='expired' ? '已截止 ' : '截止 ') + it.expireDate
+    : '截止未标注';
   return `<div class="row" data-id="${it.id}">
     <div>
       <div class="ttl">${esc(it.title||'（无标题）')}</div>
       <div class="meta">
-        <span class="geo">📍 ${esc(geoLabel)}${it.multiCity?'（多地）':''}</span><span class="sp">·</span>
+        <span class="geo" title="${esc(placeTitle)}">📍 ${esc(geoLabel)}${multi}</span><span class="sp">·</span>
+        <span class="deg" title="学历层次">🎓 ${esc(deg)}</span><span class="sp">·</span>
+        <span class="${dueCls}" title="投递截止日期（以报名截止时间为准）">⏰ ${esc(dueTxt)}</span><span class="sp">·</span>
         <span title="招聘单位">🏢 ${esc(it.unit)}</span><span class="sp">·</span>
         <span>${esc(it.date||'日期未知')}</span>
       </div>
       <div class="brief">${(it.briefKeywords&&it.briefKeywords.length)?it.briefKeywords.map(k=>`<span class="kw">${esc(k)}</span>`).join(''):esc(it.brief)}</div>
       <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">
-        ${typeTag}${agentTag}${expireTag}
+        ${typeTag}${agentTag}
         ${sal?`<span class="tag sal">${esc(sal.raw)}</span>`:''}
         ${it.windowState==='expired'?'<span class="tag warn">2026 年前 · 已过期</span>':''}
       </div>
@@ -1205,7 +1215,7 @@ function applyFilter(){
       seen.add(it.dupGroup);
     }
     if(q){
-      const hay = (it.title+it.unit+it.unitType+it.channel+it.site+it.brief+it.summary+it.query).toLowerCase();
+      const hay = (it.title+it.unit+it.unitType+it.channel+it.site+it.brief+it.summary+it.query+(it.workplace||'')+(it.degreeLevel||'')).toLowerCase();
       if(!hay.includes(q)) return false;
     }
     return true;
@@ -1316,6 +1326,8 @@ function openDrawer(id){
         <div class="k">入职城市</div><div class="v"><b style="color:#1a4fbf">${esc(it.city||'—')}</b>
           ${it.province?`<span style="color:var(--sub)">（${esc(it.province)}）</span>`:''}
           ${it.multiCity?`<span class="tag warn" style="margin-left:6px">多地点：${esc((it.cityList||[]).join(' / '))}</span>`:''}</div>
+        <div class="k">具体地点</div><div class="v"><b style="color:#1a4fbf">${esc(it.workplace||'—')}</b>
+          ${it.workplaceSource?`<span style="color:var(--sub);font-size:11.5px">（${esc(it.workplaceSource)}）</span>`:''}</div>
         <div class="k">城市依据</div><div class="v" style="font-size:12px;color:var(--sub)">${esc(it.geoSource||'—')}
           ${it.geoEvidence?`<div style="margin-top:3px">原文：${esc(it.geoEvidence)}</div>`:''}</div>
         <div class="k">来源站点</div><div class="v">${esc(it.site)}</div>

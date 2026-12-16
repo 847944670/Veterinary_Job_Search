@@ -33,6 +33,8 @@ CREATE TABLE items (
   city TEXT,
   province TEXT,
   city_list TEXT,
+  workplace TEXT,
+  workplace_source TEXT,
   site TEXT,
   url TEXT,
   date TEXT,
@@ -170,12 +172,13 @@ def build_from_data(data: dict, db_path: Path = DB) -> dict:
 
         items = data.get("items") or []
         conn.executemany(
-            "INSERT OR REPLACE INTO items VALUES (" + ",".join("?" * 48) + ")",
+            "INSERT OR REPLACE INTO items VALUES (" + ",".join("?" * 50) + ")",
             [(
                 it.get("id"), it.get("title") or "", it.get("unit") or "",
                 it.get("unitType") or "", it.get("channel") or "", it.get("kind") or "",
                 it.get("city") or "", it.get("province") or "",
                 _dumps(it.get("cityList") or []),
+                it.get("workplace") or "", it.get("workplaceSource") or "",
                 it.get("site") or "", it.get("url") or "", it.get("date") or "",
                 it.get("dateNorm") or "", it.get("windowState") or "",
                 it.get("fetchedAt") or "", it.get("category") or "",

@@ -206,6 +206,64 @@ def extract_geo(title: str, content: str, unit: str) -> dict:
     return {"city": "", "province": "", "geoSource": "未定位", "geoEvidence": "",
             "cityList": listed[:5], "multiCity": multi}
 
+DETAIL_PAIR_RE = re.compile(
+    r"([\u4e00-\u9fa5]{2,6}(?:市)?)\s*[·•・]\s*([\u4e00-\u9fa5]{1,8}(?:新区|开发区|区|县|镇|街道|市))")
+ADDR_FIELD_RE = re.compile(
+    r"(?:工作地点|工作地址|上班地址|工作城市|入职地点|单位地址|通讯地址|岗位所在地|所在地|地址)"
+    r"\s*[:：]?\s*([^\n。；;|｜]{2,40})")
+
+
+WORK_BAD_KW = ("硕士", "博士", "本科", "大专", "招聘", "职位", "岗位", "操作", "经验",
+               "薪资", "待遇", "人数", "专业", "浏览", "发布", "报名")
+PLACE_HINT_RE = re.compile(r"(?:省|市|区|县|旗|镇|街道|路|街|大道|巷|弄|号|园区|新区|开发区|广场|大厦|楼|全国|多地|远程|线上)")
+
+
+def _looks_like_place(v: str) -> bool:
+    """判断抽到的片段像不像地点，过滤表格里「工作地点 操作 xxx 硕士」这类串行。"""
+    if not v or not (2 <= len(v) <= 30) or not re.search(r"[\u4e00-\u9fa5]", v):
+        return False
+    if "@" in v or "http" in v or any(k in v for k in WORK_BAD_KW):
+        return False
+    if not PLACE_HINT_RE.search(v):
+        return False
+    if any(c in v for c in CITY2PROV) or any(a and a in v for a in PROV_ALIAS):
+        return True
+    return bool(re.search(r"(?:[\u4e00-\u9fa5]{2,6}(?:区|县|旗|镇|新区|开发区)|路|街|大道|号|园区)", v))
+
+
+def extract_workplace(title: str, content: str, geo: dict) -> tuple[str, str]:
+    """抽取「具体工作地点」（到区/县/街道或门牌），抽不到退回城市。
+
+    优先级：职位页「城市·区」标签 → 正文/标题明文字段（工作地点/地址）→ 城市+区县 → 城市 → 省份。
+    返回 (workplace, source)，source 写明依据供核验。
+    """
+    text = (content or "").strip()
+    head = text[:1500]
+    city = geo.get("city") or ""
+    # 1) 职位页地点标签：BOSS / 智联 / 猎聘常见格式「海口·龙华区」
+    for m in DETAIL_PAIR_RE.finditer(head):
+        cp = m.group(1).replace("市", "")
+        if cp in CITY2PROV or (city and cp == city):
+            return "%s·%s" % (cp, m.group(2)), "职位页地点标签"
+    # 2) 明文字段：工作地点/地址：xx
+    m = ADDR_FIELD_RE.search(head)
+    if m:
+        raw_val = re.split(r"\s{2,}|[，,]", m.group(1))[0].strip(" ：:·•・-—")
+        raw_val = re.sub(r"^[*＊\s]*(?:地址|工作地点|工作地址|上班地址)\s*[:：]?\s*", "", raw_val).strip("*＊)）(（ ")
+        for v in [raw_val] + re.split(r"\s+", raw_val):
+            if _looks_like_place(v):
+                return v, "正文明确地点字段"
+    # 3) 已知城市 + 区县（如「海口龙华区」）
+    if city:
+        m = re.search(r"%s(?:市)?\s*[·•・\s]?\s*([\u4e00-\u9fa5]{2,5}(?:新区|开发区|区|县|镇))"
+                      % re.escape(city), head)
+        if m:
+            return "%s·%s" % (city, m.group(1)), "正文城市+区县"
+        return city, "城市（无更细地点）"
+    if geo.get("province"):
+        return geo["province"], "仅到省份"
+    return "", ""
+
 # ---------------- 来源分级 ----------------
 OFFICIAL_KW = ["中国农业科学院", "大学", "研究所", "农业农村部", "人事处", "人才办",
                "就业信息", "就业创业", "博士后", "24365", "政府", "学院", "就业网",
@@ -637,6 +695,7 @@ def main() -> None:
         expire_date = qual.get("deadline") or ""
         expire_state = ("expired" if expire_date < today_str else "active") if expire_date else "unknown"
         rec_ok, rec_reason = qualification.has_explicit_recruit(title, content, kind_val, qual, [])
+        wp, wp_src = extract_workplace(title, content, geo)
         items.append({
             "id": "it%04d" % i,
             "title": title,
@@ -647,6 +706,8 @@ def main() -> None:
             "geoEvidence": geo["geoEvidence"],
             "cityList": geo.get("cityList", []),
             "multiCity": geo.get("multiCity", False),
+            "workplace": wp,
+            "workplaceSource": wp_src,
             "kind": kind_val,
             "agentVerdict": agent["verdict"],
             "agentCategory": agent["category"],
@@ -722,6 +783,12 @@ def main() -> None:
                                 "geoSource": g2["geoSource"], "geoEvidence": g2["geoEvidence"],
                                 "cityList": g2.get("cityList", []),
                                 "multiCity": g2.get("multiCity", False)})
+                if not hit.get("workplace"):
+                    wp2, wps2 = extract_workplace(hit["title"], content,
+                                                  {"city": hit.get("city", ""),
+                                                   "province": hit.get("province", "")})
+                    hit["workplace"] = wp2
+                    hit["workplaceSource"] = wps2
                 continue
             is_wx = x.get("tier") == "微信公众号" or "mp.weixin.qq.com" in u
             title = clean_title((x.get("title") or "")[:90])
@@ -751,6 +818,7 @@ def main() -> None:
             lexpire = qual.get("deadline") or ""
             lexpire_state = ("expired" if lexpire < today_str else "active") if lexpire else "unknown"
             lrec_ok, lrec_reason = qualification.has_explicit_recruit(title, content, lkind, qual, latts)
+            lwp, lwp_src = extract_workplace(title, content, lgeo)
             it = {
                 "id": "lv%04d" % j,
                 "title": title,
@@ -761,6 +829,8 @@ def main() -> None:
                 "geoEvidence": lgeo["geoEvidence"],
                 "cityList": lgeo.get("cityList", []),
                 "multiCity": lgeo.get("multiCity", False),
+                "workplace": lwp,
+                "workplaceSource": lwp_src,
                 "kind": lkind,
                 "agentVerdict": agent["verdict"],
                 "agentCategory": agent["category"],
