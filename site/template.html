@@ -587,8 +587,9 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
             <select id="provSel"><option value="">全部省份</option></select>
             <select id="citySel"><option value="">全部城市</option></select>
             <select id="sortSel">
+              <option value="date" selected>按发布时间（最新在前）</option>
+              <option value="expire">按失效时间（先到期在前）</option>
               <option value="grade">按可信度</option>
-              <option value="date">按发布日期</option>
               <option value="len">按正文长度</option>
               <option value="salary">按薪资从高到低</option>
             </select>
@@ -708,6 +709,13 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
           <div class="panel"><h3><span class="bar"></span>数据库存储（SQLite）</h3>
             <div class="hint">原始快照 → 加工 JSON → 可查询数据库，三层都留痕；数据库文件不随静态站上传</div>
             <div id="dbInfo"></div></div>
+        </div>
+        <div class="panel">
+          <h3><span class="bar"></span>每日更新归档（全部保留）</h3>
+          <div class="hint">每次采集/建模的完整快照保存到 <code>data/daily/YYYYMMDD/</code>，历史日期永不覆盖；下表按日期从新到旧</div>
+          <div class="tb-wrap" style="max-height:300px"><table class="tb" id="dailyTable">
+            <thead><tr><th>归档日期</th><th>构建时间</th><th class="num">总条目</th><th class="num">有效</th><th class="num">当日新增</th><th>渠道构成</th><th>快照</th></tr></thead>
+            <tbody></tbody></table></div>
         </div>
         <div class="panel">
           <h3><span class="bar"></span>来源站点台账</h3>
@@ -1032,6 +1040,9 @@ function rowHTML(it){
     ? '<span class="tag warn" title="Agent 判定：待复核，详情可看理由">待复核</span>'
     : it.agentVerdict==='无关'
     ? '<span class="tag muted" title="Agent 判定：无关">Agent 判无关</span>' : '';
+  const expireTag = it.expireDate
+    ? `<span class="tag ${it.expireState==='expired'?'warn':'official'}" title="最后失效时间（报名截止）：${esc(it.expireDate)}">${it.expireState==='expired'?'已失效':'失效'} ${esc(it.expireDate)}</span>`
+    : '';
   const geoLabel = it.city || it.province || '地点未标';
   return `<div class="row" data-id="${it.id}">
     <div>
@@ -1045,7 +1056,7 @@ function rowHTML(it){
       </div>
       <div class="brief">${(it.briefKeywords&&it.briefKeywords.length)?it.briefKeywords.map(k=>`<span class="kw">${esc(k)}</span>`).join(''):esc(it.brief)}</div>
       <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">
-        ${typeTag}${channelTag}${agentTag}${kind}<span class="tag ${it.grade}">${esc(it.gradeLabel)}</span>
+        ${typeTag}${channelTag}${agentTag}${expireTag}${kind}<span class="tag ${it.grade}">${esc(it.gradeLabel)}</span>
         ${sal?`<span class="tag sal">${esc(sal.raw)}</span>`:''}${dup}
         ${it.windowState==='expired'?'<span class="tag warn">2026 年前 · 已过期</span>':''}
         ${it.windowState==='unknown'?'<span class="tag ghost">日期未知</span>':''}
@@ -1185,7 +1196,11 @@ function applyFilter(){
   });
   const best = {official:0,aggregator:1,ugc:2,other:3};
   filtered.sort((a,b)=>{
-    if(song==='date') return (b.date||'').localeCompare(a.date||'');
+    if(song==='date') return (b.date||'').localeCompare(a.date||'') || String(b.id).localeCompare(String(a.id));
+    if(song==='expire'){
+      const ae = a.expireDate || '9999-99-99', be = b.expireDate || '9999-99-99';
+      return ae.localeCompare(be) || (b.date||'').localeCompare(a.date||'');
+    }
     if(song==='len') return b.contentLen-a.contentLen;
     if(song==='salary'){
       const av = Math.max(0,...(a.salary||[]).filter(s=>s.type==='salary').map(s=>s.high));
@@ -1283,6 +1298,9 @@ function openDrawer(id){
         <div class="k">来源站点</div><div class="v">${esc(it.site)}</div>
         <div class="k">发布日期</div><div class="v">${esc(it.date||'未知（不臆测）')}
           ${it.windowState==='expired'?'<span class="tag warn" style="margin-left:6px">2026 年前</span>':''}</div>
+        <div class="k">最后失效时间</div><div class="v">${it.expireDate
+          ? `<b>${esc(it.expireDate)}</b> <span style="color:var(--sub)">（以报名截止时间为准，${it.expireState==='expired'?'已失效':'有效'}）</span>`
+          : '<span style="color:var(--sub)">未在正文标注报名截止时间</span>'}</div>
         <div class="k">采集时间</div><div class="v">${esc(it.fetchedAt||'—')}（${it.origin==='search'?'搜索批次抓取':'该源最近一次抓取'}）</div>
         ${it.firstSeen?`<div class="k">首次发现</div><div class="v">${esc((it.firstSeen||'').replace('T',' '))}（已连续命中 ${it.timesSeen||1} 次）</div>`:''}
         <div class="k">正文字数</div><div class="v">${fmt(it.contentLen)} 字（去导航后）</div>
@@ -1500,6 +1518,17 @@ document.getElementById('dbInfo').innerHTML =
    </table></div>
    <div class="hint" style="margin:0">三层存储：<code>data/raw/</code> 原始快照（永不改）→ <code>data/site/data.json</code> 加工结果 → <code>${esc(DB.path||'data/portal.sqlite3')}</code> 可查询库；重建命令 <code>python scripts/build_site_data.py</code></div>`;
 
+const DAILY = (DATA.daily || {}).snapshots || [];
+document.querySelector('#dailyTable tbody').innerHTML = DAILY.map(d=>{
+  const chs = Object.entries(d.channels||{}).sort((a,b)=>b[1]-a[1])
+    .map(([k,v])=>`${esc(k)} ${v}`).join(' · ') || '—';
+  return `<tr><td><b>${esc(d.date)}</b></td><td style="font-size:11.5px;color:var(--sub)">${esc(d.builtAt||'—')}</td>
+    <td class="num">${fmt(d.total)}</td><td class="num">${fmt(d.effective)}</td>
+    <td class="num">${d.newItems?'<b style="color:var(--official)">+'+fmt(d.newItems)+'</b>':'0'}</td>
+    <td style="font-size:11.5px;color:var(--ink2)">${chs}</td>
+    <td><code>${esc((d.snapshot||'').replace('data/daily/',''))}</code></td></tr>`;
+}).join('') || '<tr><td colspan="7" class="empty">暂无归档</td></tr>';
+
 const SL = ST.siteLedger || [];
 document.querySelector('#siteLedgerTable tbody').innerHTML = SL.map(s=>{
   const chTxt = Object.entries(s.channels||{}).map(([k,v])=>`${esc(k)} ${v}`).join(' · ') || '—';
@@ -1661,7 +1690,7 @@ function activeFilterCount(){
   ['catSel','kindSel','majorSel','typeSel','channelSel','provSel','citySel'].forEach(function(id){
     if(document.getElementById(id).value) n++;
   });
-  if(document.getElementById('sortSel').value !== 'grade') n++;
+  if(document.getElementById('sortSel').value !== 'date') n++;
   if(document.getElementById('winSel').value !== 'in') n++;
   ['dedup','onlySal','onlyAgent','showOff'].forEach(function(id){
     if(document.getElementById(id).checked) n++;
@@ -1694,7 +1723,7 @@ document.getElementById('fReset').addEventListener('click', function(){
   ['catSel','kindSel','majorSel','typeSel','channelSel','provSel','citySel'].forEach(function(id){
     document.getElementById(id).value = '';
   });
-  document.getElementById('sortSel').value = 'grade';
+  document.getElementById('sortSel').value = 'date';
   document.getElementById('winSel').value = 'in';
   ['dedup','onlySal','onlyAgent','showOff'].forEach(function(id){
     document.getElementById(id).checked = false;

@@ -15,8 +15,10 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import sys
 from collections import Counter
+from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,6 +35,7 @@ OUT = ROOT / "data" / "site"
 OUT.mkdir(parents=True, exist_ok=True)
 LIVE = OUT / "live.json"
 HEALTH = OUT / "source_health.json"
+DAILY_DIR = ROOT / "data" / "daily"
 
 # 在招时间窗口：今年（2026）起，到明年 6 月（2027-06-30）止
 WINDOW_FROM = "2026-01-01"
@@ -534,10 +537,58 @@ def make_brief(title: str, content: str, sal: list[dict]) -> tuple[str, str]:
     return first_sentence(clean_content(content))[:150], "sentence"
 
 
+def archive_daily(out: dict, built_at: str, new_items: int) -> dict:
+    """每日更新归档：data/daily/YYYYMMDD/ 下保存当天 data.json 与 live.json，永不覆盖历史日期。
+
+    同时在 data/daily/index.json 维护按日期倒序的归档索引（同一日期多次运行取最新一次）。
+    """
+    today = date.today()
+    day = today.strftime("%Y%m%d")
+    ddir = DAILY_DIR / day
+    ddir.mkdir(parents=True, exist_ok=True)
+    # 快照（去掉体积大的 db/daily 之外都保留；保证可回放当日完整站点数据）
+    snap_out = {k: v for k, v in out.items() if k not in ("db", "daily")}
+    (ddir / "data.json").write_text(json.dumps(snap_out, ensure_ascii=False), encoding="utf-8")
+    if LIVE.exists():
+        shutil.copy2(LIVE, ddir / "live.json")
+    try:
+        rel_snap = (ddir / "data.json").resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        rel_snap = str(ddir / "data.json")
+
+    entry = {
+        "date": today.isoformat(),
+        "day": day,
+        "builtAt": built_at,
+        "total": len(out.get("items") or []),
+        "effective": out.get("effective") or 0,
+        "newItems": new_items,
+        "channels": out.get("stats", {}).get("channel", {}),
+        "snapshot": rel_snap,
+        "sizeKB": round((ddir / "data.json").stat().st_size / 1024, 1),
+    }
+    idx_path = DAILY_DIR / "index.json"
+    idx = []
+    if idx_path.exists():
+        try:
+            idx = json.loads(idx_path.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            idx = []
+    if not isinstance(idx, list):
+        idx = []
+    idx = [x for x in idx if x.get("date") != entry["date"]]
+    idx.append(entry)
+    idx.sort(key=lambda x: x.get("date") or "", reverse=True)
+    idx_path.write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")
+    return {"dir": "data/daily", "indexPath": "data/daily/index.json",
+            "latest": entry, "snapshots": idx[:60]}
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+    today_str = date.today().isoformat()
     data = json.loads(SRC.read_text(encoding="utf-8"))
     stats_raw = json.loads(STATS.read_text(encoding="utf-8")) if STATS.exists() else {}
     items = []
@@ -566,6 +617,8 @@ def main() -> None:
         qual = qualification.extract(title, content, [])
         bkw = qualification.brief_keywords(title, content, qual,
                                            geo["city"] or geo["province"], "元宝搜索")
+        expire_date = qual.get("deadline") or ""
+        expire_state = ("expired" if expire_date < today_str else "active") if expire_date else "unknown"
         items.append({
             "id": "it%04d" % i,
             "title": title,
@@ -600,6 +653,8 @@ def main() -> None:
             "briefKeywords": bkw,
             "qual": qual,
             "majorType": qual["majorType"],
+            "expireDate": expire_date,
+            "expireState": expire_state,
             "attachments": [],
             "summary": content[:320],
             "contentLen": len(content),
@@ -664,6 +719,8 @@ def main() -> None:
             bkw = qualification.brief_keywords(title, content, qual,
                                                lgeo["city"] or lgeo["province"],
                                                "微信公众号" if is_wx else "官网直采")
+            lexpire = qual.get("deadline") or ""
+            lexpire_state = ("expired" if lexpire < today_str else "active") if lexpire else "unknown"
             it = {
                 "id": "lv%04d" % j,
                 "title": title,
@@ -701,6 +758,8 @@ def main() -> None:
                 "briefKeywords": bkw,
                 "qual": qual,
                 "majorType": qual["majorType"],
+                "expireDate": lexpire,
+                "expireState": lexpire_state,
                 "attachments": latts,
                 "summary": content[:320],
                 "contentLen": len(content),
@@ -768,7 +827,7 @@ def main() -> None:
     major_dist = Counter(i.get("majorType") or "未标明" for i in valid)
     attach_items = sum(1 for i in valid if i.get("attachments"))
     attach_links = sum(len(i.get("attachments") or []) for i in valid)
-    unlim_items = [i for i in valid if i.get("majorType") == "不限专业"]
+    expire_dist = Counter(i.get("expireState") or "unknown" for i in valid)
 
     # 来源站点台账：每条站点带渠道构成与分级，供「数据来源说明」页展开
     site_rows = []
@@ -897,6 +956,9 @@ def main() -> None:
             "majorType": {t: major_dist.get(t, 0) for t in qualification.MAJOR_TYPE_ORDER},
             "majorOrder": qualification.MAJOR_TYPE_ORDER,
             "attachments": {"items": attach_items, "links": attach_links},
+            "expire": {"active": expire_dist.get("active", 0),
+                       "expired": expire_dist.get("expired", 0),
+                       "unknown": expire_dist.get("unknown", 0)},
             "unitType": {t: type_dist.get(t, 0) for t in UNIT_TYPE_ORDER},
             "unitsByType": units_by_type,
             "channel": dict(channel_dist),
@@ -930,12 +992,19 @@ def main() -> None:
             "wechatCount": sum(1 for i in items if "mp.weixin.qq.com" in i["url"]),
         },
     }
+    # 每日归档：data/daily/YYYYMMDD/ 保存当天完整快照（历史日期永不覆盖）
+    built_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    new_items = sum(1 for i in items if (i.get("firstSeen") or "").startswith(today_str))
+    out["daily"] = archive_daily(out, built_at, new_items)
+
     # 落到本地 SQLite（data/portal.sqlite3），并把表行数写进 data.json 供前端「数据来源」页展示
     import build_db
     out["db"] = build_db.build_from_data(out)
 
     path = OUT / "data.json"
     path.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("每日归档：%s（%d 条，今日新增 %d）" % (out["daily"]["latest"]["snapshot"],
+                                              out["daily"]["latest"]["total"], new_items))
     print("已生成 %s：%d 条（有效 %d，噪音 %d）| 官方 %d / 聚合 %d / UGC %d / 待核验 %d"
           % (path.relative_to(ROOT), out["total"], out["effective"], noise_count,
              grade_dist["official"], grade_dist["aggregator"], grade_dist["ugc"], grade_dist["other"]))

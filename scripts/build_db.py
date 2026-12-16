@@ -66,7 +66,20 @@ CREATE TABLE items (
   account_verified INTEGER,
   major_type TEXT,
   qual_json TEXT,
-  attachments_json TEXT
+  attachments_json TEXT,
+  expire_date TEXT,
+  expire_state TEXT
+);
+CREATE TABLE daily_snapshots (
+  date TEXT PRIMARY KEY,
+  day TEXT,
+  built_at TEXT,
+  total INTEGER,
+  effective INTEGER,
+  new_items INTEGER,
+  snapshot TEXT,
+  size_kb REAL,
+  channels_json TEXT
 );
 CREATE TABLE wechat_accounts (
   id TEXT PRIMARY KEY,
@@ -124,6 +137,7 @@ CREATE INDEX idx_items_window ON items(window_state);
 CREATE INDEX idx_items_date ON items(date);
 CREATE INDEX idx_items_query ON items(query_id);
 CREATE INDEX idx_items_major ON items(major_type);
+CREATE INDEX idx_items_expire ON items(expire_date);
 """
 
 TABLES = [
@@ -131,6 +145,7 @@ TABLES = [
     ("wechat_accounts", "公众号关注清单"),
     ("source_health", "直采源健康记录"),
     ("keywords", "关键词执行台账"),
+    ("daily_snapshots", "每日更新归档"),
     ("meta", "采集元信息"),
 ]
 
@@ -150,7 +165,7 @@ def build_from_data(data: dict, db_path: Path = DB) -> dict:
 
         items = data.get("items") or []
         conn.executemany(
-            "INSERT OR REPLACE INTO items VALUES (" + ",".join("?" * 43) + ")",
+            "INSERT OR REPLACE INTO items VALUES (" + ",".join("?" * 45) + ")",
             [(
                 it.get("id"), it.get("title") or "", it.get("unit") or "",
                 it.get("unitType") or "", it.get("channel") or "", it.get("kind") or "",
@@ -175,6 +190,8 @@ def build_from_data(data: dict, db_path: Path = DB) -> dict:
                 it.get("majorType") or "未标明",
                 _dumps(it.get("qual") or {}),
                 _dumps(it.get("attachments") or []),
+                it.get("expireDate") or "",
+                it.get("expireState") or "unknown",
             ) for it in items],
         )
 
@@ -210,6 +227,16 @@ def build_from_data(data: dict, db_path: Path = DB) -> dict:
                 k.get("priority"), k.get("cnt") or 0, 1 if k.get("ran") else 0,
                 k.get("returned") or 0, k.get("kept") or 0, k.get("wx") or 0,
             ) for k in kws],
+        )
+
+        snaps = (data.get("daily") or {}).get("snapshots") or []
+        conn.executemany(
+            "INSERT OR REPLACE INTO daily_snapshots VALUES (" + ",".join("?" * 9) + ")",
+            [(
+                d.get("date"), d.get("day"), d.get("builtAt"), d.get("total") or 0,
+                d.get("effective") or 0, d.get("newItems") or 0, d.get("snapshot"),
+                d.get("sizeKB") or 0, _dumps(d.get("channels") or {}),
+            ) for d in snaps],
         )
 
         meta = data.get("meta") or {}

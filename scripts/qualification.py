@@ -121,12 +121,24 @@ def _extract_window(text: str) -> tuple[str, str]:
                     break
             win = s[:110]
             break
-    dates = []
-    for m in re.finditer(r"(20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", text[:5000]):
-        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
-        if 1 <= mo <= 12 and 1 <= d <= 31:
-            dates.append("%04d-%02d-%02d" % (y, mo, d))
-    deadline = max(dates) if dates else ""
+    def _dates_in(seg: str) -> list[str]:
+        vals = []
+        for m in re.finditer(r"(20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", seg):
+            y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+            if 1 <= mo <= 12 and 1 <= d <= 31:
+                vals.append("%04d-%02d-%02d" % (y, mo, d))
+        return vals
+
+    # 截止时间优先取「报名/截止/有效期」语境里的日期，避免误抓公告里其他活动日期
+    ctx_dates, all_dates = [], []
+    for s in sents:
+        ds = _dates_in(s)
+        if not ds:
+            continue
+        all_dates.extend(ds)
+        if re.search(r"报名|截止|有效期|招满|申请时间", s):
+            ctx_dates.extend(ds)
+    deadline = max(ctx_dates) if ctx_dates else (max(all_dates) if all_dates else "")
     return win, deadline
 
 
