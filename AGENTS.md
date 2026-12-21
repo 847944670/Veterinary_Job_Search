@@ -477,3 +477,12 @@
 - 数据变化：异常截止（<2024）**59 → 0**；`expireState` unknown 1095 → **1237**、expired 322 → **180**、active 92；截止年份分布 `无 1237 / 2026 212 / 2027 33 / 2025 26 / 2028 1`（2025 的均为 2025 年发布、当年截止，合理）
 - 验证：截图里「技术服务经理(动物营养博士)」「研发工程师(兽医分子生物博士)」两条已从「已截止 2009-09-14」变为「未标注截止」，发布日期仍为 2026/12；`build_site_data.py` + `build_site.py` 通过（6345 KB）；内联 JS `node --check` 两段均通过
 - 待办：`live.json` 里历史条目的 `deadline` 字段仍是旧值（前端已按 `sane_deadline` 重算，不影响展示）；后续如需彻底清洗可写一次性 prune
+
+**对话 35 — 为云端 24 小时运行做改造（2026-12-21）**
+- 背景：用户问「能不能在 TRAE 宝上 24 小时跑」。结论：TRAE 宝是助理，真正的常驻能力是「自动化任务」（支持间隔触发；云端任务可锁屏/睡眠运行，本地任务需电脑唤醒）；TRAE 宝的云端电脑默认休眠，不是常驻守护进程
+- 发现两个障碍：① `data/` 整目录被 gitignore，云端克隆缺 `collected.json`（11.6MB / 1430 条），`build_site_data.py` 直接读文件会崩；② 部署依赖本机 `~/.trae-cn/plugins/.../trae-deploy.exe`，云端是否可用未验证
+- `.gitignore` 改为「默认忽略 data/，白名单放行云端重建所需快照」：`data/raw/20261215/collected.json`、`stats.json`、`data/site/live.json`、`source_health.json`（仓库因此增约 13MB）
+- 新增 `scripts/cloud_refresh.py`：云端一次刷新入口 = 官网直采 → 站点监控 → 建模 → 建站 →（`--deploy`）部署；跳过元宝搜索（云端无 `.env` 密钥）；缺快照时直接报错退出；任一步失败即中止
+- 修复监控自动部署崩溃：`deploy_site.py` 失败时 `sys.exit()` 抛 `SystemExit`，原 `except Exception` 兜不住导致进程静默退出 → 改为子进程 `deploy_cloud()` + `except BaseException`；子进程统一注入 `PYTHONUTF8/PYTHONIOENCODING`，解决日志乱码
+- 验证：`cloud_refresh.py --no-fetch` 通过（建模 1509 条 / 有效 1206，建站 6345 KB）；`deploy_cloud()` 单独调用返回线上地址；提交 `9bb537a` 已推送
+- 待办：云端自动化任务需在「云端运行环境」里创建（本地会话建的任务只能本地跑，且创建后不能改运行环境）；云端能否调用 trae-deploy 未验证，首轮建议先 `--no-fetch` 或看执行历史确认
