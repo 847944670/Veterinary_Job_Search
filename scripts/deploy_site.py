@@ -14,10 +14,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE_ID = "37pxoe42jt6g70ml0ax"
 SITE_URL = "https://37pxoe42jt6g70ml0ax.traesite.cn"
-CLI = Path(
-    r"C:\Users\84794\.trae-cn\plugins\trae-remote-official\deployment\0.0.43"
-    r"\skills\deployment\bin\win32-x64\trae-deploy.exe"
-)
+_PLUGIN_ROOT = Path.home() / ".trae-cn" / "plugins" / "trae-remote-official" / "deployment"
+
+
+def _find_cli() -> Path:
+    """插件会随版本升级换目录，这里按版本号从高到低找实际存在的 exe。"""
+    rel = Path("skills") / "deployment" / "bin" / "win32-x64" / "trae-deploy.exe"
+    cands = [d / rel for d in _PLUGIN_ROOT.glob("*") if (d / rel).exists()]
+    if not cands:
+        return _PLUGIN_ROOT / "0.0.58" / rel
+    return sorted(cands, key=lambda p: p.parts[-6], reverse=True)[0]
+
+
+CLI = _find_cli()
 APP_TAGS = "101,123,156"
 
 
