@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T23:03:51",
+  "updatedAt": "2026-12-21T23:19:28",
   "sources": [
     {
       "id": "cahec",
@@ -23,8 +23,8 @@
       "droppedOld": 0,
       "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T22:45:29",
-      "elapsedMs": 3593
+      "lastRun": "2026-12-21T23:09:35",
+      "elapsedMs": 10352
     },
     {
       "id": "cvma",
@@ -48,8 +48,8 @@
       "droppedOld": 0,
       "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T22:45:29",
-      "elapsedMs": 1839
+      "lastRun": "2026-12-21T23:09:35",
+      "elapsedMs": 9690
     },
     {
       "id": "gdhrss",
@@ -73,8 +73,8 @@
       "droppedOld": 0,
       "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T22:45:29",
-      "elapsedMs": 1213
+      "lastRun": "2026-12-21T23:09:35",
+      "elapsedMs": 5311
     },
     {
       "id": "gx_animal",
@@ -98,8 +98,8 @@
       "droppedOld": 0,
       "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T23:03:51",
-      "elapsedMs": 12873
+      "lastRun": "2026-12-21T23:19:28",
+      "elapsedMs": 180
     },
     {
       "id": "gx_aqua",
@@ -123,8 +123,8 @@
       "droppedOld": 0,
       "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T23:03:51",
-      "elapsedMs": 2177
+      "lastRun": "2026-12-21T23:19:28",
+      "elapsedMs": 948
     },
     {
       "id": "gx_bio",
@@ -148,8 +148,33 @@
       "droppedOld": 0,
       "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T23:03:51",
-      "elapsedMs": 4739
+      "lastRun": "2026-12-21T23:19:28",
+      "elapsedMs": 334
+    },
+    {
+      "id": "gx_bme",
+      "name": "高校人才网·生物医学工程栏目",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "bio",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/181.html"
+      ],
+      "note": "学科栏目 181：生物医学工程；按生物/医学/实验平台口径收录",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 12,
+      "kept": 4,
+      "new": 0,
+      "droppedIrrelevant": 8,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T23:19:28",
+      "elapsedMs": 421
     },
     {
       "id": "gx_inst",
@@ -173,8 +198,58 @@
       "droppedOld": 0,
       "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T23:03:51",
-      "elapsedMs": 821
+      "lastRun": "2026-12-21T23:19:28",
+      "elapsedMs": 591
+    },
+    {
+      "id": "gx_lab",
+      "name": "高校人才网·实验教辅人员招聘",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "biolab",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/241.html"
+      ],
+      "note": "栏目 241：教辅、实验、助理岗；按生物/医学实体词收录，剔掉物理/工程类实验室与行政财务岗",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 12,
+      "kept": 0,
+      "new": 0,
+      "droppedIrrelevant": 12,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T23:19:28",
+      "elapsedMs": 1434
+    },
+    {
+      "id": "gx_sydw",
+      "name": "高校人才网·事业单位招聘公告",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "bio",
+      "urls": [
+        "https://www.gaoxiaojob.com/zhaopin/sydw/"
+      ],
+      "note": "事业单位公开招聘频道（重定向到 column/4）；只留标题命中农业/畜牧/生物医药类关键词的公告",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 12,
+      "kept": 2,
+      "new": 0,
+      "droppedIrrelevant": 10,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T23:19:28",
+      "elapsedMs": 585
     },
     {
       "id": "gx_vet",
@@ -193,13 +268,13 @@
       "errors": [],
       "listTotal": 12,
       "kept": 12,
-      "new": 1,
+      "new": 0,
       "droppedIrrelevant": 0,
       "droppedOld": 0,
-      "detailOk": 1,
+      "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T23:03:51",
-      "elapsedMs": 15849
+      "lastRun": "2026-12-21T23:19:28",
+      "elapsedMs": 186
     },
     {
       "id": "hvri",
@@ -223,8 +298,8 @@
       "droppedOld": 0,
       "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T22:45:29",
-      "elapsedMs": 2131
+      "lastRun": "2026-12-21T23:09:35",
+      "elapsedMs": 4974
     },
     {
       "id": "hzau",
@@ -248,8 +323,8 @@
       "droppedOld": 0,
       "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T22:45:29",
-      "elapsedMs": 769
+      "lastRun": "2026-12-21T23:09:35",
+      "elapsedMs": 14819
     },
     {
       "id": "ivdc",
@@ -273,8 +348,8 @@
       "droppedOld": 0,
       "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T22:45:29",
-      "elapsedMs": 1035
+      "lastRun": "2026-12-21T23:09:35",
+      "elapsedMs": 5021
     },
     {
       "id": "jlu",
@@ -298,8 +373,8 @@
       "droppedOld": 9,
       "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T22:45:29",
-      "elapsedMs": 1468
+      "lastRun": "2026-12-21T23:09:35",
+      "elapsedMs": 810
     },
     {
       "id": "nwafu",
@@ -323,8 +398,8 @@
       "droppedOld": 2,
       "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T22:45:29",
-      "elapsedMs": 873
+      "lastRun": "2026-12-21T23:09:35",
+      "elapsedMs": 759
     },
     {
       "id": "sdau",
@@ -350,8 +425,8 @@
       "droppedOld": 7,
       "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T22:45:29",
-      "elapsedMs": 909
+      "lastRun": "2026-12-21T23:09:35",
+      "elapsedMs": 687
     },
     {
       "id": "shvri",
@@ -375,8 +450,8 @@
       "droppedOld": 0,
       "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T22:45:29",
-      "elapsedMs": 1760
+      "lastRun": "2026-12-21T23:09:35",
+      "elapsedMs": 9951
     },
     {
       "id": "sicau",
@@ -402,8 +477,8 @@
       "droppedOld": 0,
       "detailOk": 0,
       "detailFail": 0,
-      "lastRun": "2026-12-21T22:45:29",
-      "elapsedMs": 1103
+      "lastRun": "2026-12-21T23:09:35",
+      "elapsedMs": 9982
     },
     {
       "id": "wechat_nongyan",
@@ -427,83 +502,8 @@
       "droppedOld": 0,
       "detailOk": 1,
       "detailFail": 0,
-      "lastRun": "2026-12-21T22:45:29",
-      "elapsedMs": 3123
-    },
-    {
-      "id": "gx_bme",
-      "name": "高校人才网·生物医学工程栏目",
-      "tier": "聚合招聘",
-      "unit": "",
-      "mode": "bio",
-      "urls": [
-        "https://www.gaoxiaojob.com/column/181.html"
-      ],
-      "note": "学科栏目 181：生物医学工程；按生物/医学/实验平台口径收录",
-      "status": "fail",
-      "httpCodes": [],
-      "errors": [
-        "<urlopen error _ssl.c:1011: The handshake operation timed out>"
-      ],
-      "listTotal": 0,
-      "kept": 0,
-      "new": 0,
-      "droppedIrrelevant": 0,
-      "droppedOld": 0,
-      "detailOk": 0,
-      "detailFail": 0,
-      "lastRun": "2026-12-21T23:03:51",
-      "elapsedMs": 20013
-    },
-    {
-      "id": "gx_lab",
-      "name": "高校人才网·实验教辅人员招聘",
-      "tier": "聚合招聘",
-      "unit": "",
-      "mode": "biolab",
-      "urls": [
-        "https://www.gaoxiaojob.com/column/241.html"
-      ],
-      "note": "栏目 241：教辅、实验、助理岗；按生物/医学实体词收录，剔掉物理/工程类实验室与行政财务岗",
-      "status": "fail",
-      "httpCodes": [],
-      "errors": [
-        "<urlopen error _ssl.c:1011: The handshake operation timed out>"
-      ],
-      "listTotal": 0,
-      "kept": 0,
-      "new": 0,
-      "droppedIrrelevant": 0,
-      "droppedOld": 0,
-      "detailOk": 0,
-      "detailFail": 0,
-      "lastRun": "2026-12-21T23:03:51",
-      "elapsedMs": 20032
-    },
-    {
-      "id": "gx_sydw",
-      "name": "高校人才网·事业单位招聘公告",
-      "tier": "聚合招聘",
-      "unit": "",
-      "mode": "bio",
-      "urls": [
-        "https://www.gaoxiaojob.com/zhaopin/sydw/"
-      ],
-      "note": "事业单位公开招聘频道（重定向到 column/4）；只留标题命中农业/畜牧/生物医药类关键词的公告",
-      "status": "fail",
-      "httpCodes": [],
-      "errors": [
-        "<urlopen error _ssl.c:1011: The handshake operation timed out>"
-      ],
-      "listTotal": 0,
-      "kept": 0,
-      "new": 0,
-      "droppedIrrelevant": 0,
-      "droppedOld": 0,
-      "detailOk": 0,
-      "detailFail": 0,
-      "lastRun": "2026-12-21T23:03:51",
-      "elapsedMs": 20011
+      "lastRun": "2026-12-21T23:09:35",
+      "elapsedMs": 11829
     }
   ]
 }
