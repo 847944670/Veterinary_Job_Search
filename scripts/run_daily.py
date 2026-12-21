@@ -4,9 +4,10 @@
 
 顺序不能乱：
     1) fetch_sources.py   11 个白名单源直采（拿原站发布日期）
-    2) collect.py         P0 27 条关键词刷新（结果按 URL 去重累加，不覆盖历史）
-    3) build_site_data.py 合并成前端 JSON（直采与搜索按 URL 对齐）
-    4) build_site.py      内联数据生成 site/index.html
+    2) site_watch.py      聚合站栏目监控（高校人才网兽医学/畜牧学等 8 个栏目）
+    3) collect.py         P0 关键词刷新（结果按 URL 去重累加，不覆盖历史）
+    4) build_site_data.py 合并成前端 JSON（直采与搜索按 URL 对齐）
+    5) build_site.py      内联数据生成 site/index.html
 
 用法：
     python scripts/run_daily.py                # 全流程
@@ -74,6 +75,7 @@ def main() -> None:
         log.write("\n\n===== RUN %s =====\n" % stamp.isoformat(timespec="seconds"))
         if not args.no_fetch:
             results.append(("直采", *run("直采", ["scripts/fetch_sources.py", "--days", str(args.days)], log)))
+            results.append(("站点监控", *run("站点监控", ["scripts/site_watch.py", "--days", str(args.days)], log)))
         if not args.no_search:
             results.append(("搜索", *run("搜索", ["scripts/collect.py", "--priority", "P0",
                                                 "--batch", args.batch, "--force"], log)))

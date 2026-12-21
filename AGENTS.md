@@ -417,3 +417,19 @@
 - 当前口径（有效 1165 条）：高校人才网 **188 条**（其中实验室/科研平台 **60 条**）；全站实验室/科研平台岗位 **232 条**（岗位类 183 条）
 - 验证：`build_site.py` 通过（6114 KB）；内联 JS `node --check` 通过、92 个 DOM 引用全部存在；Chrome headless `--dump-dom` 实测 `#siteSel` 26 个选项（首个为「高校人才网（188）」）、高校人才网筹码存在、`#onlyLab` 与「实验室/平台岗位置顶」均已渲染
 - 部署：`pipeline.py --no-collect` 建模 / 建站 / 云端 / GitHub 全通；顺带修复 `deploy_site.py` 部署 CLI 版本路径写死问题（插件 0.0.43 已不存在），改为按版本自动发现 `trae-deploy.exe`
+
+**对话 30 — 新增「聚合站栏目监控」数据源（高校人才网直翻）（2026-12-21）**
+- 背景：用户指出「数据源光靠元宝搜索有局限」，要求新增从网上直接搜的数据源，明确举例「高校人才网的搜索监控」
+- 探测结论：高校人才网首页与 `/{column,announcement}/` 服务端渲染可抓（旧 `BLOCKED` 里「403 反爬」已不成立）；`/search`、`/job` 是 Vue SPA（7KB 空壳、无结果），但**学科栏目页 `/column/N.html` 可直接解析**，公告详情页 `/announcement/detail/N.html` 含发布日期、报名截止、正文、附件
+- 新增 `scripts/site_watch.py`（站点定向监控）：翻栏目页 → 按标题/学科口径过滤 → 新条目抓详情页取「发布日期 / 报名截止 / 正文 / 附件」→ 合并进 `data/site/live.json` 与 `data/site/source_health.json`（与直采共用一套库）；`--source / --days / --max-detail / --no-detail / --delay`
+- `scripts/sources.py` 新增 `SITE_WATCH` 8 个栏目（`sourceName` 统一为「高校人才网」，栏目名放 `name/column`，保证网站「来源站点」仍是一条）：
+  - gx_vet 兽医学(196)、gx_animal 畜牧学(195)、gx_aqua 水产(198)（mode=vet，因栏目含推荐位）
+  - gx_lab 实验教辅/助理(241)、gx_inst 自然与应用科研机构(249)、gx_bio 生物学(146)、gx_bme 生物医学工程(181)、gx_sydw 事业单位频道（mode=vet）
+  - `BLOCKED` 移除「高校人才网」条目
+- `scripts/build_site_data.py`：`tier=="聚合招聘"` 的直采条目 → 渠道 `站点监控`、分级 `aggregator`、`categoryLabel=岗位（站点监控）`、`priority=watch`、`gradeReason=站点监控：高校人才网「栏目」原文`；详情页抓到的 `deadline` 在正文抽不到时兜底写入 `qual.deadline`
+- `scripts/run_daily.py`：每日顺序改为 直采 → **站点监控** → 搜索 → 建模 → 建站（`--no-fetch` 时两者一起跳过）
+- 网站（`site/template.html`）：来源顺位表新增 ②「聚合站栏目监控」（带 `#srcWatch` 条数）、原②③④顺延；数据来源页新增 5 个 KPI（有效条目 / 元宝搜索 / 站点监控 / 官网直采 / 数据库行数，`#srcTopKpis` 5 列，≤1180px 回 2 列）；渠道配色与详情/列表渠道说明新增「站点监控」；STEP 2c 说明、总览标题描述同步
+- 首轮实测（8 栏目）：列表 13/12/18/14/16/20/17/78 → 收录 36 条，全部抓到详情正文，其中 33 条发布于 2026-12、20 条有报名截止、学历全部为博士或博士/硕士；`live.json` 35 → 71 条
+- 数据变化：总条目 1465 → **1501**（有效 1165 → **1196**）；渠道 `元宝搜索 1430 / 站点监控 36 / 官网直采 34 / 微信公众号 1`；高校人才网 188 → **219** 条
+- 验证：`build_site.py` 通过（6314 KB）；内联 JS `node --check` 通过、93 个 DOM 引用齐全；Chrome headless 实测 `#siteSel` 首项「高校人才网（219）」、页面出现「站点监控」130 处
+- 待办：`/search` 与 `/job` 是 SPA，若要按关键词搜全站需走其前端 API（未逆出）；后续可把 91boshi（博士人才网，地区列表 `/zhaopin/<省>/` 可抓）与科学人才网一并纳入 `SITE_WATCH`

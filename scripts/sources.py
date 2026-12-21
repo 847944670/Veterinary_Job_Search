@@ -95,6 +95,61 @@ SOURCES = [
 
 BY_ID = {s["id"]: s for s in SOURCES}
 
+# 站点定向监控：聚合招聘站（高校人才网等）的服务端渲染栏目页。
+# 与元宝搜索的区别：这里是**直接翻该站的栏目/频道**，拿到的就是该站当天的条目，
+# 不依赖搜索索引，因此更全、更快；缺点是只有列表页可见的标题，正文与日期要回详情页取。
+# sourceName 统一写成「高校人才网」，让网站的「来源站点」筛选仍是一条；栏目名放 name/watchColumn。
+SITE_WATCH = [
+    dict(
+        id="gx_vet", name="高校人才网·兽医学栏目", tier="聚合招聘", mode="all",
+        source_name="高校人才网", column="兽医学",
+        urls=["https://www.gaoxiaojob.com/column/196.html"],
+        note="学科栏目 196：兽医学，栏目内条目均属兽医方向，全部收录",
+    ),
+    dict(
+        id="gx_animal", name="高校人才网·畜牧学栏目", tier="聚合招聘", mode="all",
+        source_name="高校人才网", column="畜牧学",
+        urls=["https://www.gaoxiaojob.com/column/195.html"],
+        note="学科栏目 195：畜牧学 / 动物科学，全部收录",
+    ),
+    dict(
+        id="gx_aqua", name="高校人才网·水产栏目", tier="聚合招聘", mode="vet",
+        source_name="高校人才网", column="水产",
+        urls=["https://www.gaoxiaojob.com/column/198.html"],
+        note="学科栏目 198：水产；栏目含推荐位，按兽医/动物/水产关键词过滤",
+    ),
+    dict(
+        id="gx_lab", name="高校人才网·实验教辅人员招聘", tier="聚合招聘", mode="vet",
+        source_name="高校人才网", column="教辅/实验/助理",
+        urls=["https://www.gaoxiaojob.com/column/241.html"],
+        note="栏目 241：教辅、实验、助理岗；标题需命中兽医/动物/生物类关键词",
+    ),
+    dict(
+        id="gx_inst", name="高校人才网·自然与应用科研机构", tier="聚合招聘", mode="vet",
+        source_name="高校人才网", column="科研机构",
+        urls=["https://www.gaoxiaojob.com/column/249.html"],
+        note="栏目 249：科研院所岗位；标题需命中兽医/动物/生物类关键词",
+    ),
+    dict(
+        id="gx_bio", name="高校人才网·生物学栏目", tier="聚合招聘", mode="vet",
+        source_name="高校人才网", column="生物学",
+        urls=["https://www.gaoxiaojob.com/column/146.html"],
+        note="学科栏目 146：生物学；按兽医/动物/生物医药关键词过滤",
+    ),
+    dict(
+        id="gx_bme", name="高校人才网·生物医学工程栏目", tier="聚合招聘", mode="vet",
+        source_name="高校人才网", column="生物医学工程",
+        urls=["https://www.gaoxiaojob.com/column/181.html"],
+        note="学科栏目 181：生物医学工程；按兽医/动物/生物医药关键词过滤",
+    ),
+    dict(
+        id="gx_sydw", name="高校人才网·事业单位招聘公告", tier="聚合招聘", mode="vet",
+        source_name="高校人才网", column="事业单位",
+        urls=["https://www.gaoxiaojob.com/zhaopin/sydw/"],
+        note="事业单位公开招聘频道；只留标题命中兽医/动物/农业类关键词的公告",
+    ),
+]
+
 # 微信公众号源：文章正文页可直接抓取（带浏览器 UA 即可，不需要微信客户端），
 # 但「公众号历史文章列表」需要微信客户端会话，公开网页拿不到列表接口；
 # 因此这里配置文章链接清单，每天定时抓取清单里的文章并入库；有新文章时把链接追加到 urls。
@@ -112,8 +167,6 @@ WECHAT_SOURCES = [
 BLOCKED = [
     dict(name="中国农业科学院官网", url="https://www.caas.cn/rc/rczp/index.html",
          reason="返回 403（WAF 拦截非浏览器请求）", workaround="只能人工看，或用元宝搜索兜"),
-    dict(name="高校人才网", url="https://www.gaoxiaojob.com/",
-         reason="403 反爬，带 Referer 也拦", workaround="元宝搜索已能捞到其条目（来源标记「聚合招聘」）"),
     dict(name="科学人才网", url="https://www.sciencehr.net/zpgg/list/1-0-0-0-0-0-0-0-1.html",
          reason="列表页返回 437 字节空壳（JS 渲染 + 反爬）", workaround="同上，靠搜索兜"),
     dict(name="南京农业大学人事处", url="https://rsc.njau.edu.cn/",

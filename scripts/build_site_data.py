@@ -791,6 +791,7 @@ def main() -> None:
                     hit["workplaceSource"] = wps2
                 continue
             is_wx = x.get("tier") == "微信公众号" or "mp.weixin.qq.com" in u
+            is_watch = x.get("tier") == "聚合招聘"
             title = clean_title((x.get("title") or "")[:90])
             sal = salary_points(content)
             brief, btype = make_brief(title, content, sal)
@@ -812,6 +813,8 @@ def main() -> None:
                 "wechat" if is_wx else "direct", "job", lkind)
             latts = x.get("attachments") or []
             qual = qualification.extract(title, content, latts)
+            if not qual.get("deadline") and x.get("deadline"):
+                qual["deadline"] = x["deadline"]
             bkw = qualification.brief_keywords(title, content, qual,
                                                lgeo["city"] or lgeo["province"],
                                                "微信公众号" if is_wx else "官网直采")
@@ -845,14 +848,18 @@ def main() -> None:
                 "windowState": window_state(nd),
                 "fetchedAt": (x.get("lastSeen") or "").replace("T", " "),
                 "category": "job",
-                "categoryLabel": "岗位（公众号）" if is_wx else "岗位（直采）",
+                "categoryLabel": ("岗位（公众号）" if is_wx else
+                                  ("岗位（站点监控）" if is_watch else "岗位（直采）")),
                 "queryId": "",
-                "query": "公众号原文 · 每日抓取" if is_wx else "站内直采 · 非搜索",
-                "priority": "wechat" if is_wx else "direct",
-                "grade": "aggregator" if is_wx else "official",
-                "gradeLabel": "聚合招聘" if is_wx else "官方一手",
-                "gradeReason": ("微信公众号「%s」文章原文" % (x.get("sourceName") or "")) if is_wx
-                               else ("直采：%s 官方栏目原文" % (x.get("sourceName") or "")),
+                "query": ("公众号原文 · 每日抓取" if is_wx else
+                          ("站内监控 · 高校人才网栏目" if is_watch else "站内直采 · 非搜索")),
+                "priority": "wechat" if is_wx else ("watch" if is_watch else "direct"),
+                "grade": "aggregator" if (is_wx or is_watch) else "official",
+                "gradeLabel": "聚合招聘" if (is_wx or is_watch) else "官方一手",
+                "gradeReason": (("微信公众号「%s」文章原文" % (x.get("sourceName") or "")) if is_wx
+                                else (("站点监控：高校人才网「%s」栏目原文" % (x.get("watchColumn") or ""))
+                                      if is_watch
+                                      else ("直采：%s 官方栏目原文" % (x.get("sourceName") or "")))),
                 "brief": brief,
                 "briefType": btype,
                 "briefKeywords": bkw,
@@ -884,7 +891,8 @@ def main() -> None:
     for it in items:
         it.setdefault("origin", "search")
         it["unitType"] = classify_unit_type(it.get("unit", ""), it.get("title", ""))
-        it["channel"] = classify_channel(it.get("url", ""), it.get("site", ""), it["origin"])
+        it["channel"] = ("站点监控" if it.get("tier") == "聚合招聘"
+                         else classify_channel(it.get("url", ""), it.get("site", ""), it["origin"]))
 
     # 同题重复（同一单位 + 同一标题，来自不同站点）
     key_map = {}

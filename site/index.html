@@ -56,6 +56,7 @@ a{color:inherit}
 .page{display:none}.page.on{display:block}
 /* ---------- 通用块 ---------- */
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+#srcTopKpis{grid-template-columns:repeat(5,1fr)}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow)}
 .kpi .k{font-size:12px;color:var(--sub);display:flex;justify-content:space-between;align-items:center}
 .kpi .v{font-size:28px;font-weight:700;letter-spacing:-.8px;margin:6px 0 2px}
@@ -237,7 +238,7 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
 .filterbtn,.fhead,.ffoot,.fmask,.tabbar,.dfoot{display:none}
 .row .go-arrow{display:none}
 @media (max-width:1180px){
-  .kpis,.gates{grid-template-columns:repeat(2,1fr)}
+  .kpis,#srcTopKpis,.gates{grid-template-columns:repeat(2,1fr)}
   .grid2,.grid21{grid-template-columns:1fr}
 }
 @media (max-width:860px){
@@ -481,14 +482,14 @@ body.shownotes .note{display:block}
         <div class="slim-hide">
         <div class="note">
           <b>数据来源承诺：</b>本站所有数字都来自 <b>腾讯云元宝搜索 SearchPro</b> 的返回结果快照（批次 <span id="noteBatch">—</span>）
-          与 <b>白名单官网栏目直采</b>，不做人工编造、不做推算填充。每条记录都标注 <b>来源渠道（元宝搜索 / 官网直采）</b>，
+          与 <b>白名单官网栏目直采</b>、<b>聚合招聘站栏目监控（高校人才网学科栏目）</b>，不做人工编造、不做推算填充。每条记录都标注 <b>来源渠道（元宝搜索 / 官网直采 / 站点监控）</b>，
           并保留 <b>原文网址 / 来源站点 / 发布日期 / 命中关键词</b>，
           在「岗位库」点开任意条目、或在「关键词台账」核对任一关键词，都能直接走回原文。
         </div>
 
         <div class="grid2">
           <div class="panel"><h3><span class="bar"></span>来源渠道构成</h3>
-            <div class="hint">每条记录都能说清是「元宝搜索」捞到的，还是「官网直采」拿的</div>
+            <div class="hint">每条记录都能说清是「元宝搜索」捞到的、「官网直采」拿的，还是「站点监控」从高校人才网栏目翻的</div>
             <div id="channelBars"></div></div>
           <div class="panel"><h3><span class="bar"></span>单位类型构成</h3>
             <div class="hint">高校 / 企业 / 科研院所与实验室 / 政府·事业单位 / 医院，点击直接筛岗位</div>
@@ -722,11 +723,12 @@ body.shownotes .note{display:block}
       <!-- ============ 数据来源 ============ -->
       <section class="page" id="p-source">
         <div class="note">
-          <b>这一页专门回答：每条数据到底是从哪来的。</b>渠道只有四条 ——
+          <b>这一页专门回答：每条数据到底是从哪来的。</b>渠道只有五条 ——
           ① 腾讯云元宝搜索 SearchPro 按关键词检索（标注为「元宝搜索」）；
           ② 白名单官网栏目每日直采（标注为「官网直采」）；两者都命中的标「搜索 + 直采」；
-          ③ 微信公众号：人工核验清单 + <strong>已接入「农研职通车」文章页直采</strong>（标注为「微信公众号」，每天定时抓取配置的文章链接；接口索引命中仍为 0）；
-          ④ 用户投稿规划中。
+          ③ 聚合招聘站栏目监控：直接翻<b>高校人才网</b>兽医学 / 畜牧学 / 水产 / 实验教辅 / 科研机构等栏目（标注为「站点监控」，不依赖搜索索引，抓当天新公告）；
+          ④ 微信公众号：人工核验清单 + <strong>已接入「农研职通车」文章页直采</strong>（标注为「微信公众号」，每天定时抓取配置的文章链接；接口索引命中仍为 0）；
+          ⑤ 用户投稿规划中。
           每条记录在岗位库列表与详情抽屉里都会显示<strong>来源渠道 + 来源站点 + 原文链接 + 命中关键词</strong>；
           搜索与直采内容上站前还会经过 <strong>Agent 识别筛选</strong>（兽医相关性 + 招聘意图 + 单位属性），无效内容默认隐藏、理由可查。
         </div>
@@ -762,13 +764,16 @@ body.shownotes .note{display:block}
               <tr><td><b>①</b></td><td style="white-space:nowrap"><b>搜索接口</b></td>
                 <td>腾讯云元宝搜索 SearchPro（wsa.tencentcloudapi.com），按关键词矩阵检索（共 215 条，P0 48 条已跑，覆盖兽医 / 动物医学 / 生物医学 / 生物医药，博士 + 硕士 / 硕博岗位），返回正文 + 来源站点 + 目标网址</td>
                 <td><span class="tag official">已接入 · 覆盖最广</span></td><td class="num"><b id="srcSearch">—</b></td></tr>
-              <tr><td>②</td><td style="white-space:nowrap"><b>一手源直采</b></td>
+              <tr><td>②</td><td style="white-space:nowrap"><b>聚合站栏目监控</b></td>
+                <td>直接翻<b>高校人才网</b>的学科栏目（兽医学 / 畜牧学 / 水产 / 生物 / 生物医学工程 / 实验教辅 / 科研机构）与事业单位频道，共 8 个栏目，每天定时抓当天新公告，日期回详情页取</td>
+                <td><span class="tag official">已接入 · 每日定时</span></td><td class="num"><b id="srcWatch">—</b></td></tr>
+              <tr><td>③</td><td style="white-space:nowrap"><b>一手源直采</b></td>
                 <td>11 个白名单站点（国家级兽医院所 / 高校人事处 / 省人社厅 / 协会）的招聘栏目，每天 22:00 自动翻一遍，拿的是原站发布日期</td>
                 <td><span class="tag official">已接入 · 每日定时</span></td><td class="num"><b id="srcDirect">—</b></td></tr>
-              <tr><td>③</td><td style="white-space:nowrap"><b>微信公众号</b></td>
+              <tr><td>④</td><td style="white-space:nowrap"><b>微信公众号</b></td>
                 <td>7 个经人工核实的公众号关注清单；其中「农研职通车」已接入文章页直采（每天定时抓取配置的文章链接，读取正文与发布时间）</td>
                 <td><span class="tag official">已接入 · 每日抓取</span></td><td class="num"><b id="srcWechat">—</b></td></tr>
-              <tr><td>④</td><td style="white-space:nowrap"><b>用户投稿</b></td>
+              <tr><td>⑤</td><td style="white-space:nowrap"><b>用户投稿</b></td>
                 <td>结构化投稿表单 + 人工复核，用来补"谁去了、拿了多少、待得怎么样"</td>
                 <td><span class="tag ghost">规划中</span></td><td class="num"><b>0</b></td></tr>
             </tbody></table></div>
@@ -781,7 +786,7 @@ body.shownotes .note{display:block}
         </div>
         <div class="panel">
           <h3><span class="bar"></span>一手源直采 · 每天 22:00 自动跑</h3>
-          <div class="hint">这 11 个源是招人公告的原始发布地，直采拿到的日期比聚合站转载早；失败也照实记录，不假装覆盖</div>
+          <div class="hint">这 11 个官网源 + 8 个聚合站栏目（高校人才网）是招人公告的发布地或主阵地，直采拿到的日期比转载更早；失败也照实记录，不假装覆盖</div>
           <div class="kpis" id="srcKpis"></div>
           <div class="tb-wrap" style="max-height:none"><table class="tb">
             <thead><tr><th>源</th><th>层级</th><th>状态</th><th class="num">列表</th><th class="num">收录</th><th class="num">本轮新增</th><th class="num">耗时</th><th>采集口径</th></tr></thead>
@@ -888,8 +893,8 @@ python scripts/build_site.py</div></div>
     "snapshot": "data/raw/20261215/collected.json",
     "ledgerPath": "data/raw/20261215/stats.json"
   },
-  "total": 1465,
-  "effective": 1165,
+  "total": 1501,
+  "effective": 1196,
   "noiseCount": 26,
   "items": [
     {
@@ -3072,7 +3077,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0013",
+      "id": "lv0048",
       "title": "山东农业大学2026年公开招聘人员简章（第二批博士）",
       "unit": "山东农业大学",
       "city": "泰安",
@@ -3233,7 +3238,7 @@ python scripts/build_site.py</div></div>
       "channel": "官网直采"
     },
     {
-      "id": "lv0028",
+      "id": "lv0064",
       "title": "山东农业大学2026年诚聘海内外优秀人才简章",
       "unit": "山东农业大学",
       "city": "泰安",
@@ -3392,7 +3397,7 @@ python scripts/build_site.py</div></div>
       "channel": "官网直采"
     },
     {
-      "id": "lv0006",
+      "id": "lv0039",
       "title": "广东食品药品职业学院2026年公开招聘博士研究生公告",
       "unit": "广东食品药品职业学院",
       "city": "",
@@ -3738,7 +3743,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0001",
+      "id": "lv0027",
       "title": "广东交通职业技术学院2026年第三批公开招聘事业单位工作人员公告",
       "unit": "广东交通职业技术学院",
       "city": "",
@@ -3966,7 +3971,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0020",
+      "id": "lv0056",
       "title": "广州中医药大学第三附属医院2026年第一批公开招聘工作人员公告",
       "unit": "广州中医药大学第三附属医院",
       "city": "广州",
@@ -4199,7 +4204,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0007",
+      "id": "lv0042",
       "title": "华南农业大学2026年公开招聘专业技术人员（第三批）公告",
       "unit": "华南农业大学",
       "city": "广州",
@@ -4451,7 +4456,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0023",
+      "id": "lv0059",
       "title": "广东石油化工学院2026年公开招聘辅导员（第二批）公告",
       "unit": "广东石油化工学院",
       "city": "",
@@ -4881,7 +4886,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0009",
+      "id": "lv0044",
       "title": "山东农业大学作物微结构研究院隋森芳院士团队诚聘海内外优秀人才",
       "unit": "山东农业大学作物微结构研究院",
       "city": "泰安",
@@ -5634,7 +5639,7 @@ python scripts/build_site.py</div></div>
       "dupCount": 2
     },
     {
-      "id": "lv0029",
+      "id": "lv0065",
       "title": "中国农业科学院2026年度第二批统一公开招聘公告",
       "unit": "中国农业科学院",
       "city": "北京",
@@ -5843,7 +5848,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0016",
+      "id": "lv0051",
       "title": "中国农业科学院2026年度第三批统一公开招聘公告",
       "unit": "中国农业科学院",
       "city": "北京",
@@ -7306,7 +7311,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0032",
+      "id": "lv0068",
       "title": "中国兽医药品监察所（农业农村部兽药评审中心）2026年度公开招聘高校毕业生面试公告",
       "unit": "中国兽医药品监察所（农业农村部兽药评审中心",
       "city": "北京",
@@ -8036,7 +8041,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0011",
+      "id": "lv0046",
       "title": "华中农业大学动物科学技术学院、动物医学院劳动聘用制农业农村部猪数智育种重点实验室秘书招聘公告",
       "unit": "华中农业大学动物科学技术学院",
       "city": "武汉",
@@ -8145,7 +8150,7 @@ python scripts/build_site.py</div></div>
       "channel": "官网直采"
     },
     {
-      "id": "lv0015",
+      "id": "lv0050",
       "title": "华中农业大学动物科学技术学院、动物医学院劳动聘用制医师助理招聘公告",
       "unit": "华中农业大学动物科学技术学院",
       "city": "武汉",
@@ -8455,7 +8460,7 @@ python scripts/build_site.py</div></div>
       "dupCount": 3
     },
     {
-      "id": "lv0012",
+      "id": "lv0047",
       "title": "华中农业大学动物科学技术学院、动物医学院劳动聘用制国家家畜工程中心主任助理招聘公告",
       "unit": "华中农业大学动物科学技术学院",
       "city": "武汉",
@@ -8859,7 +8864,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0014",
+      "id": "lv0049",
       "title": "中国农业科学院哈尔滨兽医研究所2026年第二、三批公开招聘笔试公告",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -9168,7 +9173,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0027",
+      "id": "lv0063",
       "title": "中国农业科学院哈尔滨兽医研究所高层次人才招聘公告",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -10057,7 +10062,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0005",
+      "id": "lv0035",
       "title": "华中农业大学动物科学技术学院、动物医学院劳动聘用制实验动物中心科研助理招聘公告",
       "unit": "华中农业大学动物科学技术学院",
       "city": "武汉",
@@ -10253,7 +10258,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0034",
+      "id": "lv0070",
       "title": "公开招聘表格下载",
       "unit": "中国农业科学院上海兽医研究所",
       "city": "上海",
@@ -11795,7 +11800,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0000",
+      "id": "lv0026",
       "title": "创新团队首席科学家招聘公告",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -12196,7 +12201,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0024",
+      "id": "lv0060",
       "title": "山东农业大学果树方向博士后招聘",
       "unit": "山东农业大学",
       "city": "泰安",
@@ -12789,7 +12794,7 @@ python scripts/build_site.py</div></div>
       "dupCount": 3
     },
     {
-      "id": "lv0033",
+      "id": "lv0069",
       "title": "山东农业大学养分资源高效利用理论与技术创新团队博士后招聘公告",
       "unit": "山东农业大学",
       "city": "泰安",
@@ -13833,7 +13838,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0017",
+      "id": "lv0052",
       "title": "中国动物卫生与流行病学中心2026年博士后研究人员招收公告",
       "unit": "中国动物卫生与流行病学中心",
       "city": "青岛",
@@ -15697,7 +15702,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0008",
+      "id": "lv0043",
       "title": "中国农业科学院哈尔滨兽医研究所2026年度第二、三批公开招聘面试公告",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -19477,7 +19482,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0002",
+      "id": "lv0028",
       "title": "华中农业大学动物科学技术学院、动物医学院农业农村部猪数智育种重点实验室秘书招聘结果公示",
       "unit": "华中农业大学动物科学技术学院",
       "city": "武汉",
@@ -19585,7 +19590,7 @@ python scripts/build_site.py</div></div>
       "channel": "官网直采"
     },
     {
-      "id": "lv0003",
+      "id": "lv0029",
       "title": "华中农业大学动物科学技术学院、动物医学院国家家畜工程中心主任助理招聘结果公示",
       "unit": "华中农业大学动物科学技术学院",
       "city": "武汉",
@@ -22873,7 +22878,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0010",
+      "id": "lv0045",
       "title": "禽呼吸道传染病创新团队编外派遣人员招聘",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -23719,7 +23724,7 @@ python scripts/build_site.py</div></div>
       "dupCount": 2
     },
     {
-      "id": "lv0031",
+      "id": "lv0067",
       "title": "后勤服务中心保卫科编外派遣人员招聘",
       "unit": "后勤服务中心",
       "city": "哈尔滨",
@@ -24406,7 +24411,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0018",
+      "id": "lv0053",
       "title": "关于取消中国农业科学院哈尔滨兽医研究所2026年度第一批统一公开招聘岗位招聘计划的公告",
       "unit": "取消中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -25628,7 +25633,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0022",
+      "id": "lv0058",
       "title": "后勤服务中心编外派遣人员招聘",
       "unit": "后勤服务中心",
       "city": "哈尔滨",
@@ -25933,7 +25938,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0021",
+      "id": "lv0057",
       "title": "动物流感基础与防控研究创新团队编外派遣人员招聘",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -26046,7 +26051,7 @@ python scripts/build_site.py</div></div>
       "channel": "官网直采"
     },
     {
-      "id": "lv0030",
+      "id": "lv0066",
       "title": "关于取消中国农业科学院哈尔滨兽医研究所2026年第一批公开招聘面试的公告",
       "unit": "取消中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -26333,7 +26338,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0019",
+      "id": "lv0054",
       "title": "后勤服务中心编外派遣人员招聘",
       "unit": "后勤服务中心",
       "city": "哈尔滨",
@@ -26543,7 +26548,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0026",
+      "id": "lv0062",
       "title": "重要人兽共患病与烈性外来病团队编外派遣人员招聘",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -27047,7 +27052,7 @@ python scripts/build_site.py</div></div>
       "dupCount": 2
     },
     {
-      "id": "lv0025",
+      "id": "lv0061",
       "title": "禽免疫抑制病团队编外派遣人员招聘",
       "unit": "中国农业科学院哈尔滨兽医研究所",
       "city": "哈尔滨",
@@ -30647,6 +30652,3499 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
+      "id": "lv0000",
+      "title": "龙岩学院2026年公开招聘高层次人才方案",
+      "unit": "未标注单位",
+      "city": "龙岩",
+      "province": "福建省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：龙岩 查看此公告的职位列表 全部有编 安家费 生活补贴 科研启动经费  → 龙岩 查看此公告的职位列表 全部有编",
+      "cityList": [
+        "龙岩",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "龙岩",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 70,
+      "agentReasons": [
+        "正文命中兽医核心词：兽医",
+        "标题有招聘意图：招聘、高层次人才、公开招聘"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/386396.html",
+      "date": "2026-12-21",
+      "dateNorm": "2026-12-21",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「兽医学」栏目原文",
+      "brief": "博士后 · 要求博士学位 · 专业 在国际知名四大世界大学排名之一最新学科排 · 地点 龙岩",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/硕士",
+        "专业见附件",
+        "截止2026-12-31",
+        "龙岩"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "正文未列明专业（见附件岗位表）",
+        "majorType": "未标明",
+        "ageLimit": "40周岁以下、45周岁以下",
+        "applyWindow": "5. 年龄要求：博士报名者年龄原则上不超过 40 周岁（ 1985 年 3 月及以后出生）",
+        "deadline": "2026-12-31",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：正文未列明专业（见附件岗位表）",
+          "年龄要求：40周岁以下、45周岁以下",
+          "报名时间：5. 年龄要求：博士报名者年龄原则上不超过 40 周岁（ 1985 年 3 月及以后出生）",
+          "具有副高级专业技术任职资格的报名者年龄原则上不超过 45 周岁（ 1980 年 3 月及以后出生）",
+          "具有正高级专业技术任职资格的报名者年龄原则上不超过 50 周岁（ 1975 年 3 月及以后出生）"
+        ],
+        "attachments": [
+          {
+            "title": "附件：2026年龙岩学院人才引进报名表.docx",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260319161119_27550.docx?attname=%E9%99%84%E4%BB%B6%EF%BC%9A2026%E5%B9%B4%E9%BE%99%E5%B2%A9%E5%AD%A6%E9%99%A2%E4%BA%BA%E6%89%8D%E5%BC%95%E8%BF%9B%E6%8A%A5%E5%90%8D%E8%A1%A8.docx&download",
+            "ext": "DOCX"
+          }
+        ]
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2026-12-31",
+      "expireState": "active",
+      "attachments": [
+        {
+          "title": "附件：2026年龙岩学院人才引进报名表.docx",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260319161119_27550.docx?attname=%E9%99%84%E4%BB%B6%EF%BC%9A2026%E5%B9%B4%E9%BE%99%E5%B2%A9%E5%AD%A6%E9%99%A2%E4%BA%BA%E6%89%8D%E5%BC%95%E8%BF%9B%E6%8A%A5%E5%90%8D%E8%A1%A8.docx&download",
+          "ext": "DOCX"
+        }
+      ],
+      "summary": "龙岩学院2026年公开招聘高层次人才方案-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁 厦门 银",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_vet",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 2,
+      "unitType": "未标注",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0001",
+      "title": "中国医学科学院北京协和医学院病原生物学研究所高层次人才招聘公告",
+      "unit": "中国医学科学院北京协和医学院病原生物学研究所",
+      "city": "北京",
+      "province": "北京市",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点： 北京 报名方式 → 北京 报名方式",
+      "cityList": [
+        "北京",
+        "上海",
+        "天津",
+        "重庆",
+        "吉林"
+      ],
+      "multiCity": true,
+      "workplace": "北京",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 70,
+      "agentReasons": [
+        "正文命中兽医核心词：兽医",
+        "标题有招聘意图：招聘、高层次人才、人才"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/213315.html",
+      "date": "2026-12-21",
+      "dateNorm": "2026-12-21",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「兽医学」栏目原文",
+      "brief": "博士后 · 要求博士研究生 · 地点 北京",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/本科",
+        "兽医相关",
+        "事业编制",
+        "北京"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/本科",
+        "majors": "兽医/动物相关（兽医、兽医学）",
+        "majorType": "兽医相关",
+        "ageLimit": "55周岁以下、40周岁以下",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "学历要求：博士/本科",
+          "专业要求：兽医/动物相关（兽医、兽医学）",
+          "年龄要求：55周岁以下、40周岁以下",
+          "岗位性质：事业单位编制",
+          "（二）申请人须严格遵守师德师风、医德医风、个人诚信和科研诚信等有关要求，坚持立德树人，为人师表，严格遵守教师职业道德规范",
+          "2. 一般应具有完整的博士后工作训练经历，特别优秀的紧缺人才，经所“准聘长聘系列教职聘任”教授委员会五分之四及以上到会委员同意可不受工作年限限制"
+        ],
+        "attachments": []
+      },
+      "majorType": "兽医相关",
+      "degreeLevel": "博士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [],
+      "summary": "中国医学科学院北京协和医学院病原生物学研究所高层次人才招聘公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 2,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_vet",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "科研院所/实验室",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0002",
+      "title": "湖南省张家界市2026年12月公开引进急需紧缺人才公告（第二批）",
+      "unit": "未标注单位",
+      "city": "张家界",
+      "province": "湖南省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点： 张家界 报名方式 → 张家界 报名方式",
+      "cityList": [
+        "张家界",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "张家界",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 70,
+      "agentReasons": [
+        "正文命中兽医核心词：兽医",
+        "标题有招聘意图：引进、人才"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/454556.html",
+      "date": "2026-12-21",
+      "dateNorm": "2026-12-21",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「兽医学」栏目原文",
+      "brief": "博士后 · 要求博士 · 地点 张家界",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/硕士",
+        "兽医相关",
+        "截止2026-12-28",
+        "张家界"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "兽医/动物相关（兽医、兽医学）",
+        "majorType": "兽医相关",
+        "ageLimit": "38周岁以下",
+        "applyWindow": "5. 公告和岗位计划表中其他未明确时限的报考资格条件（政治面貌、工作经历），计算截止时间均为 2026 年 11 月 30 日",
+        "deadline": "2026-12-28",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：兽医/动物相关（兽医、兽医学）",
+          "年龄要求：38周岁以下",
+          "报名时间：5. 公告和岗位计划表中其他未明确时限的报考资格条件（政治面貌、工作经历），计算截止时间均为 2026 年 11 月 30 日",
+          "3.2024 届、 2025 届、 2026 届高校毕业生的学历（学位）证书、留学归国人员学历认证和引进岗位要求的其他证书必须在现场资格审查前取得",
+          "2027 届高校毕业生的学历（学位）证书和引进岗位要求的其他证书必须在 2027 年 8 月 31 日前取得"
+        ],
+        "attachments": [
+          {
+            "title": "1. 张家界市 2026 年公开引进急需紧缺人才岗位计划表（事业单位）",
+            "url": "https://redstar.zjj.gov.cn/DFS/file/2026/12/14/20261214171200547uhea61.xlsx",
+            "ext": "XLSX"
+          },
+          {
+            "title": "2. 张家界市 2026 年公开引进急需紧缺人才岗位计划表（国有企业）",
+            "url": "https://redstar.zjj.gov.cn/DFS/file/2026/12/14/20261214171200387ynjj7l.xlsx",
+            "ext": "XLSX"
+          },
+          {
+            "title": "3. 张家界市公开引进急需紧缺人才报名表",
+            "url": "https://redstar.zjj.gov.cn/DFS/file/2026/12/14/202612141412523572flw9l.docx",
+            "ext": "DOCX"
+          },
+          {
+            "title": "4. 湖南省 2026 年考试录用公务员专业指导目录",
+            "url": "https://redstar.zjj.gov.cn/DFS/file/2026/12/14/20261214135919730g9s7nv.pdf",
+            "ext": "PDF"
+          }
+        ]
+      },
+      "majorType": "兽医相关",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2026-12-28",
+      "expireState": "active",
+      "attachments": [
+        {
+          "title": "1. 张家界市 2026 年公开引进急需紧缺人才岗位计划表（事业单位）",
+          "url": "https://redstar.zjj.gov.cn/DFS/file/2026/12/14/20261214171200547uhea61.xlsx",
+          "ext": "XLSX"
+        },
+        {
+          "title": "2. 张家界市 2026 年公开引进急需紧缺人才岗位计划表（国有企业）",
+          "url": "https://redstar.zjj.gov.cn/DFS/file/2026/12/14/20261214171200387ynjj7l.xlsx",
+          "ext": "XLSX"
+        },
+        {
+          "title": "3. 张家界市公开引进急需紧缺人才报名表",
+          "url": "https://redstar.zjj.gov.cn/DFS/file/2026/12/14/202612141412523572flw9l.docx",
+          "ext": "DOCX"
+        },
+        {
+          "title": "4. 湖南省 2026 年考试录用公务员专业指导目录",
+          "url": "https://redstar.zjj.gov.cn/DFS/file/2026/12/14/20261214135919730g9s7nv.pdf",
+          "ext": "PDF"
+        }
+      ],
+      "summary": "湖南省张家界市2026年12月公开引进急需紧缺人才公告（第二批）-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 ",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_vet",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "未标注",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0007",
+      "title": "华东交通大学2026年高层次人才招聘公告",
+      "unit": "华东交通大学",
+      "city": "南昌",
+      "province": "江西省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：南昌 查看此公告的职位列表 全部有编 科研启动费 分享 微信扫一扫 分 → 南昌 查看此公告的职位列表 全部有编",
+      "cityList": [
+        "南昌",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "南昌",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "待复核",
+      "agentCategory": "弱相关/需人工确认",
+      "agentScore": 50,
+      "agentReasons": [
+        "判为待复核：相关性线索不足，需人工确认",
+        "正文命中动物/畜牧词：生物医学、公共卫生",
+        "标题有招聘意图：招聘、高层次人才、人才"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/376306.html",
+      "date": "2026-12-21",
+      "dateNorm": "2026-12-21",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「生物医学工程」栏目原文",
+      "brief": "博士后 · 要求博士学位 · 地点 南昌",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/硕士",
+        "专业见附件",
+        "事业编制",
+        "截止2026-12-31",
+        "南昌"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "正文未列明专业（见附件岗位表）",
+        "majorType": "未标明",
+        "ageLimit": "40周岁以下、43周岁以下",
+        "applyWindow": "04招聘程序 本公告报名截止时间为 2026 年 12 月 31 日 ，招满为止",
+        "deadline": "2026-12-31",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：正文未列明专业（见附件岗位表）",
+          "年龄要求：40周岁以下、43周岁以下",
+          "岗位性质：事业单位编制",
+          "报名时间：04招聘程序 本公告报名截止时间为 2026 年 12 月 31 日 ，招满为止",
+          "具有博士后工作经历者，年龄可放宽至 43 周岁以下",
+          "顶尖人才、领军人才、学科方向带头人、业绩突出人才或具有正高级专业技术资格的年龄可再适当放宽"
+        ],
+        "attachments": [
+          {
+            "title": "附件2：华东交通大学高层次人才招聘报名表.docx",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260129155624_48293.docx?attname=%E9%99%84%E4%BB%B62%EF%BC%9A%E5%8D%8E%E4%B8%9C%E4%BA%A4%E9%80%9A%E5%A4%A7%E5%AD%A6%E9%AB%98%E5%B1%82%E6%AC%A1%E4%BA%BA%E6%89%8D%E6%8B%9B%E8%81%98%E6%8A%A5%E5%90%8D%E8%A1%A8.docx&download",
+            "ext": "DOCX"
+          },
+          {
+            "title": "附件3：华东交通大学应聘人员近亲属报告承诺书.docx",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260129155629_83227.docx?attname=%E9%99%84%E4%BB%B63%EF%BC%9A%E5%8D%8E%E4%B8%9C%E4%BA%A4%E9%80%9A%E5%A4%A7%E5%AD%A6%E5%BA%94%E8%81%98%E4%BA%BA%E5%91%98%E8%BF%91%E4%BA%B2%E5%B1%9E%E6%8A%A5%E5%91%8A%E6%89%BF%E8%AF%BA%E4%B9%A6.docx&download",
+            "ext": "DOCX"
+          }
+        ]
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2026-12-31",
+      "expireState": "active",
+      "attachments": [
+        {
+          "title": "附件2：华东交通大学高层次人才招聘报名表.docx",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260129155624_48293.docx?attname=%E9%99%84%E4%BB%B62%EF%BC%9A%E5%8D%8E%E4%B8%9C%E4%BA%A4%E9%80%9A%E5%A4%A7%E5%AD%A6%E9%AB%98%E5%B1%82%E6%AC%A1%E4%BA%BA%E6%89%8D%E6%8B%9B%E8%81%98%E6%8A%A5%E5%90%8D%E8%A1%A8.docx&download",
+          "ext": "DOCX"
+        },
+        {
+          "title": "附件3：华东交通大学应聘人员近亲属报告承诺书.docx",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260129155629_83227.docx?attname=%E9%99%84%E4%BB%B63%EF%BC%9A%E5%8D%8E%E4%B8%9C%E4%BA%A4%E9%80%9A%E5%A4%A7%E5%AD%A6%E5%BA%94%E8%81%98%E4%BA%BA%E5%91%98%E8%BF%91%E4%BA%B2%E5%B1%9E%E6%8A%A5%E5%91%8A%E6%89%BF%E8%AF%BA%E4%B9%A6.docx&download",
+          "ext": "DOCX"
+        }
+      ],
+      "summary": "华东交通大学2026年高层次人才招聘公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁 厦门 银",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_bme",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0008",
+      "title": "宁夏葡萄酒与防沙治沙职业技术学院2026年自主公开招聘10名急需紧缺专业技术人才公告",
+      "unit": "宁夏葡萄酒与防沙治沙职业技术学院",
+      "city": "银川",
+      "province": "宁夏回族自治区",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点： 银川 报名方式 → 银川 报名方式",
+      "cityList": [
+        "银川",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "银川",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 70,
+      "agentReasons": [
+        "正文命中兽医核心词：兽医",
+        "标题有招聘意图：招聘、公开招聘、人才"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/454324.html",
+      "date": "2026-12-19",
+      "dateNorm": "2026-12-19",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「兽医学」栏目原文",
+      "brief": "博士后 · 要求博士 · 地点 银川",
+      "briefType": "structured",
+      "briefKeywords": [
+        "专业技术岗",
+        "招10人",
+        "博士/硕士",
+        "不限专业",
+        "截止2026-12-17",
+        "银川"
+      ],
+      "qual": {
+        "headcount": "10人",
+        "education": "博士/硕士",
+        "majors": "不限专业",
+        "majorType": "不限专业",
+        "ageLimit": "50周岁以下",
+        "applyWindow": "",
+        "deadline": "2026-12-17",
+        "bullets": [
+          "招聘人数：10人",
+          "学历要求：博士/硕士",
+          "专业要求：不限专业",
+          "年龄要求：50周岁以下",
+          "报名截止：2026-12-17",
+          "7.留学归国博士须提供教育部留学服务中心出具的国（境）外学历学位认证书",
+          "线上报名人员可将以上材料扫描件发送至电子邮箱npjzyzg@126.com，发送的材料须按照“岗位名称+所学专业+姓名”格式命名"
+        ],
+        "attachments": [
+          {
+            "title": "宁夏葡萄酒与防沙治沙职业技术学院 2026 年急需紧缺专业技术人才岗位计划一览表",
+            "url": "https://www.nxfszs.cn/tzgg/202612/W020261218000504777503.xlsx",
+            "ext": "XLSX"
+          },
+          {
+            "title": "宁夏葡萄酒与防沙治沙职业技术学院 2026 年急需紧缺专业技术人才报名表",
+            "url": "https://www.nxfszs.cn/tzgg/202612/W020261218000506565415.docx",
+            "ext": "DOCX"
+          },
+          {
+            "title": "宁夏葡萄酒与防沙治沙职业技术学院 2026 年急需紧缺专业技术人才资格复审表",
+            "url": "https://www.nxfszs.cn/tzgg/202612/W020261218000506951502.docx",
+            "ext": "DOCX"
+          }
+        ]
+      },
+      "majorType": "不限专业",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2026-12-17",
+      "expireState": "expired",
+      "attachments": [
+        {
+          "title": "宁夏葡萄酒与防沙治沙职业技术学院 2026 年急需紧缺专业技术人才岗位计划一览表",
+          "url": "https://www.nxfszs.cn/tzgg/202612/W020261218000504777503.xlsx",
+          "ext": "XLSX"
+        },
+        {
+          "title": "宁夏葡萄酒与防沙治沙职业技术学院 2026 年急需紧缺专业技术人才报名表",
+          "url": "https://www.nxfszs.cn/tzgg/202612/W020261218000506565415.docx",
+          "ext": "DOCX"
+        },
+        {
+          "title": "宁夏葡萄酒与防沙治沙职业技术学院 2026 年急需紧缺专业技术人才资格复审表",
+          "url": "https://www.nxfszs.cn/tzgg/202612/W020261218000506951502.docx",
+          "ext": "DOCX"
+        }
+      ],
+      "summary": "宁夏葡萄酒与防沙治沙职业技术学院2026年自主公开招聘10名急需紧缺专业技术人才公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 ",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "成长空间",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "专业匹配",
+          "hits": 3,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_vet",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 2,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0010",
+      "title": "宁夏葡萄酒与防沙治沙职业技术学院2026年第二批自主公开招聘17名急需紧缺高层次人才公告",
+      "unit": "宁夏葡萄酒与防沙治沙职业技术学院",
+      "city": "银川",
+      "province": "宁夏回族自治区",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点： 银川 报名方式 → 银川 报名方式",
+      "cityList": [
+        "银川",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "银川",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "无关",
+      "agentCategory": "非兽医求职内容",
+      "agentScore": 25,
+      "agentReasons": [
+        "判为无关：非涉农机构且无兽医词：职业技术学院",
+        "正文命中动物/畜牧词：水产、生物工程、公共卫生",
+        "标题有招聘意图：招聘、高层次人才、公开招聘",
+        "非涉农机构且无兽医词：职业技术学院"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/454321.html",
+      "date": "2026-12-19",
+      "dateNorm": "2026-12-19",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「水产」栏目原文",
+      "brief": "博士后 · 要求博士研究生 · 地点 银川",
+      "briefType": "structured",
+      "briefKeywords": [
+        "招17人",
+        "博士/本科",
+        "不限专业",
+        "截止2026-12-17",
+        "银川"
+      ],
+      "qual": {
+        "headcount": "17人",
+        "education": "博士/本科",
+        "majors": "不限专业",
+        "majorType": "不限专业",
+        "ageLimit": "48周岁以下",
+        "applyWindow": "",
+        "deadline": "2026-12-17",
+        "bullets": [
+          "招聘人数：17人",
+          "学历要求：博士/本科",
+          "专业要求：不限专业",
+          "年龄要求：48周岁以下",
+          "报名截止：2026-12-17",
+          "7.留学归国博士须提供教育部留学服务中心出具的国（境）外学历学位认证书",
+          "线上报名人员可将以上材料扫描件发送至电子邮箱npjzyzp@126.com，发送的材料须按照“岗位名称+所学专业+姓名”格式命名"
+        ],
+        "attachments": [
+          {
+            "title": "《宁夏葡萄酒与防沙治沙职业技术学院 2026 年第二批急需紧缺高层次人才岗位计划一览表》",
+            "url": "https://www.nxfszs.cn/tzgg/202612/W020261217860184952652.xlsx",
+            "ext": "XLSX"
+          },
+          {
+            "title": "《宁夏葡萄酒与防沙治沙职业技术学院 2026 年第二批急需紧缺高层次人才报名表》",
+            "url": "https://www.nxfszs.cn/tzgg/202612/W020261217860185626266.docx",
+            "ext": "DOCX"
+          },
+          {
+            "title": "《宁夏葡萄酒与防沙治沙职业技术学院 2026 年第二批急需紧缺高层次人才资格复审表》",
+            "url": "https://www.nxfszs.cn/tzgg/202612/W020261217860185928054.docx",
+            "ext": "DOCX"
+          }
+        ]
+      },
+      "majorType": "不限专业",
+      "degreeLevel": "博士",
+      "expireDate": "2026-12-17",
+      "expireState": "expired",
+      "attachments": [
+        {
+          "title": "《宁夏葡萄酒与防沙治沙职业技术学院 2026 年第二批急需紧缺高层次人才岗位计划一览表》",
+          "url": "https://www.nxfszs.cn/tzgg/202612/W020261217860184952652.xlsx",
+          "ext": "XLSX"
+        },
+        {
+          "title": "《宁夏葡萄酒与防沙治沙职业技术学院 2026 年第二批急需紧缺高层次人才报名表》",
+          "url": "https://www.nxfszs.cn/tzgg/202612/W020261217860185626266.docx",
+          "ext": "DOCX"
+        },
+        {
+          "title": "《宁夏葡萄酒与防沙治沙职业技术学院 2026 年第二批急需紧缺高层次人才资格复审表》",
+          "url": "https://www.nxfszs.cn/tzgg/202612/W020261217860185928054.docx",
+          "ext": "DOCX"
+        }
+      ],
+      "summary": "宁夏葡萄酒与防沙治沙职业技术学院2026年第二批自主公开招聘17名急需紧缺高层次人才公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "成长空间",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "专业匹配",
+          "hits": 2,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_aqua",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0013",
+      "title": "浙江树人学院2026年度高层次人才招聘公告",
+      "unit": "浙江树人学院",
+      "city": "杭州",
+      "province": "浙江省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：杭州 查看此公告的职位列表 全部有编 分享 微信扫一扫 分享给你的朋友 → 杭州 查看此公告的职位列表 全部有编",
+      "cityList": [
+        "杭州",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "杭州",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "待复核",
+      "agentCategory": "弱相关/需人工确认",
+      "agentScore": 50,
+      "agentReasons": [
+        "判为待复核：相关性线索不足，需人工确认",
+        "正文命中动物/畜牧词：生物工程、公共卫生",
+        "标题有招聘意图：招聘、高层次人才、人才"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/387113.html",
+      "date": "2026-12-18",
+      "dateNorm": "2026-12-18",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「兽医学」栏目原文",
+      "brief": "博士后 · 要求博士 · 地点 杭州",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/硕士",
+        "事业编制",
+        "杭州"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "正文未列明专业",
+        "majorType": "未标明",
+        "ageLimit": "",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：正文未列明专业",
+          "岗位性质：事业单位编制",
+          "近 3 年，获省部级及以上科研项目 170 余个，核心及以上论文、专著、批示成果 1000 余个， 2025 年学校科研经费超过 2 亿元",
+          "5. 学校提供人才过渡房（须符合申请条件），协助解决配偶工作、子女入学、入托等问题"
+        ],
+        "attachments": []
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [],
+      "summary": "浙江树人学院2026年度高层次人才招聘公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁 厦门 ",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "工作强度",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_vet",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 2,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0015",
+      "title": "重庆医科大学附属第一医院2026年第四季度招聘编外工作人员公告",
+      "unit": "重庆医科大学附属第一医院",
+      "city": "重庆",
+      "province": "重庆市",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点： 重庆 报名方式 → 重庆 报名方式",
+      "cityList": [
+        "重庆",
+        "北京",
+        "上海",
+        "天津",
+        "吉林"
+      ],
+      "multiCity": true,
+      "workplace": "重庆",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 70,
+      "agentReasons": [
+        "正文命中兽医核心词：兽医",
+        "标题有招聘意图：招聘"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/454222.html",
+      "date": "2026-12-18",
+      "dateNorm": "2026-12-18",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「兽医学」栏目原文",
+      "brief": "博士后 · 要求博士 · 地点 重庆",
+      "briefType": "structured",
+      "briefKeywords": [
+        "招2人",
+        "博士/硕士",
+        "兽医相关",
+        "事业编制",
+        "截止2026-12-25",
+        "重庆"
+      ],
+      "qual": {
+        "headcount": "2人",
+        "education": "博士/硕士",
+        "majors": "兽医/动物相关（兽医、兽医学）",
+        "majorType": "兽医相关",
+        "ageLimit": "35周岁以下",
+        "applyWindow": "（一）关于年龄 本公告所要求的年龄计算截止时间为2026年12月17日，如“35周岁以下”，指未满36周岁，在1990年12月18日及以后出生，以此类推",
+        "deadline": "2026-12-25",
+        "bullets": [
+          "招聘人数：2人",
+          "学历要求：博士/硕士",
+          "专业要求：兽医/动物相关（兽医、兽医学）",
+          "年龄要求：35周岁以下",
+          "岗位性质：事业单位编制",
+          "报名时间：（一）关于年龄 本公告所要求的年龄计算截止时间为2026年12月17日，如“35周岁以下”，指未满36周岁，在1990年12月18日及以后出生，以此类推",
+          "（三）关于工作经历 本公告所要求的工作经历及最低服务期计算截止时间为2026年12月",
+          "如：2026年1月至2026年12月的连续工作经历，视为工作经历满1年（即12个月），以此类推"
+        ],
+        "attachments": [
+          {
+            "title": "附件1：岗位情况表.xlsx",
+            "url": "https://www.fahcqmu.cn/oss/20261217/152231279.xlsx",
+            "ext": "XLSX"
+          },
+          {
+            "title": "附件2：专业目录.xlsx",
+            "url": "https://www.fahcqmu.cn/oss/20260721/181422401.xlsx",
+            "ext": "XLSX"
+          },
+          {
+            "title": "附件3：招聘系统应聘端操作手册.doc",
+            "url": "https://www.fahcqmu.cn/oss/20260721/181434429.doc",
+            "ext": "DOC"
+          }
+        ]
+      },
+      "majorType": "兽医相关",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2026-12-25",
+      "expireState": "active",
+      "attachments": [
+        {
+          "title": "附件1：岗位情况表.xlsx",
+          "url": "https://www.fahcqmu.cn/oss/20261217/152231279.xlsx",
+          "ext": "XLSX"
+        },
+        {
+          "title": "附件2：专业目录.xlsx",
+          "url": "https://www.fahcqmu.cn/oss/20260721/181422401.xlsx",
+          "ext": "XLSX"
+        },
+        {
+          "title": "附件3：招聘系统应聘端操作手册.doc",
+          "url": "https://www.fahcqmu.cn/oss/20260721/181434429.doc",
+          "ext": "DOC"
+        }
+      ],
+      "summary": "重庆医科大学附属第一医院2026年第四季度招聘编外工作人员公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "工作强度",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_vet",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "医院",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0016",
+      "title": "阿克苏职业技术学院2026年下半年引进26名急需紧缺人才公告",
+      "unit": "阿克苏职业技术学院",
+      "city": "北京",
+      "province": "北京市",
+      "geoSource": "正文地名（出现 2 次）",
+      "geoEvidence": "业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 ",
+      "cityList": [
+        "北京",
+        "上海",
+        "天津",
+        "重庆",
+        "吉林"
+      ],
+      "multiCity": true,
+      "workplace": "北京",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 70,
+      "agentReasons": [
+        "正文命中兽医核心词：兽医",
+        "标题有招聘意图：引进、人才"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/454121.html",
+      "date": "2026-12-18",
+      "dateNorm": "2026-12-18",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「兽医学」栏目原文",
+      "brief": "博士后 · 要求博士研究生 · 地点 阿克苏",
+      "briefType": "structured",
+      "briefKeywords": [
+        "招26人",
+        "博士/硕士",
+        "兽医相关",
+        "截止2026-12-31",
+        "北京"
+      ],
+      "qual": {
+        "headcount": "26人",
+        "education": "博士/硕士",
+        "majors": "兽医/动物相关（兽医、畜牧、兽医学）",
+        "majorType": "兽医相关",
+        "ageLimit": "48周岁以下",
+        "applyWindow": "（五）符合招聘岗位年龄要求，48周岁及以下是指1977年12月1日（含）后出生",
+        "deadline": "2026-12-31",
+        "bullets": [
+          "招聘人数：26人",
+          "学历要求：博士/硕士",
+          "专业要求：兽医/动物相关（兽医、畜牧、兽医学）",
+          "年龄要求：48周岁以下",
+          "招聘对象：（一）高学历人才",
+          "报名时间：（五）符合招聘岗位年龄要求，48周岁及以下是指1977年12月1日（含）后出生",
+          "具有正高级职称资格的专业技术人才，学历可放宽至硕士，年龄在48周岁及以下",
+          "2027年应届毕业生须在2027年7月31日前取得报考岗位所需学历、学位证书"
+        ],
+        "attachments": [
+          {
+            "title": "附件：附件1：阿克苏职业技术学院2026年引进人才岗位表.xls",
+            "url": "https://www.akszy.edu.cn/html/840/2026-12-16/content-15974.html",
+            "ext": ""
+          }
+        ]
+      },
+      "majorType": "兽医相关",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2026-12-31",
+      "expireState": "active",
+      "attachments": [
+        {
+          "title": "附件：附件1：阿克苏职业技术学院2026年引进人才岗位表.xls",
+          "url": "https://www.akszy.edu.cn/html/840/2026-12-16/content-15974.html",
+          "ext": ""
+        }
+      ],
+      "summary": "阿克苏职业技术学院2026年下半年引进26名急需紧缺人才公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "专业匹配",
+          "hits": 2,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_vet",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 2,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0017",
+      "title": "福建农林大学动物科学学院2026年诚聘全职博士后",
+      "unit": "福建农林大学动物科学学院",
+      "city": "福州",
+      "province": "福建省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点： 福州 报名方式 → 福州 报名方式",
+      "cityList": [
+        "福州",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "福州",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 85,
+      "agentReasons": [
+        "标题命中兽医核心词：动物科学",
+        "标题有招聘意图：诚聘、博士后"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/454171.html",
+      "date": "2026-12-18",
+      "dateNorm": "2026-12-18",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「兽医学」栏目原文",
+      "brief": "博士后 · 要求博士研究生 · 薪资 年薪30万 · 地点 福州",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士后",
+        "招70人",
+        "博士/硕士",
+        "兽医相关",
+        "事业编制",
+        "福州"
+      ],
+      "qual": {
+        "headcount": "70人",
+        "education": "博士/硕士",
+        "majors": "兽医/动物相关（兽医、动物医学、动物科学）",
+        "majorType": "兽医相关",
+        "ageLimit": "35周岁以下、40周岁以下",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "招聘人数：70人",
+          "学历要求：博士/硕士",
+          "专业要求：兽医/动物相关（兽医、动物医学、动物科学）",
+          "年龄要求：35周岁以下、40周岁以下",
+          "岗位性质：事业单位编制",
+          "（1）个人简历（含学习工作经历、主要研究方向、代表性成果清单、联系方式等）",
+          "（2）博士学位证书及毕业证书扫描件（应届博士可提供答辩决议或预答辩证明）"
+        ],
+        "attachments": []
+      },
+      "majorType": "兽医相关",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [],
+      "summary": "福建农林大学动物科学学院2026年诚聘全职博士后-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁 ",
+      "contentLen": 5984,
+      "salary": [
+        {
+          "low": 300000.0,
+          "high": 300000.0,
+          "raw": "年薪30万",
+          "evidence": "学院依托生物学博士后流动站，面向海内外诚聘全职博士后，年薪30万元起，出站可入职，诚邀优秀青年学者加盟！ 二、招聘信息 （一）｜招聘类型 全职博士后：人事关系转入我校并全职在我校开展科研工作的博士后。",
+          "type": "salary"
+        }
+      ],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_vet",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 2,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0018",
+      "title": "浙江万里学院2026年度公开招聘特殊专业技术岗位公告",
+      "unit": "浙江万里学院",
+      "city": "宁波",
+      "province": "浙江省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：宁波 查看此公告的职位列表 全部有编 安家费 子女入学安排 科研资金  → 宁波 查看此公告的职位列表 全部有编",
+      "cityList": [
+        "宁波",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "宁波",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "待复核",
+      "agentCategory": "弱相关/需人工确认",
+      "agentScore": 50,
+      "agentReasons": [
+        "判为待复核：相关性线索不足，需人工确认",
+        "正文命中动物/畜牧词：畜牧、水产、养殖",
+        "标题有招聘意图：招聘、岗位、公开招聘"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/386062.html",
+      "date": "2026-12-18",
+      "dateNorm": "2026-12-18",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「畜牧学」栏目原文",
+      "brief": "博士后 · 要求博士学位 · 地点 宁波",
+      "briefType": "structured",
+      "briefKeywords": [
+        "专业技术岗",
+        "博士/硕士",
+        "事业编制",
+        "截止2026-03-10",
+        "宁波"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "正文未列明专业",
+        "majorType": "未标明",
+        "ageLimit": "",
+        "applyWindow": "（来源： http://www.zwu.edu.cn ，截至 2026 年 3 月 10 日 ） 二、招聘原则和办法 招聘工作坚持公开、平等、竞争、择优原则，按照德才兼备的用人标准，采取公开报名、考核和择优聘用的办法进行",
+        "deadline": "2026-03-10",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：正文未列明专业",
+          "招聘对象：基本条件 （一）遵守中华人民共和国宪法、法律和法规； （二）遵守纪律、品行端正，具备良好的职业素质； （三）具有招聘岗位所需的学历、资历、专",
+          "岗位性质：事业单位编制",
+          "报名时间：（来源： http://www.zwu.edu.cn ，截至 2026 年 3 月 10 日 ） 二、招聘原则和办法 招聘工作坚持公开、平等、竞争、择优原则，按照德才兼备的用人标准，采取公开报名、考核",
+          "王 老师13567943952 法学院 法学院专任教师1 2 *48 周岁 * 研究生/博士 法学、知识产权等相关专业 须符合我校C类及以上人才认定标准",
+          "张 老师0574-88222036 法学院 法学院专任教师2 2 48 周岁 * 研究生/博士 法学、知识产权等相关专业 具有高级职称者学历学位可放宽"
+        ],
+        "attachments": []
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2026-03-10",
+      "expireState": "expired",
+      "attachments": [],
+      "summary": "浙江万里学院2026年度公开招聘特殊专业技术岗位公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 4,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_animal",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 2,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0019",
+      "title": "贵州工商职业大学2026年12月公开招聘16名专任教师公告",
+      "unit": "贵州工商职业大学",
+      "city": "贵阳",
+      "province": "贵州省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点： 贵阳 报名方式 → 贵阳 报名方式",
+      "cityList": [
+        "贵阳",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "贵阳·市清镇",
+      "workplaceSource": "正文城市+区县",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 70,
+      "agentReasons": [
+        "正文命中兽医核心词：兽医、动物医学、畜牧兽医",
+        "标题有招聘意图：招聘、专任教师、公开招聘"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/454071.html",
+      "date": "2026-12-18",
+      "dateNorm": "2026-12-18",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「畜牧学」栏目原文",
+      "brief": "博士后 · 要求博士 · 地点 贵阳",
+      "briefType": "structured",
+      "briefKeywords": [
+        "专任教师",
+        "招16人",
+        "博士/硕士",
+        "兽医相关",
+        "事业编",
+        "截止2027-01-25",
+        "贵阳"
+      ],
+      "qual": {
+        "headcount": "16人",
+        "education": "博士/硕士",
+        "majors": "兽医/动物相关（兽医、动物医学、畜牧）",
+        "majorType": "兽医相关",
+        "ageLimit": "45周岁以下",
+        "applyWindow": "报名时间 2026年12月16日9:00至2027年1月25日17:00，逾期不再受理",
+        "deadline": "2027-01-25",
+        "bullets": [
+          "招聘人数：16人",
+          "学历要求：博士/硕士",
+          "专业要求：兽医/动物相关（兽医、动物医学、畜牧）",
+          "年龄要求：45周岁以下",
+          "报名时间：报名时间 2026年12月16日9:00至2027年1月25日17:00，逾期不再受理",
+          "4.国（境）外高校毕业生须在入职前取得教育部留学服务中心出具的学历学位认证书",
+          "六、特别提示 1.报名材料须真实、完整、清晰"
+        ],
+        "attachments": [
+          {
+            "title": "附件贵州工商职业大学应聘登记表 .docx",
+            "url": "https://dfiles.italent.cn/download/recruitmentcloudpublicfile/607635/1797330487/3/1dced0606a1b4b8badb10e2ad6a15afe.docx?sig_d=3&amp;sig_t=1797330487&amp;sig_u=610942317&amp;sig_v=1&amp;sig=b076884f2c12a5abcc2be8bc6ec2d7f459832dc7",
+            "ext": "DOCX"
+          }
+        ]
+      },
+      "majorType": "兽医相关",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2027-01-25",
+      "expireState": "active",
+      "attachments": [
+        {
+          "title": "附件贵州工商职业大学应聘登记表 .docx",
+          "url": "https://dfiles.italent.cn/download/recruitmentcloudpublicfile/607635/1797330487/3/1dced0606a1b4b8badb10e2ad6a15afe.docx?sig_d=3&amp;sig_t=1797330487&amp;sig_u=610942317&amp;sig_v=1&amp;sig=b076884f2c12a5abcc2be8bc6ec2d7f459832dc7",
+          "ext": "DOCX"
+        }
+      ],
+      "summary": "贵州工商职业大学2026年12月公开招聘16名专任教师公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "工作强度",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 4,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_animal",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0020",
+      "title": "河南师范大学水产博士后科研流动站2026年招聘博士后公告",
+      "unit": "河南师范大学",
+      "city": "新乡",
+      "province": "河南省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点： 新乡 报名方式 → 新乡 报名方式",
+      "cityList": [
+        "新乡",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "新乡",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "待复核",
+      "agentCategory": "弱相关/需人工确认",
+      "agentScore": 45,
+      "agentReasons": [
+        "判为待复核：相关性线索不足，需人工确认",
+        "标题命中动物/畜牧词：水产",
+        "标题有招聘意图：招聘、博士后",
+        "非涉农机构且无兽医词：师范"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/454297.html",
+      "date": "2026-12-18",
+      "dateNorm": "2026-12-18",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「水产」栏目原文",
+      "brief": "博士后 · 要求博士研究生 · 薪资 年薪20万 · 地点 新乡",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士后",
+        "招120人",
+        "博士/硕士",
+        "事业编制",
+        "新乡"
+      ],
+      "qual": {
+        "headcount": "120人",
+        "education": "博士/硕士",
+        "majors": "正文未列明专业",
+        "majorType": "未标明",
+        "ageLimit": "35周岁以下",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "招聘人数：120人",
+          "学历要求：博士/硕士",
+          "专业要求：正文未列明专业",
+          "年龄要求：35周岁以下",
+          "岗位性质：事业单位编制",
+          "②表明申请人研究能力和学术水平的成果清单及佐证材料，包括学术论文、科研项目、荣誉奖项、专利或软件著作权等"
+        ],
+        "attachments": []
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [],
+      "summary": "河南师范大学水产博士后科研流动站2026年招聘博士后公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐",
+      "contentLen": 5984,
+      "salary": [
+        {
+          "low": 200000.0,
+          "high": 200000.0,
+          "raw": "年薪20万",
+          "evidence": "四、薪资待遇 类别 主要待遇 师资博士后 基本年薪20万/年起，达到学校当年A类博士引进科研业绩条件者为30万/年；",
+          "type": "salary"
+        }
+      ],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_aqua",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "命中兽医/动物关键词",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0021",
+      "title": "蓝色种业黄海实验室水产动物遗传育种课题组2026年12月招聘1名科研助理公告",
+      "unit": "蓝色种业黄海实验室",
+      "city": "盐城",
+      "province": "江苏省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点： 盐城 报名方式 → 盐城 报名方式",
+      "cityList": [
+        "盐城",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "盐城",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 70,
+      "agentReasons": [
+        "正文命中兽医核心词：兽医",
+        "标题有招聘意图：招聘、科研助理"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/454069.html",
+      "date": "2026-12-18",
+      "dateNorm": "2026-12-18",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「水产」栏目原文",
+      "brief": "博士后 · 要求博士 · 地点 盐城",
+      "briefType": "structured",
+      "briefKeywords": [
+        "科研岗",
+        "招1人",
+        "博士/硕士",
+        "兽医相关",
+        "事业编制",
+        "截止2027-01-15",
+        "盐城"
+      ],
+      "qual": {
+        "headcount": "1人",
+        "education": "博士/硕士",
+        "majors": "兽医/动物相关（兽医、动物遗传、兽医学）",
+        "majorType": "兽医相关",
+        "ageLimit": "",
+        "applyWindow": "简历投递截止日期为2027年1月15日",
+        "deadline": "2027-01-15",
+        "bullets": [
+          "招聘人数：1人",
+          "学历要求：博士/硕士",
+          "专业要求：兽医/动物相关（兽医、动物遗传、兽医学）",
+          "岗位性质：事业单位编制",
+          "报名时间：简历投递截止日期为2027年1月15日",
+          "2.岗位职责： （1）科研项目申报与全过程管理：撰写申报书、任务书及结题报告",
+          "三、应聘条件 1.学历背景：具有水产养殖学、生物学、遗传学、海洋生物学等相关专业硕士及以上学历（含2027届应届毕业生）"
+        ],
+        "attachments": []
+      },
+      "majorType": "兽医相关",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2027-01-15",
+      "expireState": "active",
+      "attachments": [],
+      "summary": "蓝色种业黄海实验室水产动物遗传育种课题组2026年12月招聘1名科研助理公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 ",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_aqua",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "命中兽医/动物关键词",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "科研院所/实验室",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0025",
+      "title": "天津大学合成生物前沿研究院｜元英进院士团队博士后招聘公告",
+      "unit": "天津大学合成生物前沿研究院",
+      "city": "天津",
+      "province": "天津市",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点： 天津 报名方式 → 天津 报名方式",
+      "cityList": [
+        "天津",
+        "北京",
+        "上海",
+        "重庆",
+        "吉林"
+      ],
+      "multiCity": true,
+      "workplace": "天津·武清区",
+      "workplaceSource": "正文城市+区县",
+      "kind": "岗位",
+      "agentVerdict": "待复核",
+      "agentCategory": "弱相关/需人工确认",
+      "agentScore": 50,
+      "agentReasons": [
+        "判为待复核：相关性线索不足，需人工确认",
+        "正文命中动物/畜牧词：水产、实验动物、动物",
+        "标题有招聘意图：招聘、博士后"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/453342.html",
+      "date": "2026-12-16",
+      "dateNorm": "2026-12-16",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「生物学」栏目原文",
+      "brief": "博士后 · 要求博士研究生 · 地点 天津",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士后",
+        "博士/硕士",
+        "事业编制",
+        "天津"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "正文未列明专业",
+        "majorType": "未标明",
+        "ageLimit": "",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：正文未列明专业",
+          "岗位性质：事业单位编制"
+        ],
+        "attachments": []
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [],
+      "summary": "天津大学合成生物前沿研究院｜元英进院士团队博士后招聘公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "工作强度",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_bio",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "科研院所/实验室",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0031",
+      "title": "集美大学2026年公开招聘高层次人才方案",
+      "unit": "未标注单位",
+      "city": "厦门",
+      "province": "福建省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：厦门 查看此公告的职位列表 全部有编 社保 安家费 科研启动费 分享  → 厦门 查看此公告的职位列表 全部有编",
+      "cityList": [
+        "厦门",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "厦门",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 70,
+      "agentReasons": [
+        "正文命中兽医核心词：动物医学",
+        "标题有招聘意图：招聘、高层次人才、公开招聘"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/381575.html",
+      "date": "2026-12-11",
+      "dateNorm": "2026-12-11",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「水产」栏目原文",
+      "brief": "博士后 · 要求博士学位 · 地点 厦门",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/硕士",
+        "兽医相关",
+        "截止2026-12-31",
+        "厦门"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "兽医/动物相关（动物医学）",
+        "majorType": "兽医相关",
+        "ageLimit": "40周岁以下、45周岁以下",
+        "applyWindow": "4. 年龄要求：博士报名者年龄要求 18 周岁以上、 40 周岁以下（在 1985 年 2 月至 2008 年 2 月期间出生）",
+        "deadline": "2026-12-31",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：兽医/动物相关（动物医学）",
+          "年龄要求：40周岁以下、45周岁以下",
+          "报名时间：4. 年龄要求：博士报名者年龄要求 18 周岁以上、 40 周岁以下（在 1985 年 2 月至 2008 年 2 月期间出生）",
+          "具有副高级专业技术任职资格报名者年龄要求为 18 周岁以上、 45 周岁以下（在 1980 年 2 月至 2008 年 2 月期间出生）",
+          "具有正高级专业技术任职资格报名者年龄要求为 18 周岁以上、 50 周岁以下（在 1975 年 2 月至 2008 年 2 月期间出生）"
+        ],
+        "attachments": [
+          {
+            "title": "集大综发〔2025〕14号关于印发《集美大学人才引进规定》的通知.pdf",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260302151650_25022.pdf?attname=%E9%9B%86%E5%A4%A7%E7%BB%BC%E5%8F%91%E3%80%942025%E3%80%9514%E5%8F%B7%E5%85%B3%E4%BA%8E%E5%8D%B0%E5%8F%91%E3%80%8A%E9%9B%86%E7%BE%8E%E5%A4%A7%E5%AD%A6%E4%BA%BA%E6%89%8D%E5%BC%95%E8%BF%9B%E8%A7%84%E5%AE%9A%E3%80%8B%E7%9A%84%E9%80%9A%E7%9F%A5.pdf&download",
+            "ext": "PDF"
+          },
+          {
+            "title": "附件2：集美大学人才引进申报表.docx",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260302151619_54149.docx?attname=%E9%99%84%E4%BB%B62%EF%BC%9A%E9%9B%86%E7%BE%8E%E5%A4%A7%E5%AD%A6%E4%BA%BA%E6%89%8D%E5%BC%95%E8%BF%9B%E7%94%B3%E6%8A%A5%E8%A1%A8.docx&download",
+            "ext": "DOCX"
+          },
+          {
+            "title": "附件3：集美大学拟聘人员政审表.docx",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260302151628_82460.docx?attname=%E9%99%84%E4%BB%B63%EF%BC%9A%E9%9B%86%E7%BE%8E%E5%A4%A7%E5%AD%A6%E6%8B%9F%E8%81%98%E4%BA%BA%E5%91%98%E6%94%BF%E5%AE%A1%E8%A1%A8.docx&download",
+            "ext": "DOCX"
+          },
+          {
+            "title": "附件4：党员身份证明.docx",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260302151628_58032.docx?attname=%E9%99%84%E4%BB%B64%EF%BC%9A%E5%85%9A%E5%91%98%E8%BA%AB%E4%BB%BD%E8%AF%81%E6%98%8E.docx&download",
+            "ext": "DOCX"
+          }
+        ]
+      },
+      "majorType": "兽医相关",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2026-12-31",
+      "expireState": "active",
+      "attachments": [
+        {
+          "title": "集大综发〔2025〕14号关于印发《集美大学人才引进规定》的通知.pdf",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260302151650_25022.pdf?attname=%E9%9B%86%E5%A4%A7%E7%BB%BC%E5%8F%91%E3%80%942025%E3%80%9514%E5%8F%B7%E5%85%B3%E4%BA%8E%E5%8D%B0%E5%8F%91%E3%80%8A%E9%9B%86%E7%BE%8E%E5%A4%A7%E5%AD%A6%E4%BA%BA%E6%89%8D%E5%BC%95%E8%BF%9B%E8%A7%84%E5%AE%9A%E3%80%8B%E7%9A%84%E9%80%9A%E7%9F%A5.pdf&download",
+          "ext": "PDF"
+        },
+        {
+          "title": "附件2：集美大学人才引进申报表.docx",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260302151619_54149.docx?attname=%E9%99%84%E4%BB%B62%EF%BC%9A%E9%9B%86%E7%BE%8E%E5%A4%A7%E5%AD%A6%E4%BA%BA%E6%89%8D%E5%BC%95%E8%BF%9B%E7%94%B3%E6%8A%A5%E8%A1%A8.docx&download",
+          "ext": "DOCX"
+        },
+        {
+          "title": "附件3：集美大学拟聘人员政审表.docx",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260302151628_82460.docx?attname=%E9%99%84%E4%BB%B63%EF%BC%9A%E9%9B%86%E7%BE%8E%E5%A4%A7%E5%AD%A6%E6%8B%9F%E8%81%98%E4%BA%BA%E5%91%98%E6%94%BF%E5%AE%A1%E8%A1%A8.docx&download",
+          "ext": "DOCX"
+        },
+        {
+          "title": "附件4：党员身份证明.docx",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260302151628_58032.docx?attname=%E9%99%84%E4%BB%B64%EF%BC%9A%E5%85%9A%E5%91%98%E8%BA%AB%E4%BB%BD%E8%AF%81%E6%98%8E.docx&download",
+          "ext": "DOCX"
+        }
+      ],
+      "summary": "集美大学2026年公开招聘高层次人才方案-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁 厦门 银",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "专业匹配",
+          "hits": 3,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_aqua",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "未标注",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0033",
+      "title": "湖南科技学院2026年高层次人才引进公告",
+      "unit": "湖南科技学院",
+      "city": "永州",
+      "province": "湖南省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：永州 查看此公告的职位列表 安家费 科研启动费 分享 微信扫一扫 分享 → 永州 查看此公告的职位列表 安家费",
+      "cityList": [
+        "永州",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "永州·零陵区",
+      "workplaceSource": "正文城市+区县",
+      "kind": "岗位",
+      "agentVerdict": "待复核",
+      "agentCategory": "弱相关/需人工确认",
+      "agentScore": 50,
+      "agentReasons": [
+        "判为待复核：相关性线索不足，需人工确认",
+        "正文命中动物/畜牧词：动医、生物医学、生物工程",
+        "标题有招聘意图：引进、高层次人才、人才引进"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/415022.html",
+      "date": "2026-12-11",
+      "dateNorm": "2026-12-11",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「水产」栏目原文",
+      "brief": "博士后 · 要求博士 · 地点 永州",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/本科",
+        "永州"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/本科",
+        "majors": "正文未列明专业",
+        "majorType": "未标明",
+        "ageLimit": "",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "学历要求：博士/本科",
+          "专业要求：正文未列明专业",
+          "（三）优秀博士 年龄一般在40岁及以下（科研业绩特别突出或具有副高及以上职称的博士年龄可放宽至45岁及以下）",
+          "应聘人员的学历（学位）须为国家承认的学历（学位）"
+        ],
+        "attachments": []
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [],
+      "summary": "湖南科技学院2026年高层次人才引进公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁 厦门 银",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "工作强度",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 3,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_aqua",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0037",
+      "title": "湖南科技学院2026年公开招聘高层次人才公告",
+      "unit": "湖南科技学院",
+      "city": "永州",
+      "province": "湖南省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：永州 查看此公告的职位列表 分享 微信扫一扫 分享给你的朋友吧 收藏  → 永州 查看此公告的职位列表 分享 微",
+      "cityList": [
+        "永州",
+        "北京",
+        "重庆",
+        "上海",
+        "天津"
+      ],
+      "multiCity": true,
+      "workplace": "永州",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "待复核",
+      "agentCategory": "弱相关/需人工确认",
+      "agentScore": 50,
+      "agentReasons": [
+        "判为待复核：相关性线索不足，需人工确认",
+        "正文命中动物/畜牧词：生物工程、公共卫生",
+        "标题有招聘意图：招聘、高层次人才、公开招聘"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/390606.html",
+      "date": "2026-12-10",
+      "dateNorm": "2026-12-10",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「水产」栏目原文",
+      "brief": "博士后 · 要求博士 · 地点 永州",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/本科",
+        "专业见附件",
+        "截止2026-12-31",
+        "永州"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/本科",
+        "majors": "正文未列明专业（见附件岗位表）",
+        "majorType": "未标明",
+        "ageLimit": "50周岁以下、45周岁以下",
+        "applyWindow": "报名时间 自公告发布之日至 2026 年 12 月 31 日，随到随招，招满即止",
+        "deadline": "2026-12-31",
+        "bullets": [
+          "学历要求：博士/本科",
+          "专业要求：正文未列明专业（见附件岗位表）",
+          "年龄要求：50周岁以下、45周岁以下",
+          "报名时间：报名时间 自公告发布之日至 2026 年 12 月 31 日，随到随招，招满即止",
+          "3. 报名材料 (1) 请应聘人员自行下载并如实填写《湖南省事业单位公开招聘人员报名表》 ( 附件 2) ，须在承诺栏手写签名",
+          "(6) 招聘岗位明确要求有工作经历的，应聘人员须提供工作经历证明 ( 加盖工作单位公章或人事部门公章 )"
+        ],
+        "attachments": [
+          {
+            "title": "附件2：湖南省事业单位公开招聘人员报名表.docx",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260403103555_57806.docx?attname=%E9%99%84%E4%BB%B62%EF%BC%9A%E6%B9%96%E5%8D%97%E7%9C%81%E4%BA%8B%E4%B8%9A%E5%8D%95%E4%BD%8D%E5%85%AC%E5%BC%80%E6%8B%9B%E8%81%98%E4%BA%BA%E5%91%98%E6%8A%A5%E5%90%8D%E8%A1%A8.docx&download",
+            "ext": "DOCX"
+          },
+          {
+            "title": "附件3：教育部学科专业目录汇总.zip",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260403103606_36978.zip?attname=%E9%99%84%E4%BB%B63%EF%BC%9A%E6%95%99%E8%82%B2%E9%83%A8%E5%AD%A6%E7%A7%91%E4%B8%93%E4%B8%9A%E7%9B%AE%E5%BD%95%E6%B1%87%E6%80%BB.zip&download",
+            "ext": "ZIP"
+          }
+        ]
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士",
+      "expireDate": "2026-12-31",
+      "expireState": "active",
+      "attachments": [
+        {
+          "title": "附件2：湖南省事业单位公开招聘人员报名表.docx",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260403103555_57806.docx?attname=%E9%99%84%E4%BB%B62%EF%BC%9A%E6%B9%96%E5%8D%97%E7%9C%81%E4%BA%8B%E4%B8%9A%E5%8D%95%E4%BD%8D%E5%85%AC%E5%BC%80%E6%8B%9B%E8%81%98%E4%BA%BA%E5%91%98%E6%8A%A5%E5%90%8D%E8%A1%A8.docx&download",
+          "ext": "DOCX"
+        },
+        {
+          "title": "附件3：教育部学科专业目录汇总.zip",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260403103606_36978.zip?attname=%E9%99%84%E4%BB%B63%EF%BC%9A%E6%95%99%E8%82%B2%E9%83%A8%E5%AD%A6%E7%A7%91%E4%B8%93%E4%B8%9A%E7%9B%AE%E5%BD%95%E6%B1%87%E6%80%BB.zip&download",
+          "ext": "ZIP"
+        }
+      ],
+      "summary": "湖南科技学院2026年公开招聘高层次人才公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁 厦门",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "工作强度",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 2,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_aqua",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0041",
+      "title": "沈阳城市学院2026年诚聘海内外优秀人才公告",
+      "unit": "沈阳城市学院",
+      "city": "沈阳",
+      "province": "辽宁省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：沈阳 查看此公告的职位列表 科研启动费 住房补贴 五险一金 节日福利  → 沈阳 查看此公告的职位列表 科研启动",
+      "cityList": [
+        "沈阳",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "沈阳",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "待复核",
+      "agentCategory": "弱相关/需人工确认",
+      "agentScore": 50,
+      "agentReasons": [
+        "判为待复核：相关性线索不足，需人工确认",
+        "正文命中动物/畜牧词：生物医学、生物医药、生物工程",
+        "标题有招聘意图：诚聘、人才"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/381578.html",
+      "date": "2026-11-26",
+      "dateNorm": "2026-11-26",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「生物医学工程」栏目原文",
+      "brief": "博士后 · 要求博士 · 专业 与招聘专业具有一致性 · 地点 沈阳",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/硕士",
+        "专业见附件",
+        "沈阳"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "正文未列明专业（见附件岗位表）",
+        "majorType": "未标明",
+        "ageLimit": "50周岁以下",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：正文未列明专业（见附件岗位表）",
+          "年龄要求：50周岁以下",
+          "本硕均毕业于国家“双一流”高校（学科）或国外知名高校，有高等院校、科研院所同类岗位工作经历者优先",
+          "1.拥有 5 年以上医疗健康行业企业管理或高校教学科研管理工作经历"
+        ],
+        "attachments": [
+          {
+            "title": "沈阳城市学院应聘申请表.docx",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20261221144920_88445.docx?attname=%E6%B2%88%E9%98%B3%E5%9F%8E%E5%B8%82%E5%AD%A6%E9%99%A2%E5%BA%94%E8%81%98%E7%94%B3%E8%AF%B7%E8%A1%A8.docx&download",
+            "ext": "DOCX"
+          }
+        ]
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [
+        {
+          "title": "沈阳城市学院应聘申请表.docx",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20261221144920_88445.docx?attname=%E6%B2%88%E9%98%B3%E5%9F%8E%E5%B8%82%E5%AD%A6%E9%99%A2%E5%BA%94%E8%81%98%E7%94%B3%E8%AF%B7%E8%A1%A8.docx&download",
+          "ext": "DOCX"
+        }
+      ],
+      "summary": "沈阳城市学院2026年诚聘海内外优秀人才公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁 厦门",
+      "contentLen": 5984,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 5,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_bme",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0009",
+      "title": "四川省宁南县2026年12月“千名人才进宁南”行动引进8名人才公告",
+      "unit": "未标注单位",
+      "city": "凉山",
+      "province": "四川省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点： 凉山 报名方式 → 凉山 报名方式",
+      "cityList": [
+        "凉山",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "凉山",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "待复核",
+      "agentCategory": "弱相关/需人工确认",
+      "agentScore": 50,
+      "agentReasons": [
+        "判为待复核：相关性线索不足，需人工确认",
+        "正文命中动物/畜牧词：畜牧、生物医学、公共卫生",
+        "标题有招聘意图：引进、人才"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/454319.html",
+      "date": "2026-12-19",
+      "dateNorm": "2026-12-19",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「畜牧学」栏目原文",
+      "brief": "博士后 · 要求博士 · 地点 凉山",
+      "briefType": "structured",
+      "briefKeywords": [
+        "招8人",
+        "博士/本科",
+        "兽医相关",
+        "事业编制",
+        "截止2026-12-31",
+        "凉山"
+      ],
+      "qual": {
+        "headcount": "8人",
+        "education": "博士/本科",
+        "majors": "兽医/动物相关（畜牧）",
+        "majorType": "兽医相关",
+        "ageLimit": "38周岁以下",
+        "applyWindow": "报名截止日期为2026年12月31日",
+        "deadline": "2026-12-31",
+        "bullets": [
+          "招聘人数：8人",
+          "学历要求：博士/本科",
+          "专业要求：兽医/动物相关（畜牧）",
+          "年龄要求：38周岁以下",
+          "岗位性质：事业单位编制",
+          "报名时间：报名截止日期为2026年12月31日",
+          "国（境）外院校毕业生须于2027年7月31日前取得学位并提供教育部留学服务中心出具的国（境）外学历学位认证证书",
+          "其他应聘人员须于报名截止日前取得相应毕业证书和学位证书，以及岗位要求的其他资格证书，未在规定时间内取得的，取消应聘资格"
+        ],
+        "attachments": [
+          {
+            "title": "“ 千名人才进宁南 ” 行动 2026 年人才引进岗位需求表 .xlsx",
+            "url": "http://www.ningnan.gov.cn/zfxxgk_31568/zfxxgknr/rszk/202612/P020261217799035163368.xlsx",
+            "ext": "XLSX"
+          },
+          {
+            "title": "“ 千名人才进宁南 ” 行动 2026 年人才引进报名登记表 .doc",
+            "url": "http://www.ningnan.gov.cn/zfxxgk_31568/zfxxgknr/rszk/202612/P020261217536475431131.doc",
+            "ext": "DOC"
+          }
+        ]
+      },
+      "majorType": "兽医相关",
+      "degreeLevel": "博士",
+      "expireDate": "2026-12-31",
+      "expireState": "active",
+      "attachments": [
+        {
+          "title": "“ 千名人才进宁南 ” 行动 2026 年人才引进岗位需求表 .xlsx",
+          "url": "http://www.ningnan.gov.cn/zfxxgk_31568/zfxxgknr/rszk/202612/P020261217799035163368.xlsx",
+          "ext": "XLSX"
+        },
+        {
+          "title": "“ 千名人才进宁南 ” 行动 2026 年人才引进报名登记表 .doc",
+          "url": "http://www.ningnan.gov.cn/zfxxgk_31568/zfxxgknr/rszk/202612/P020261217536475431131.doc",
+          "ext": "DOC"
+        }
+      ],
+      "summary": "四川省宁南县2026年12月“千名人才进宁南”行动引进8名人才公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原",
+      "contentLen": 5983,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "专业匹配",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_animal",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "未标注",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0024",
+      "title": "广西中医药大学海洋药物研究院2027年公开招聘3名博士公告",
+      "unit": "广西中医药大学海洋药物研究院",
+      "city": "南宁",
+      "province": "广西壮族自治区",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点： 南宁 报名方式 → 南宁 报名方式",
+      "cityList": [
+        "南宁",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "南宁",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "无关",
+      "agentCategory": "非兽医求职内容",
+      "agentScore": 25,
+      "agentReasons": [
+        "判为无关：非涉农机构且无兽医词：中医药大学",
+        "正文命中动物/畜牧词：畜牧、水产、公共卫生",
+        "标题有招聘意图：招聘、公开招聘",
+        "非涉农机构且无兽医词：中医药大学"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/453571.html",
+      "date": "2026-12-16",
+      "dateNorm": "2026-12-16",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「水产」栏目原文",
+      "brief": "博士后 · 要求博士研究生 · 地点 南宁",
+      "briefType": "structured",
+      "briefKeywords": [
+        "招3人",
+        "博士",
+        "专业见附件",
+        "事业编制",
+        "截止2027-12-31",
+        "南宁"
+      ],
+      "qual": {
+        "headcount": "3人",
+        "education": "博士",
+        "majors": "正文未列明专业（见附件岗位表）",
+        "majorType": "未标明",
+        "ageLimit": "38周岁以下",
+        "applyWindow": "年龄、工作经历以及相关资格要求等时间的计算，均截至报名首日（如年龄要求 38 周岁以下，为 1987 年 12 月 14 日以后出生）",
+        "deadline": "2027-12-31",
+        "bullets": [
+          "招聘人数：3人",
+          "学历要求：博士",
+          "专业要求：正文未列明专业（见附件岗位表）",
+          "年龄要求：38周岁以下",
+          "岗位性质：事业单位编制",
+          "报名时间：年龄、工作经历以及相关资格要求等时间的计算，均截至报名首日（如年龄要求 38 周岁以下，为 1987 年 12 月 14 日以后出生）",
+          "年龄、工作经历以及相关资格要求等时间的计算，均截至报名首日（如年龄要求 38 周岁以下，为 1987 年 12 月 14 日以后出生）",
+          "全日制或脱产就读期间参加社会实践、实习、兼职等不视为有相关工作经历"
+        ],
+        "attachments": [
+          {
+            "title": "附件 1 ：广西中医药大学 2027 年公开招聘高层次领军人才及博士人员岗位信息表 .xls",
+            "url": "https://www.gxtcmu.edu.cn/upload/rsc/contentmanage/article/file/2026/12/14/附件1：广西中医药大学2027年公开招聘高层次领军人才及博士人员岗位信息表.xls",
+            "ext": "XLS"
+          },
+          {
+            "title": "附件 2 ：广西中医药大学 2027 年公开招聘博士报名登记表 .xls",
+            "url": "https://www.gxtcmu.edu.cn/upload/rsc/contentmanage/article/file/2026/12/14/附件2：广西中医药大学2027年公开招聘博士报名登记表.xls",
+            "ext": "XLS"
+          },
+          {
+            "title": "附件 3 ：广西中医药大学 2027 年公开招聘博士报名汇总表 .xls",
+            "url": "https://www.gxtcmu.edu.cn/upload/rsc/contentmanage/article/file/2026/12/14/附件3：广西中医药大学2027年公开招聘博士报名汇总表.xls",
+            "ext": "XLS"
+          },
+          {
+            "title": "附件 4 ：广西壮族自治区考试录用公务员专业分类指导目录（ 2026 年版） .xlsx",
+            "url": "https://www.gxtcmu.edu.cn/upload/rsc/contentmanage/article/file/2026/12/14/附件4：广西壮族自治区考试录用公务员专业分类指导目录（2026年版）.xlsx",
+            "ext": "XLSX"
+          }
+        ]
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士",
+      "expireDate": "2027-12-31",
+      "expireState": "active",
+      "attachments": [
+        {
+          "title": "附件 1 ：广西中医药大学 2027 年公开招聘高层次领军人才及博士人员岗位信息表 .xls",
+          "url": "https://www.gxtcmu.edu.cn/upload/rsc/contentmanage/article/file/2026/12/14/附件1：广西中医药大学2027年公开招聘高层次领军人才及博士人员岗位信息表.xls",
+          "ext": "XLS"
+        },
+        {
+          "title": "附件 2 ：广西中医药大学 2027 年公开招聘博士报名登记表 .xls",
+          "url": "https://www.gxtcmu.edu.cn/upload/rsc/contentmanage/article/file/2026/12/14/附件2：广西中医药大学2027年公开招聘博士报名登记表.xls",
+          "ext": "XLS"
+        },
+        {
+          "title": "附件 3 ：广西中医药大学 2027 年公开招聘博士报名汇总表 .xls",
+          "url": "https://www.gxtcmu.edu.cn/upload/rsc/contentmanage/article/file/2026/12/14/附件3：广西中医药大学2027年公开招聘博士报名汇总表.xls",
+          "ext": "XLS"
+        },
+        {
+          "title": "附件 4 ：广西壮族自治区考试录用公务员专业分类指导目录（ 2026 年版） .xlsx",
+          "url": "https://www.gxtcmu.edu.cn/upload/rsc/contentmanage/article/file/2026/12/14/附件4：广西壮族自治区考试录用公务员专业分类指导目录（2026年版）.xlsx",
+          "ext": "XLSX"
+        }
+      ],
+      "summary": "广西中医药大学海洋药物研究院2027年公开招聘3名博士公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木",
+      "contentLen": 5983,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "成长空间",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "专业匹配",
+          "hits": 2,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_aqua",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "科研院所/实验室",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0038",
+      "title": "湖州师范大学2026年诚聘高层次人才（教师）公告",
+      "unit": "湖州师范大学",
+      "city": "湖州",
+      "province": "浙江省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：湖州 需求学科 → 湖州 需求学科",
+      "cityList": [
+        "湖州",
+        "上海",
+        "北京",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "湖州",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "无关",
+      "agentCategory": "非兽医求职内容",
+      "agentScore": 25,
+      "agentReasons": [
+        "判为无关：非涉农机构且无兽医词：师范",
+        "正文命中动物/畜牧词：动物、生物医学、生命科学",
+        "标题有招聘意图：诚聘、高层次人才、人才",
+        "非涉农机构且无兽医词：师范"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/396871.html",
+      "date": "2026-12-08",
+      "dateNorm": "2026-12-08",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「生物学」栏目原文",
+      "brief": "博士后 · 要求博士 · 地点 湖州",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/硕士",
+        "截止2026-10-31",
+        "湖州"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "正文未列明专业",
+        "majorType": "未标明",
+        "ageLimit": "45周岁以下",
+        "applyWindow": "",
+        "deadline": "2026-10-31",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：正文未列明专业",
+          "年龄要求：45周岁以下",
+          "报名截止：2026-10-31",
+          "具有正高级专业技术资格的紧缺特殊人才，年龄可适当放宽",
+          "2. 在普通高校就读的非 2026 年应届毕业生"
+        ],
+        "attachments": []
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2026-10-31",
+      "expireState": "expired",
+      "attachments": [],
+      "summary": "湖州师范大学2026年诚聘高层次人才（教师）公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁 ",
+      "contentLen": 5983,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "专业匹配",
+          "hits": 2,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_bio",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0034",
+      "title": "解决事业编制！宜春学院2026年高层次人才引进公告",
+      "unit": "未标注单位",
+      "city": "宜春",
+      "province": "江西省",
+      "geoSource": "标题地名",
+      "geoEvidence": "解决事业编制！宜春学院2026年高层次人才引进公告",
+      "cityList": [
+        "宜春",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "宜春",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 70,
+      "agentReasons": [
+        "正文命中兽医核心词：兽医",
+        "标题有招聘意图：引进、高层次人才、人才引进"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/386750.html",
+      "date": "2026-12-11",
+      "dateNorm": "2026-12-11",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「水产」栏目原文",
+      "brief": "博士后 · 要求博士 · 薪资 40-92 万",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/硕士",
+        "事业编制",
+        "截止2026-12-31",
+        "宜春"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "正文未列明专业",
+        "majorType": "未标明",
+        "ageLimit": "",
+        "applyWindow": "截止时间： 2026 年 12 月 31 日",
+        "deadline": "2026-12-31",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：正文未列明专业",
+          "岗位性质：事业单位编制",
+          "报名时间：截止时间： 2026 年 12 月 31 日",
+          "近年来，教师年均科研经费超 6 万元，承担了国家自然科学基金项目、国家社会科学基金项目等国家级科研项目 70 余项，其它各类项目 1500 余项"
+        ],
+        "attachments": []
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2026-12-31",
+      "expireState": "active",
+      "attachments": [],
+      "summary": "解决事业编制！宜春学院2026年高层次人才引进公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁",
+      "contentLen": 5968,
+      "salary": [
+        {
+          "low": 400000.0,
+          "high": 920000.0,
+          "raw": "40-92 万",
+          "evidence": "优秀博士 40-92 万 一般博士 35-75 万 * 享受学校商品房的，按照商品房的优惠价格和安家费的差额多退少补。",
+          "type": "salary"
+        },
+        {
+          "low": 350000.0,
+          "high": 750000.0,
+          "raw": "35-75 万",
+          "evidence": "优秀博士 40-92 万 一般博士 35-75 万 * 享受学校商品房的，按照商品房的优惠价格和安家费的差额多退少补。",
+          "type": "housing"
+        }
+      ],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 2,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_aqua",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "未标注",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0032",
+      "title": "北部湾大学2026年公开招聘高层次人才公告",
+      "unit": "北部湾大学",
+      "city": "钦州",
+      "province": "广西壮族自治区",
+      "geoSource": "正文地名（出现 6 次）",
+      "geoEvidence": "| 截止时间：2026-12-31 | 钦州 部分有编 安家费 科研启动费 租房补贴 子",
+      "cityList": [
+        "钦州",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "钦州",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 70,
+      "agentReasons": [
+        "正文命中兽医核心词：动物医学、兽药、动物营养",
+        "标题有招聘意图：招聘、高层次人才、公开招聘"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/372017.html",
+      "date": "2026-12-11",
+      "dateNorm": "2026-12-11",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「水产」栏目原文",
+      "brief": "博士后 · 要求博士",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/硕士",
+        "专业见附件",
+        "事业编制",
+        "截止2026-12-31",
+        "钦州"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "正文未列明专业（见附件岗位表）",
+        "majorType": "未标明",
+        "ageLimit": "50周岁以下",
+        "applyWindow": "2026 年应届高校毕业生报名时无法提供学历、学位证书的，应提供就业推荐表、学籍证明等相关材料，并于 2026 年 12 月 31 日前取得学历学位证书，国（境）外高校毕业生还应完成学历学位认证，逾期视为放弃聘用资格",
+        "deadline": "2026-12-31",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：正文未列明专业（见附件岗位表）",
+          "年龄要求：50周岁以下",
+          "岗位性质：事业单位编制",
+          "报名时间：2026 年应届高校毕业生报名时无法提供学历、学位证书的，应提供就业推荐表、学籍证明等相关材料，并于 2026 年 12 月 31 日前取得学历学位证书，国（境）外高校毕业生还应完成学历学位认证，逾期",
+          "年龄、工作经历以及相关资格要求等时间的计算，均截至报名首日",
+          "岗位要求的职称均为非“定向评价、定向使用”取得的职称，职称、职业资格、技能等级等资格证件，应在报名以前取得"
+        ],
+        "attachments": [
+          {
+            "title": "附件1.北部湾大学2026年公开招聘高层次人才岗位信息表.xls",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260113112656_40582.xls?attname=%E9%99%84%E4%BB%B61.%E5%8C%97%E9%83%A8%E6%B9%BE%E5%A4%A7%E5%AD%A62026%E5%B9%B4%E5%85%AC%E5%BC%80%E6%8B%9B%E8%81%98%E9%AB%98%E5%B1%82%E6%AC%A1%E4%BA%BA%E6%89%8D%E5%B2%97%E4%BD%8D%E4%BF%A1%E6%81%AF%E8%A1%A8.xls&download",
+            "ext": "XLS"
+          },
+          {
+            "title": "附件2.北部湾大学应聘人员材料.docx",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260521171746_79071.docx?attname=%E9%99%84%E4%BB%B62.%E5%8C%97%E9%83%A8%E6%B9%BE%E5%A4%A7%E5%AD%A6%E5%BA%94%E8%81%98%E4%BA%BA%E5%91%98%E6%9D%90%E6%96%99.docx&download",
+            "ext": "DOCX"
+          },
+          {
+            "title": "附件3.广西壮族自治区考试录用公务员专业分类指导目录（2025年版）.xls",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260113112656_95571.xls?attname=%E9%99%84%E4%BB%B63.%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F%E8%87%AA%E6%B2%BB%E5%8C%BA%E8%80%83%E8%AF%95%E5%BD%95%E7%94%A8%E5%85%AC%E5%8A%A1%E5%91%98%E4%B8%93%E4%B8%9A%E5%88%86%E7%B1%BB%E6%8C%87%E5%AF%BC%E7%9B%AE%E5%BD%95%EF%BC%882025%E5%B9%B4%E7%89%88%EF%BC%89.xls&download",
+            "ext": "XLS"
+          }
+        ]
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2026-12-31",
+      "expireState": "active",
+      "attachments": [
+        {
+          "title": "附件1.北部湾大学2026年公开招聘高层次人才岗位信息表.xls",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260113112656_40582.xls?attname=%E9%99%84%E4%BB%B61.%E5%8C%97%E9%83%A8%E6%B9%BE%E5%A4%A7%E5%AD%A62026%E5%B9%B4%E5%85%AC%E5%BC%80%E6%8B%9B%E8%81%98%E9%AB%98%E5%B1%82%E6%AC%A1%E4%BA%BA%E6%89%8D%E5%B2%97%E4%BD%8D%E4%BF%A1%E6%81%AF%E8%A1%A8.xls&download",
+          "ext": "XLS"
+        },
+        {
+          "title": "附件2.北部湾大学应聘人员材料.docx",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260521171746_79071.docx?attname=%E9%99%84%E4%BB%B62.%E5%8C%97%E9%83%A8%E6%B9%BE%E5%A4%A7%E5%AD%A6%E5%BA%94%E8%81%98%E4%BA%BA%E5%91%98%E6%9D%90%E6%96%99.docx&download",
+          "ext": "DOCX"
+        },
+        {
+          "title": "附件3.广西壮族自治区考试录用公务员专业分类指导目录（2025年版）.xls",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260113112656_95571.xls?attname=%E9%99%84%E4%BB%B63.%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F%E8%87%AA%E6%B2%BB%E5%8C%BA%E8%80%83%E8%AF%95%E5%BD%95%E7%94%A8%E5%85%AC%E5%8A%A1%E5%91%98%E4%B8%93%E4%B8%9A%E5%88%86%E7%B1%BB%E6%8C%87%E5%AF%BC%E7%9B%AE%E5%BD%95%EF%BC%882025%E5%B9%B4%E7%89%88%EF%BC%89.xls&download",
+          "ext": "XLS"
+        }
+      ],
+      "summary": "北部湾大学2026年公开招聘高层次人才公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁 厦门 ",
+      "contentLen": 5967,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 2,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_aqua",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0036",
+      "title": "青岛农业大学海都学院博士人才招聘公告",
+      "unit": "青岛农业大学海都学院",
+      "city": "烟台",
+      "province": "山东省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点： 烟台 报名方式 → 烟台 报名方式",
+      "cityList": [
+        "烟台",
+        "青岛",
+        "北京",
+        "上海",
+        "天津"
+      ],
+      "multiCity": true,
+      "workplace": "烟台",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 70,
+      "agentReasons": [
+        "正文命中兽医核心词：兽医、动物科学",
+        "标题有招聘意图：招聘、人才"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/411295.html",
+      "date": "2026-12-10",
+      "dateNorm": "2026-12-10",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「兽医学」栏目原文",
+      "brief": "博士后 · 要求博士研究生 · 薪资 15-30万 · 专业 或研究方向一致、相近",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/硕士",
+        "兽医相关",
+        "事业编制",
+        "烟台"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "兽医/动物相关（兽医、动物科学、畜牧）",
+        "majorType": "兽医相关",
+        "ageLimit": "",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：兽医/动物相关（兽医、动物科学、畜牧）",
+          "岗位性质：事业单位编制"
+        ],
+        "attachments": [
+          {
+            "title": "附件3-1：青岛农业大学海都学院博士人才报名表.docx",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260626141512_77190.docx?attname=%E9%99%84%E4%BB%B63-1%EF%BC%9A%E9%9D%92%E5%B2%9B%E5%86%9C%E4%B8%9A%E5%A4%A7%E5%AD%A6%E6%B5%B7%E9%83%BD%E5%AD%A6%E9%99%A2%E5%8D%9A%E5%A3%AB%E4%BA%BA%E6%89%8D%E6%8A%A5%E5%90%8D%E8%A1%A8.docx&download",
+            "ext": "DOCX"
+          }
+        ]
+      },
+      "majorType": "兽医相关",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [
+        {
+          "title": "附件3-1：青岛农业大学海都学院博士人才报名表.docx",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260626141512_77190.docx?attname=%E9%99%84%E4%BB%B63-1%EF%BC%9A%E9%9D%92%E5%B2%9B%E5%86%9C%E4%B8%9A%E5%A4%A7%E5%AD%A6%E6%B5%B7%E9%83%BD%E5%AD%A6%E9%99%A2%E5%8D%9A%E5%A3%AB%E4%BA%BA%E6%89%8D%E6%8A%A5%E5%90%8D%E8%A1%A8.docx&download",
+          "ext": "DOCX"
+        }
+      ],
+      "summary": "青岛农业大学海都学院博士人才招聘公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁 厦门 银川 ",
+      "contentLen": 5954,
+      "salary": [
+        {
+          "low": 150000.0,
+          "high": 300000.0,
+          "raw": "15-30万",
+          "evidence": "（二） 人才待遇 1.第一、二层次执行协议工资，岗位年薪15-30万元，特别优秀者“一人一议”；",
+          "type": "salary"
+        }
+      ],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_vet",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 2,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0012",
+      "title": "上海立达学院2026年护理与健康学院人才招聘公告",
+      "unit": "上海立达学院",
+      "city": "上海",
+      "province": "上海市",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点： 上海 报名方式 → 上海 报名方式",
+      "cityList": [
+        "上海",
+        "北京",
+        "天津",
+        "重庆",
+        "吉林"
+      ],
+      "multiCity": true,
+      "workplace": "上海·松江区",
+      "workplaceSource": "正文城市+区县",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 70,
+      "agentReasons": [
+        "正文命中兽医核心词：兽医、动物医学、动物科学",
+        "标题有招聘意图：招聘、人才"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/412536.html",
+      "date": "2026-12-18",
+      "dateNorm": "2026-12-18",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「兽医学」栏目原文",
+      "brief": "博士后 · 要求博士 · 专业 要求 · 地点 上海",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/硕士",
+        "兽医相关",
+        "事业编制",
+        "上海"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "兽医/动物相关（兽医、动物医学、动物科学）",
+        "majorType": "兽医相关",
+        "ageLimit": "",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：兽医/动物相关（兽医、动物医学、动物科学）",
+          "岗位性质：事业单位编制",
+          "应届毕业生应提供学校核发的毕业生就业推荐表",
+          "（ 3 ）近三年内代表性论文著作、科研成果目录及获奖的证明文件或复印件"
+        ],
+        "attachments": [
+          {
+            "title": "上海立达学院应聘人员登记表.doc",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260701165718_79566.doc?attname=%E4%B8%8A%E6%B5%B7%E7%AB%8B%E8%BE%BE%E5%AD%A6%E9%99%A2%E5%BA%94%E8%81%98%E4%BA%BA%E5%91%98%E7%99%BB%E8%AE%B0%E8%A1%A8.doc&download",
+            "ext": "DOC"
+          }
+        ]
+      },
+      "majorType": "兽医相关",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [
+        {
+          "title": "上海立达学院应聘人员登记表.doc",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260701165718_79566.doc?attname=%E4%B8%8A%E6%B5%B7%E7%AB%8B%E8%BE%BE%E5%AD%A6%E9%99%A2%E5%BA%94%E8%81%98%E4%BA%BA%E5%91%98%E7%99%BB%E8%AE%B0%E8%A1%A8.doc&download",
+          "ext": "DOC"
+        }
+      ],
+      "summary": "上海立达学院2026年护理与健康学院人才招聘公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁 ",
+      "contentLen": 5948,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "成长空间",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "专业匹配",
+          "hits": 3,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_vet",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 2,
+      "unitType": "高校",
+      "channel": "站点监控",
+      "dupGroup": "上海立达学院上海立达学院2026年护理与健康学院人才招聘公告",
+      "dupCount": 2
+    },
+    {
+      "id": "lv0005",
+      "title": "烟台黄金职业学院2026",
+      "unit": "烟台黄金职业学院",
+      "city": "烟台",
+      "province": "山东省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：烟台 需求学科 → 烟台 需求学科",
+      "cityList": [
+        "烟台",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "烟台",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "资讯",
+      "agentVerdict": "待复核",
+      "agentCategory": "弱相关/需人工确认",
+      "agentScore": 40,
+      "agentReasons": [
+        "判为待复核：相关性线索不足，需人工确认",
+        "正文命中动物/畜牧词：公共卫生",
+        "正文/类别含招聘语义"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/454343.html",
+      "date": "2026-12-21",
+      "dateNorm": "2026-12-21",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「教辅/实验/助理」栏目原文",
+      "brief": "博士后 · 要求博士 · 地点 烟台",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/硕士",
+        "截止2027-08-31",
+        "烟台"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "正文未列明专业",
+        "majorType": "未标明",
+        "ageLimit": "",
+        "applyWindow": "",
+        "deadline": "2027-08-31",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：正文未列明专业",
+          "报名截止：2027-08-31",
+          "5.应届毕业生须于2027年8月31日前取得毕业证书和学位证书",
+          "（3）应届毕业生需提供第一学历/学位证书以及研究生阶段教育部学籍在线验证报告"
+        ],
+        "attachments": []
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2027-08-31",
+      "expireState": "active",
+      "attachments": [],
+      "summary": "烟台黄金职业学院2026-2027学年人才引进公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁",
+      "contentLen": 5934,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": true,
+      "hasRecruit": true,
+      "recruitReason": "职位详情页（含岗位要求/报名信息）",
+      "origin": "direct",
+      "sourceId": "gx_lab",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
       "id": "it1038",
       "title": "兰州市畜牧兽医研究所(兰州市动物疫病预防控制中心)2026年春季引进高层次人才和急需紧缺专业技术人才公告",
       "unit": "兰州市畜牧兽医研究所(兰州市动物疫病预防控制中心",
@@ -31078,6 +34576,627 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索",
       "dupGroup": "中国农业大学扬青春共翱翔扬翔股份2027届秋招宣讲会中国农业大学站",
       "dupCount": 2
+    },
+    {
+      "id": "lv0011",
+      "title": "洛阳科技职业学院2027年人才招募公告",
+      "unit": "洛阳科技职业学院",
+      "city": "洛阳",
+      "province": "河南省",
+      "geoSource": "单位名含地名",
+      "geoEvidence": "洛阳科技职业学院",
+      "cityList": [
+        "洛阳",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "洛阳",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 70,
+      "agentReasons": [
+        "正文命中兽医核心词：兽医、动物医学、动物科学",
+        "标题有招聘意图：招募、人才"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/454079.html",
+      "date": "2026-12-18",
+      "dateNorm": "2026-12-18",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「兽医学」栏目原文",
+      "brief": "博士后 · 要求博士 · 薪资 综合年薪 8 万",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/硕士",
+        "兽医相关",
+        "洛阳"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "兽医/动物相关（兽医、动物医学、动物科学）",
+        "majorType": "兽医相关",
+        "ageLimit": "",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：兽医/动物相关（兽医、动物医学、动物科学）",
+          "国（境）外留学人员须取得教育部留学服务中心 出具的《国 外学历学位认证 书》",
+          "（五）高层次人才指具有博士研究生学历学位，或具有副高级及以上专业技术职称的人员，实行一事一议，按学校高层次人才引进有关规定执行"
+        ],
+        "attachments": []
+      },
+      "majorType": "兽医相关",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [],
+      "summary": "洛阳科技职业学院2027年人才招募公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁 厦门 银川",
+      "contentLen": 5659,
+      "salary": [
+        {
+          "low": 80000.0,
+          "high": 80000.0,
+          "raw": "综合年薪 8 万",
+          "evidence": "硕士研究生综合年薪 8 万 —10 万元；",
+          "type": "salary"
+        },
+        {
+          "low": 120000.0,
+          "high": 120000.0,
+          "raw": "综合年薪 12 万",
+          "evidence": "博士研究生年度 综合年薪 12 万 —16 万元。",
+          "type": "salary"
+        }
+      ],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 4,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_vet",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 2,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0004",
+      "title": "泸州职业技术学院关于2026年度事业单位人才岗位需求信息的补充公告（第二批）",
+      "unit": "泸州职业技术学院",
+      "city": "泸州",
+      "province": "四川省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：泸州 查看此公告的职位列表 全部有编 分享 微信扫一扫 分享给你的朋友 → 泸州 查看此公告的职位列表 全部有编",
+      "cityList": [
+        "泸州",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "泸州",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "无关",
+      "agentCategory": "非兽医求职内容",
+      "agentScore": 25,
+      "agentReasons": [
+        "判为无关：非涉农机构且无兽医词：职业技术学院",
+        "正文命中动物/畜牧词：动物遗传、动物、生物工程",
+        "标题有招聘意图：岗位、人才",
+        "非涉农机构且无兽医词：职业技术学院"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/438020.html",
+      "date": "2026-12-21",
+      "dateNorm": "2026-12-21",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「畜牧学」栏目原文",
+      "brief": "博士后 · 要求博士 · 地点 泸州",
+      "briefType": "structured",
+      "briefKeywords": [
+        "招1人",
+        "博士/硕士",
+        "兽医相关",
+        "截止2026-05-06",
+        "泸州"
+      ],
+      "qual": {
+        "headcount": "1人",
+        "education": "博士/硕士",
+        "majors": "兽医/动物相关（动物遗传）",
+        "majorType": "兽医相关",
+        "ageLimit": "43周岁以下、50周岁以下",
+        "applyWindow": "",
+        "deadline": "2026-05-06",
+        "bullets": [
+          "招聘人数：1人",
+          "学历要求：博士/硕士",
+          "专业要求：兽医/动物相关（动物遗传）",
+          "年龄要求：43周岁以下、50周岁以下",
+          "报名截止：2026-05-06",
+          "2. 具有正高级专业技术任职资格者，学历学位可放宽至硕士研究生，年龄可放宽至 55 周岁及以下"
+        ],
+        "attachments": [
+          {
+            "title": "附件2：泸州职业技术学院2026年春季人才岗位需求信息报名表.docx",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20261016153450_77670.docx?attname=%E9%99%84%E4%BB%B62%EF%BC%9A%E6%B3%B8%E5%B7%9E%E8%81%8C%E4%B8%9A%E6%8A%80%E6%9C%AF%E5%AD%A6%E9%99%A22026%E5%B9%B4%E6%98%A5%E5%AD%A3%E4%BA%BA%E6%89%8D%E5%B2%97%E4%BD%8D%E9%9C%80%E6%B1%82%E4%BF%A1%E6%81%AF%E6%8A%A5%E5%90%8D%E8%A1%A8.docx&download",
+            "ext": "DOCX"
+          },
+          {
+            "title": "附件3：泸州职业技术学院2026年春季人才岗位需求报名信息一览表（此件勿扫描，直接上传excel版）.xlsx",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20261016153451_80986.xlsx?attname=%E9%99%84%E4%BB%B63%EF%BC%9A%E6%B3%B8%E5%B7%9E%E8%81%8C%E4%B8%9A%E6%8A%80%E6%9C%AF%E5%AD%A6%E9%99%A22026%E5%B9%B4%E6%98%A5%E5%AD%A3%E4%BA%BA%E6%89%8D%E5%B2%97%E4%BD%8D%E9%9C%80%E6%B1%82%E6%8A%A5%E5%90%8D%E4%BF%A1%E6%81%AF%E4%B8%80%E8%A7%88%E8%A1%A8%EF%BC%88%E6%AD%A4%E4%BB%B6%E5%8B%BF%E6%89%AB%E6%8F%8F%EF%BC%8C%E7%9B%B4%E6%8E%A5%E4%B8%8A%E4%BC%A0excel%E7%89%88%EF%BC%89.xlsx&download",
+            "ext": "XLSX"
+          }
+        ]
+      },
+      "majorType": "兽医相关",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2026-05-06",
+      "expireState": "expired",
+      "attachments": [
+        {
+          "title": "附件2：泸州职业技术学院2026年春季人才岗位需求信息报名表.docx",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20261016153450_77670.docx?attname=%E9%99%84%E4%BB%B62%EF%BC%9A%E6%B3%B8%E5%B7%9E%E8%81%8C%E4%B8%9A%E6%8A%80%E6%9C%AF%E5%AD%A6%E9%99%A22026%E5%B9%B4%E6%98%A5%E5%AD%A3%E4%BA%BA%E6%89%8D%E5%B2%97%E4%BD%8D%E9%9C%80%E6%B1%82%E4%BF%A1%E6%81%AF%E6%8A%A5%E5%90%8D%E8%A1%A8.docx&download",
+          "ext": "DOCX"
+        },
+        {
+          "title": "附件3：泸州职业技术学院2026年春季人才岗位需求报名信息一览表（此件勿扫描，直接上传excel版）.xlsx",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20261016153451_80986.xlsx?attname=%E9%99%84%E4%BB%B63%EF%BC%9A%E6%B3%B8%E5%B7%9E%E8%81%8C%E4%B8%9A%E6%8A%80%E6%9C%AF%E5%AD%A6%E9%99%A22026%E5%B9%B4%E6%98%A5%E5%AD%A3%E4%BA%BA%E6%89%8D%E5%B2%97%E4%BD%8D%E9%9C%80%E6%B1%82%E6%8A%A5%E5%90%8D%E4%BF%A1%E6%81%AF%E4%B8%80%E8%A7%88%E8%A1%A8%EF%BC%88%E6%AD%A4%E4%BB%B6%E5%8B%BF%E6%89%AB%E6%8F%8F%EF%BC%8C%E7%9B%B4%E6%8E%A5%E4%B8%8A%E4%BC%A0excel%E7%89%88%EF%BC%89.xlsx&download",
+          "ext": "XLSX"
+        }
+      ],
+      "summary": "泸州职业技术学院关于2026年度事业单位人才岗位需求信息的补充公告（第二批）-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 ",
+      "contentLen": 5640,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "专业匹配",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_animal",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0023",
+      "title": "中国科学院大连化学物理研究所2027年博士后招聘启事",
+      "unit": "中国科学院大连化学物理研究所",
+      "city": "大连",
+      "province": "辽宁省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：大连 需求学科 → 大连 需求学科",
+      "cityList": [
+        "大连",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "大连·布局星海园区",
+      "workplaceSource": "正文城市+区县",
+      "kind": "岗位",
+      "agentVerdict": "待复核",
+      "agentCategory": "弱相关/需人工确认",
+      "agentScore": 50,
+      "agentReasons": [
+        "判为待复核：相关性线索不足，需人工确认",
+        "正文命中动物/畜牧词：生物技术、公共卫生",
+        "标题有招聘意图：招聘、博士后"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/452748.html",
+      "date": "2026-12-17",
+      "dateNorm": "2026-12-17",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「生物学」栏目原文",
+      "brief": "博士后 · 要求博士 · 薪资 20万-40万 · 地点 大连",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士后",
+        "博士",
+        "专业见附件",
+        "事业编制",
+        "大连"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士",
+        "majors": "正文未列明专业（见附件岗位表）",
+        "majorType": "未标明",
+        "ageLimit": "",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "学历要求：博士",
+          "专业要求：正文未列明专业（见附件岗位表）",
+          "岗位性质：事业单位编制"
+        ],
+        "attachments": [
+          {
+            "title": "2027年中国科学院大连化物所博士后招收计划+持续更新.xls",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20261217102156_83656.xls?attname=2027%E5%B9%B4%E4%B8%AD%E5%9B%BD%E7%A7%91%E5%AD%A6%E9%99%A2%E5%A4%A7%E8%BF%9E%E5%8C%96%E7%89%A9%E6%89%80%E5%8D%9A%E5%A3%AB%E5%90%8E%E6%8B%9B%E6%94%B6%E8%AE%A1%E5%88%92%2B%E6%8C%81%E7%BB%AD%E6%9B%B4%E6%96%B0.xls&download",
+            "ext": "XLS"
+          }
+        ]
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [
+        {
+          "title": "2027年中国科学院大连化物所博士后招收计划+持续更新.xls",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20261217102156_83656.xls?attname=2027%E5%B9%B4%E4%B8%AD%E5%9B%BD%E7%A7%91%E5%AD%A6%E9%99%A2%E5%A4%A7%E8%BF%9E%E5%8C%96%E7%89%A9%E6%89%80%E5%8D%9A%E5%A3%AB%E5%90%8E%E6%8B%9B%E6%94%B6%E8%AE%A1%E5%88%92%2B%E6%8C%81%E7%BB%AD%E6%9B%B4%E6%96%B0.xls&download",
+          "ext": "XLS"
+        }
+      ],
+      "summary": "中国科学院大连化学物理研究所2027年博士后招聘启事-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西",
+      "contentLen": 5616,
+      "salary": [
+        {
+          "low": 200000.0,
+          "high": 400000.0,
+          "raw": "20万-40万",
+          "evidence": "资助金额20万-40万/年，资助期1-3年。",
+          "type": "salary"
+        }
+      ],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_bio",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "科研院所/实验室",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0003",
+      "title": "中国农业大学动物医学院刘金华教授团队2026年招聘1名科研助理信息",
+      "unit": "中国农业大学动物医学院",
+      "city": "北京",
+      "province": "北京市",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点： 北京 报名方式 → 北京 报名方式",
+      "cityList": [
+        "北京",
+        "金华",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "北京·海淀区",
+      "workplaceSource": "正文城市+区县",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 85,
+      "agentReasons": [
+        "标题命中兽医核心词：动物医学、动物医学院",
+        "标题有招聘意图：招聘、科研助理"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/454458.html",
+      "date": "2026-12-21",
+      "dateNorm": "2026-12-21",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「兽医学」栏目原文",
+      "brief": "博士后 · 要求博士 · 地点 北京",
+      "briefType": "structured",
+      "briefKeywords": [
+        "科研岗",
+        "招1人",
+        "博士/硕士",
+        "兽医相关",
+        "事业编制",
+        "截止2027-06-18",
+        "北京"
+      ],
+      "qual": {
+        "headcount": "1人",
+        "education": "博士/硕士",
+        "majors": "兽医/动物相关（兽医、动物医学、畜牧）",
+        "majorType": "兽医相关",
+        "ageLimit": "",
+        "applyWindow": "",
+        "deadline": "2027-06-18",
+        "bullets": [
+          "招聘人数：1人",
+          "学历要求：博士/硕士",
+          "专业要求：兽医/动物相关（兽医、动物医学、畜牧）",
+          "岗位性质：事业单位编制"
+        ],
+        "attachments": []
+      },
+      "majorType": "兽医相关",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "2027-06-18",
+      "expireState": "active",
+      "attachments": [],
+      "summary": "中国农业大学动物医学院刘金华教授团队2026年招聘1名科研助理信息-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原",
+      "contentLen": 5615,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 3,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_vet",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "高校",
+      "channel": "站点监控"
+    },
+    {
+      "id": "lv0022",
+      "title": "深圳大学总医院2027年博士后招聘公告",
+      "unit": "深圳大学总医院",
+      "city": "深圳",
+      "province": "广东省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：深圳 查看此公告的职位列表 五险一金 住房补贴 随迁入户 落户办理 子 → 深圳 查看此公告的职位列表 五险一金",
+      "cityList": [
+        "深圳",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "深圳·大学丽湖校区",
+      "workplaceSource": "正文城市+区县",
+      "kind": "岗位",
+      "agentVerdict": "待复核",
+      "agentCategory": "弱相关/需人工确认",
+      "agentScore": 50,
+      "agentReasons": [
+        "判为待复核：相关性线索不足，需人工确认",
+        "正文命中动物/畜牧词：动医、公共卫生",
+        "标题有招聘意图：招聘、博士后"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/454032.html",
+      "date": "2026-12-18",
+      "dateNorm": "2026-12-18",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「生物学」栏目原文",
+      "brief": "博士后 · 要求博士 · 薪资 37 -49 万 · 地点 深圳",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士后",
+        "博士",
+        "深圳"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士",
+        "majors": "正文未列明专业",
+        "majorType": "未标明",
+        "ageLimit": "",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "学历要求：博士",
+          "专业要求：正文未列明专业"
+        ],
+        "attachments": []
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [],
+      "summary": "深圳大学总医院2027年博士后招聘公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁 厦门 银川",
+      "contentLen": 5564,
+      "salary": [
+        {
+          "low": 370000.0,
+          "high": 490000.0,
+          "raw": "37 -49 万",
+          "evidence": "tml/News/Columns/656/Index.html 三、博士后待遇 （ 一） 薪资优厚 固定薪资 37 -49 万元/年，综合年收入最高可达 76.5 万元，薪资含 医院博士后基本待遇、 住房补贴 、 省市人才补贴 、 医院博士后绩效等 。 （",
+          "type": "salary"
+        }
+      ],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 4,
+          "polarity": 1
+        },
+        {
+          "axis": "工作强度",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 3,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_bio",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 2,
+      "unitType": "医院",
+      "channel": "站点监控"
     },
     {
       "id": "it1391",
@@ -32147,6 +36266,125 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
+      "id": "lv0055",
+      "title": "国际一流的科研平台与技术支持丨中山大学附属第八医院/临床心理科/徐勇教授课题组2026年博士后招聘公告",
+      "unit": "国际一流的科研平台与技术支持丨中山大学附属第八医院",
+      "city": "深圳",
+      "province": "广东省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：深圳 查看此公告的职位列表 提供住房公寓 随迁入户 分享 微信扫一扫  → 深圳 查看此公告的职位列表 提供住房",
+      "cityList": [
+        "深圳",
+        "中山",
+        "北京",
+        "上海",
+        "天津"
+      ],
+      "multiCity": true,
+      "workplace": "深圳",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "待复核",
+      "agentCategory": "弱相关/需人工确认",
+      "agentScore": 50,
+      "agentReasons": [
+        "判为待复核：相关性线索不足，需人工确认",
+        "正文命中动物/畜牧词：小动物、动物、分子生物学",
+        "标题有招聘意图：招聘、博士后"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/430056.html",
+      "date": "2026-09-11",
+      "dateNorm": "2026-09-11",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「生物学」栏目原文",
+      "brief": "博士后 · 要求博士研究生 · 薪资 35-40w · 地点 深圳",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士后",
+        "博士/硕士",
+        "深圳"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "正文未列明专业",
+        "majorType": "未标明",
+        "ageLimit": "35周岁以下",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：正文未列明专业",
+          "年龄要求：35周岁以下",
+          "3 、 参与课题组科研项目的申请撰写，包括项目申请、进度推进、结题报告等",
+          "3 、 参与课题组科研项目的准备，包括项目申请、进度推进、结题报告撰写等"
+        ],
+        "attachments": []
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [],
+      "summary": "国际一流的科研平台与技术支持丨中山大学附属第八医院/临床心理科/徐勇教授课题组2026年博士后招聘公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 ",
+      "contentLen": 4899,
+      "salary": [
+        {
+          "low": 350000.0,
+          "high": 400000.0,
+          "raw": "35-40w",
+          "evidence": "需求人数： 1-2人 工作地点： 深圳 薪酬范围： 35-40w（税后） 岗位职责： 1 、 独立开展课题研究，熟练运用行为学范式、神经环路示踪、在体光纤记录、光遗传/化学遗传学操控等关键技术，探索应激相关精神障碍（如焦虑、抑郁、睡眠障碍）的神经环路机制；",
+          "type": "salary"
+        }
+      ],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "工作强度",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_bio",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "医院",
+      "channel": "站点监控"
+    },
+    {
       "id": "it0323",
       "title": "兽医学专业毕业能做什么?",
       "unit": "未标注单位",
@@ -32547,6 +36785,115 @@ python scripts/build_site.py</div></div>
       "origin": "search",
       "unitType": "高校",
       "channel": "元宝搜索"
+    },
+    {
+      "id": "lv0014",
+      "title": "辽宁何氏医学院2026年招聘启事",
+      "unit": "辽宁何氏医学院",
+      "city": "沈阳",
+      "province": "辽宁省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：沈阳 查看此公告的职位列表 分享 微信扫一扫 分享给你的朋友吧 收藏  → 沈阳 查看此公告的职位列表 分享 微",
+      "cityList": [
+        "沈阳",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "沈阳·棋盘山风景区",
+      "workplaceSource": "正文城市+区县",
+      "kind": "岗位",
+      "agentVerdict": "有效",
+      "agentCategory": "兽医招聘",
+      "agentScore": 70,
+      "agentReasons": [
+        "正文命中兽医核心词：动物医学",
+        "标题有招聘意图：招聘"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/351066.html",
+      "date": "2026-12-18",
+      "dateNorm": "2026-12-18",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「兽医学」栏目原文",
+      "brief": "博士后 · 要求博士 · 地点 沈阳",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士/硕士",
+        "兽医相关",
+        "沈阳"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士/硕士",
+        "majors": "兽医/动物相关（动物医学）",
+        "majorType": "兽医相关",
+        "ageLimit": "",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "学历要求：博士/硕士",
+          "专业要求：兽医/动物相关（动物医学）",
+          "④在读期间有高校助教授课、参与或主持科研项目、双师相关实训经历、学生党务/班级管理工作经验的应届博士，综合评审优先录取",
+          "熟悉继续教育、成人自考、职业资格认定相关政策法规者优先"
+        ],
+        "attachments": []
+      },
+      "majorType": "兽医相关",
+      "degreeLevel": "博士/硕士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [],
+      "summary": "辽宁何氏医学院2026年招聘启事-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西宁 厦门 银川 郑州",
+      "contentLen": 4604,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "成长空间",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "专业匹配",
+          "hits": 3,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_vet",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "单位本体招聘",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "高校",
+      "channel": "站点监控"
     },
     {
       "id": "it0582",
@@ -37495,6 +41842,122 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
+      "id": "lv0040",
+      "title": "北京市生态环境保护科学研究院2026年博士后招聘公告",
+      "unit": "北京市生态环境保护科学研究院",
+      "city": "北京",
+      "province": "北京市",
+      "geoSource": "单位名含地名",
+      "geoEvidence": "北京市生态环境保护科学研究院",
+      "cityList": [
+        "北京",
+        "上海",
+        "天津",
+        "重庆",
+        "吉林"
+      ],
+      "multiCity": true,
+      "workplace": "北京",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "待复核",
+      "agentCategory": "弱相关/需人工确认",
+      "agentScore": 50,
+      "agentReasons": [
+        "判为待复核：相关性线索不足，需人工确认",
+        "正文命中动物/畜牧词：公共卫生",
+        "标题有招聘意图：招聘、博士后"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/386098.html",
+      "date": "2026-11-30",
+      "dateNorm": "2026-11-30",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「生物学」栏目原文",
+      "brief": "博士后 · 要求博士学位 · 专业 环境科学与工程（",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士后",
+        "博士",
+        "专业见附件",
+        "北京"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士",
+        "majors": "正文未列明专业（见附件岗位表）",
+        "majorType": "未标明",
+        "ageLimit": "",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "学历要求：博士",
+          "专业要求：正文未列明专业（见附件岗位表）"
+        ],
+        "attachments": [
+          {
+            "title": "北京市环科院博士后报名表.xls",
+            "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260318174126_25404.xls?attname=%E5%8C%97%E4%BA%AC%E5%B8%82%E7%8E%AF%E7%A7%91%E9%99%A2%E5%8D%9A%E5%A3%AB%E5%90%8E%E6%8A%A5%E5%90%8D%E8%A1%A8.xls&download",
+            "ext": "XLS"
+          }
+        ]
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [
+        {
+          "title": "北京市环科院博士后报名表.xls",
+          "url": "https://img.gaoxiaojob.com/uploads/job_appendix/20260318174126_25404.xls?attname=%E5%8C%97%E4%BA%AC%E5%B8%82%E7%8E%AF%E7%A7%91%E9%99%A2%E5%8D%9A%E5%A3%AB%E5%90%8E%E6%8A%A5%E5%90%8D%E8%A1%A8.xls&download",
+          "ext": "XLS"
+        }
+      ],
+      "summary": "北京市生态环境保护科学研究院2026年博士后招聘公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 乌鲁木齐 西",
+      "contentLen": 3350,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "专业匹配",
+          "hits": 2,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_bio",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "科研院所/实验室",
+      "channel": "站点监控"
+    },
+    {
       "id": "it0909",
       "title": "兽医招聘",
       "unit": "未标注单位",
@@ -37722,6 +42185,116 @@ python scripts/build_site.py</div></div>
       "origin": "search",
       "unitType": "未标注",
       "channel": "元宝搜索"
+    },
+    {
+      "id": "lv0006",
+      "title": "浙江大学医学院附属口腔医院马力课题组2027年学科博士后招聘公告",
+      "unit": "浙江大学医学院附属口腔医院",
+      "city": "杭州",
+      "province": "浙江省",
+      "geoSource": "正文明确工作地点",
+      "geoEvidence": "工作地点：杭州 查看此公告的职位列表 全部有编 餐饮补贴 提供住房公寓 定期/免 → 杭州 查看此公告的职位列表 全部有编",
+      "cityList": [
+        "杭州",
+        "北京",
+        "上海",
+        "天津",
+        "重庆"
+      ],
+      "multiCity": true,
+      "workplace": "杭州",
+      "workplaceSource": "城市（无更细地点）",
+      "kind": "岗位",
+      "agentVerdict": "待复核",
+      "agentCategory": "弱相关/需人工确认",
+      "agentScore": 50,
+      "agentReasons": [
+        "判为待复核：相关性线索不足，需人工确认",
+        "正文命中动物/畜牧词：生命科学、免疫学、分子生物学",
+        "标题有招聘意图：招聘、博士后"
+      ],
+      "accountVerified": false,
+      "accountId": "",
+      "site": "高校人才网",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/454033.html",
+      "date": "2026-12-21",
+      "dateNorm": "2026-12-21",
+      "windowState": "in",
+      "fetchedAt": "2026-12-21 19:51:15",
+      "category": "job",
+      "categoryLabel": "岗位（站点监控）",
+      "queryId": "",
+      "query": "站内监控 · 高校人才网栏目",
+      "priority": "watch",
+      "grade": "aggregator",
+      "gradeLabel": "聚合招聘",
+      "gradeReason": "站点监控：高校人才网「生物学」栏目原文",
+      "brief": "博士后 · 要求博士学位 · 地点 杭州",
+      "briefType": "structured",
+      "briefKeywords": [
+        "博士后",
+        "博士",
+        "杭州"
+      ],
+      "qual": {
+        "headcount": "",
+        "education": "博士",
+        "majors": "正文未列明专业",
+        "majorType": "未标明",
+        "ageLimit": "35周岁以下",
+        "applyWindow": "",
+        "deadline": "",
+        "bullets": [
+          "学历要求：博士",
+          "专业要求：正文未列明专业",
+          "年龄要求：35周岁以下",
+          "有独立开展和完成科研项目能力"
+        ],
+        "attachments": []
+      },
+      "majorType": "未标明",
+      "degreeLevel": "博士",
+      "expireDate": "",
+      "expireState": "unknown",
+      "attachments": [],
+      "summary": "浙江大学医学院附属口腔医院马力课题组2027年学科博士后招聘公告-高校人才网|高才网 首页 公告&简章 栏目导航 高端人才 高校招聘 科技人才 政府与事业单位 中小学校 医学人才 企业招聘 高才博士后 高才海外 省区导航 北京 上海 天津 重庆 安徽 福建 甘肃 广东 广西 贵州 海南 河北 黑龙江 河南 湖北 湖南 内蒙古 江苏 江西 吉林 辽宁 宁夏 青海 陕西 山东 山西 四川 西藏 新疆 云南 浙江 香港 澳门 台湾 海外 更多 城市导航 北京 上海 天津 重庆 广州 深圳 武汉 南京 西安 成都 杭州 长春 长沙 大连 福州 贵阳 哈尔滨 海口 合肥 呼和浩特 济南 昆明 拉萨 兰州 南昌 南宁 沈阳 石家庄 苏州 太原 ",
+      "contentLen": 3331,
+      "salary": [],
+      "axes": [
+        {
+          "axis": "薪资兑现",
+          "hits": 2,
+          "polarity": 1
+        },
+        {
+          "axis": "管理氛围",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "稳定性",
+          "hits": 1,
+          "polarity": 1
+        },
+        {
+          "axis": "专业匹配",
+          "hits": 1,
+          "polarity": 1
+        }
+      ],
+      "isNoise": false,
+      "offTopic": false,
+      "hasRecruit": true,
+      "recruitReason": "标题明确招聘 + 具体信息",
+      "origin": "direct",
+      "sourceId": "gx_bio",
+      "sourceName": "高校人才网",
+      "tier": "聚合招聘",
+      "keepWhy": "全校性公告（可能含兽医岗）",
+      "firstSeen": "2026-12-21T19:51:15",
+      "timesSeen": 1,
+      "unitType": "医院",
+      "channel": "站点监控"
     },
     {
       "id": "it1007",
@@ -47435,7 +52008,7 @@ python scripts/build_site.py</div></div>
       "channel": "元宝搜索"
     },
     {
-      "id": "lv0004",
+      "id": "lv0030",
       "title": "【黑龙江】牡丹江医科大学招聘兽医博士，落实黑龙江省事业单位编制",
       "unit": "牡丹江医科大学",
       "city": "牡丹江",
@@ -58449,7 +63022,9 @@ python scripts/build_site.py</div></div>
       "recruitReason": "标题明确招聘 + 具体信息",
       "origin": "search",
       "unitType": "高校",
-      "channel": "元宝搜索"
+      "channel": "元宝搜索",
+      "dupGroup": "上海立达学院上海立达学院2026年护理与健康学院人才招聘公告",
+      "dupCount": 2
     },
     {
       "id": "it0118",
@@ -146952,33 +151527,33 @@ python scripts/build_site.py</div></div>
   "gates": [
     {
       "label": "原文链接",
-      "ok": 1165,
-      "total": 1165,
+      "ok": 1196,
+      "total": 1196,
       "desc": "每条数据都带可点击的原始网址"
     },
     {
       "label": "发布日期",
-      "ok": 1161,
-      "total": 1165,
+      "ok": 1192,
+      "total": 1196,
       "desc": "能确定发布日期的条目（其余标未知，不臆测）"
     },
     {
       "label": "正文≥300字",
-      "ok": 1153,
-      "total": 1165,
+      "ok": 1184,
+      "total": 1196,
       "desc": "摘要与薪资提取的可信长度门槛"
     },
     {
       "label": "含薪资证据",
-      "ok": 253,
-      "total": 1165,
+      "ok": 261,
+      "total": 1196,
       "desc": "正文出现可逐字核对的薪资表述"
     }
   ],
   "filters": {
-    "offTopic": 133,
+    "offTopic": 134,
     "noise": 26,
-    "agentRejected": 25,
+    "agentRejected": 29,
     "nonRecruit": 116
   },
   "sourcesHealth": [
@@ -147056,6 +151631,206 @@ python scripts/build_site.py</div></div>
       "detailFail": 0,
       "lastRun": "2026-12-21T13:56:27",
       "elapsedMs": 152
+    },
+    {
+      "id": "gx_animal",
+      "name": "高校人才网·畜牧学栏目",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "all",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/195.html"
+      ],
+      "note": "学科栏目 195：畜牧学 / 动物科学，全部收录",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 12,
+      "kept": 12,
+      "new": 4,
+      "droppedIrrelevant": 0,
+      "droppedOld": 0,
+      "detailOk": 4,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T19:51:15",
+      "elapsedMs": 2889
+    },
+    {
+      "id": "gx_aqua",
+      "name": "高校人才网·水产栏目",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "vet",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/198.html"
+      ],
+      "note": "学科栏目 198：水产；栏目含推荐位，按兽医/动物/水产关键词过滤",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 18,
+      "kept": 10,
+      "new": 9,
+      "droppedIrrelevant": 8,
+      "droppedOld": 0,
+      "detailOk": 9,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T19:51:15",
+      "elapsedMs": 7631
+    },
+    {
+      "id": "gx_bio",
+      "name": "高校人才网·生物学栏目",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "vet",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/146.html"
+      ],
+      "note": "学科栏目 146：生物学；按兽医/动物/生物医药关键词过滤",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 20,
+      "kept": 7,
+      "new": 7,
+      "droppedIrrelevant": 13,
+      "droppedOld": 0,
+      "detailOk": 7,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T19:51:15",
+      "elapsedMs": 4960
+    },
+    {
+      "id": "gx_bme",
+      "name": "高校人才网·生物医学工程栏目",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "vet",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/181.html"
+      ],
+      "note": "学科栏目 181：生物医学工程；按兽医/动物/生物医药关键词过滤",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 17,
+      "kept": 3,
+      "new": 2,
+      "droppedIrrelevant": 14,
+      "droppedOld": 0,
+      "detailOk": 2,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T19:51:15",
+      "elapsedMs": 1630
+    },
+    {
+      "id": "gx_inst",
+      "name": "高校人才网·自然与应用科研机构",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "vet",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/249.html"
+      ],
+      "note": "栏目 249：科研院所岗位；标题需命中兽医/动物/生物类关键词",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 16,
+      "kept": 0,
+      "new": 0,
+      "droppedIrrelevant": 16,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T19:51:15",
+      "elapsedMs": 250
+    },
+    {
+      "id": "gx_lab",
+      "name": "高校人才网·实验教辅人员招聘",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "vet",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/241.html"
+      ],
+      "note": "栏目 241：教辅、实验、助理岗；标题需命中兽医/动物/生物类关键词",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 14,
+      "kept": 1,
+      "new": 1,
+      "droppedIrrelevant": 13,
+      "droppedOld": 0,
+      "detailOk": 1,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T19:51:15",
+      "elapsedMs": 960
+    },
+    {
+      "id": "gx_sydw",
+      "name": "高校人才网·事业单位招聘公告",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "vet",
+      "urls": [
+        "https://www.gaoxiaojob.com/zhaopin/sydw/"
+      ],
+      "note": "事业单位公开招聘频道；只留标题命中兽医/动物/农业类关键词的公告",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 78,
+      "kept": 0,
+      "new": 0,
+      "droppedIrrelevant": 78,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T19:51:15",
+      "elapsedMs": 442
+    },
+    {
+      "id": "gx_vet",
+      "name": "高校人才网·兽医学栏目",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "all",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/196.html"
+      ],
+      "note": "学科栏目 196：兽医学，栏目内条目均属兽医方向，全部收录",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 13,
+      "kept": 13,
+      "new": 13,
+      "droppedIrrelevant": 0,
+      "droppedOld": 0,
+      "detailOk": 13,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T19:51:15",
+      "elapsedMs": 9193
     },
     {
       "id": "hvri",
@@ -147287,19 +152062,13 @@ python scripts/build_site.py</div></div>
       "elapsedMs": 2128
     }
   ],
-  "liveUpdatedAt": "2026-12-21T13:56:27",
+  "liveUpdatedAt": "2026-12-21T19:51:15",
   "blockedSources": [
     {
       "name": "中国农业科学院官网",
       "url": "https://www.caas.cn/rc/rczp/index.html",
       "reason": "返回 403（WAF 拦截非浏览器请求）",
       "workaround": "只能人工看，或用元宝搜索兜"
-    },
-    {
-      "name": "高校人才网",
-      "url": "https://www.gaoxiaojob.com/",
-      "reason": "403 反爬，带 Referer 也拦",
-      "workaround": "元宝搜索已能捞到其条目（来源标记「聚合招聘」）"
     },
     {
       "name": "科学人才网",
@@ -147339,20 +152108,20 @@ python scripts/build_site.py</div></div>
     }
   ],
   "geo": {
-    "located": 975,
-    "locatedInWindow": 877,
-    "cityOnly": 975,
+    "located": 1006,
+    "locatedInWindow": 908,
+    "cityOnly": 1006,
     "provinceOnly": 117,
     "unknown": 73,
     "guangzhou": 49,
-    "shenzhen": 22,
-    "guangdong": 106,
+    "shenzhen": 24,
+    "guangdong": 108,
     "guangzhouAny": 86,
-    "shenzhenAny": 55,
-    "multiCityCount": 51,
+    "shenzhenAny": 57,
+    "multiCityCount": 82,
     "guangzhouInWindow": 42,
-    "shenzhenInWindow": 22,
-    "guangdongInWindow": 98,
+    "shenzhenInWindow": 24,
+    "guangdongInWindow": 100,
     "focus": [
       "广州",
       "深圳",
@@ -147376,33 +152145,33 @@ python scripts/build_site.py</div></div>
     "provinces": [
       {
         "province": "上海市",
-        "count": 110,
-        "inWindow": 93
+        "count": 111,
+        "inWindow": 94
       },
       {
         "province": "北京市",
-        "count": 106,
-        "inWindow": 95
+        "count": 110,
+        "inWindow": 99
       },
       {
         "province": "广东省",
-        "count": 106,
-        "inWindow": 98
+        "count": 108,
+        "inWindow": 100
       },
       {
         "province": "江苏省",
-        "count": 80,
-        "inWindow": 70
+        "count": 81,
+        "inWindow": 71
       },
       {
         "province": "河南省",
-        "count": 61,
-        "inWindow": 54
+        "count": 63,
+        "inWindow": 56
       },
       {
         "province": "山东省",
-        "count": 61,
-        "inWindow": 55
+        "count": 62,
+        "inWindow": 56
       },
       {
         "province": "黑龙江省",
@@ -147411,18 +152180,18 @@ python scripts/build_site.py</div></div>
       },
       {
         "province": "四川省",
-        "count": 53,
-        "inWindow": 47
+        "count": 54,
+        "inWindow": 48
       },
       {
         "province": "重庆市",
-        "count": 48,
-        "inWindow": 46
+        "count": 49,
+        "inWindow": 47
       },
       {
         "province": "浙江省",
-        "count": 42,
-        "inWindow": 41
+        "count": 45,
+        "inWindow": 44
       },
       {
         "province": "湖北省",
@@ -147431,8 +152200,8 @@ python scripts/build_site.py</div></div>
       },
       {
         "province": "天津市",
-        "count": 39,
-        "inWindow": 39
+        "count": 40,
+        "inWindow": 40
       },
       {
         "province": "陕西省",
@@ -147440,14 +152209,14 @@ python scripts/build_site.py</div></div>
         "inWindow": 25
       },
       {
+        "province": "湖南省",
+        "count": 27,
+        "inWindow": 24
+      },
+      {
         "province": "甘肃省",
         "count": 27,
         "inWindow": 23
-      },
-      {
-        "province": "湖南省",
-        "count": 24,
-        "inWindow": 21
       },
       {
         "province": "云南省",
@@ -147465,29 +152234,29 @@ python scripts/build_site.py</div></div>
         "inWindow": 18
       },
       {
+        "province": "辽宁省",
+        "count": 21,
+        "inWindow": 20
+      },
+      {
         "province": "河北省",
         "count": 20,
         "inWindow": 17
       },
       {
-        "province": "辽宁省",
+        "province": "江西省",
+        "count": 19,
+        "inWindow": 16
+      },
+      {
+        "province": "福建省",
         "count": 18,
-        "inWindow": 17
+        "inWindow": 16
       },
       {
         "province": "安徽省",
         "count": 17,
         "inWindow": 17
-      },
-      {
-        "province": "江西省",
-        "count": 17,
-        "inWindow": 14
-      },
-      {
-        "province": "福建省",
-        "count": 15,
-        "inWindow": 13
       },
       {
         "province": "新疆维吾尔自治区",
@@ -147501,18 +152270,18 @@ python scripts/build_site.py</div></div>
       },
       {
         "province": "广西壮族自治区",
-        "count": 10,
-        "inWindow": 9
+        "count": 11,
+        "inWindow": 10
       },
       {
         "province": "宁夏回族自治区",
-        "count": 7,
-        "inWindow": 2
+        "count": 8,
+        "inWindow": 3
       },
       {
         "province": "贵州省",
-        "count": 5,
-        "inWindow": 4
+        "count": 6,
+        "inWindow": 5
       },
       {
         "province": "青海省",
@@ -147534,14 +152303,14 @@ python scripts/build_site.py</div></div>
       {
         "city": "上海",
         "province": "上海市",
-        "count": 104,
-        "inWindow": 87
+        "count": 105,
+        "inWindow": 88
       },
       {
         "city": "北京",
         "province": "北京市",
-        "count": 92,
-        "inWindow": 84
+        "count": 96,
+        "inWindow": 88
       },
       {
         "city": "广州",
@@ -147552,8 +152321,8 @@ python scripts/build_site.py</div></div>
       {
         "city": "重庆",
         "province": "重庆市",
-        "count": 45,
-        "inWindow": 45
+        "count": 46,
+        "inWindow": 46
       },
       {
         "city": "哈尔滨",
@@ -147570,8 +152339,8 @@ python scripts/build_site.py</div></div>
       {
         "city": "天津",
         "province": "天津市",
-        "count": 33,
-        "inWindow": 33
+        "count": 34,
+        "inWindow": 34
       },
       {
         "city": "武汉",
@@ -147594,14 +152363,14 @@ python scripts/build_site.py</div></div>
       {
         "city": "深圳",
         "province": "广东省",
-        "count": 22,
-        "inWindow": 22
+        "count": 24,
+        "inWindow": 24
       },
       {
         "city": "杭州",
         "province": "浙江省",
-        "count": 22,
-        "inWindow": 21
+        "count": 24,
+        "inWindow": 23
       },
       {
         "city": "济南",
@@ -147634,6 +152403,12 @@ python scripts/build_site.py</div></div>
         "inWindow": 11
       },
       {
+        "city": "沈阳",
+        "province": "辽宁省",
+        "count": 15,
+        "inWindow": 15
+      },
+      {
         "city": "吉林",
         "province": "吉林省",
         "count": 14,
@@ -147644,12 +152419,6 @@ python scripts/build_site.py</div></div>
         "province": "陕西省",
         "count": 14,
         "inWindow": 11
-      },
-      {
-        "city": "沈阳",
-        "province": "辽宁省",
-        "count": 13,
-        "inWindow": 13
       },
       {
         "city": "合肥",
@@ -147682,22 +152451,22 @@ python scripts/build_site.py</div></div>
         "inWindow": 9
       },
       {
+        "city": "福州",
+        "province": "福建省",
+        "count": 11,
+        "inWindow": 9
+      },
+      {
         "city": "呼和浩特",
         "province": "内蒙古自治区",
         "count": 11,
         "inWindow": 11
       },
       {
-        "city": "福州",
-        "province": "福建省",
-        "count": 10,
-        "inWindow": 8
-      },
-      {
         "city": "南昌",
         "province": "江西省",
-        "count": 9,
-        "inWindow": 7
+        "count": 10,
+        "inWindow": 8
       },
       {
         "city": "咸阳",
@@ -147706,14 +152475,14 @@ python scripts/build_site.py</div></div>
         "inWindow": 8
       },
       {
-        "city": "中山",
-        "province": "广东省",
-        "count": 7,
-        "inWindow": 7
-      },
-      {
         "city": "宁波",
         "province": "浙江省",
+        "count": 8,
+        "inWindow": 8
+      },
+      {
+        "city": "中山",
+        "province": "广东省",
         "count": 7,
         "inWindow": 7
       },
@@ -147730,16 +152499,16 @@ python scripts/build_site.py</div></div>
         "inWindow": 6
       },
       {
+        "city": "银川",
+        "province": "宁夏回族自治区",
+        "count": 6,
+        "inWindow": 1
+      },
+      {
         "city": "晋中",
         "province": "山西省",
         "count": 5,
         "inWindow": 1
-      },
-      {
-        "city": "银川",
-        "province": "宁夏回族自治区",
-        "count": 5,
-        "inWindow": 0
       },
       {
         "city": "邢台",
@@ -147760,6 +152529,12 @@ python scripts/build_site.py</div></div>
         "inWindow": 5
       },
       {
+        "city": "贵阳",
+        "province": "贵州省",
+        "count": 4,
+        "inWindow": 4
+      },
+      {
         "city": "云浮",
         "province": "广东省",
         "count": 4,
@@ -147768,6 +152543,12 @@ python scripts/build_site.py</div></div>
       {
         "city": "清远",
         "province": "广东省",
+        "count": 4,
+        "inWindow": 4
+      },
+      {
+        "city": "厦门",
+        "province": "福建省",
         "count": 4,
         "inWindow": 4
       },
@@ -147808,8 +152589,8 @@ python scripts/build_site.py</div></div>
         "inWindow": 3
       },
       {
-        "city": "贵阳",
-        "province": "贵州省",
+        "city": "大连",
+        "province": "辽宁省",
         "count": 3,
         "inWindow": 3
       },
@@ -147844,10 +152625,16 @@ python scripts/build_site.py</div></div>
         "inWindow": 3
       },
       {
-        "city": "厦门",
-        "province": "福建省",
+        "city": "盐城",
+        "province": "江苏省",
         "count": 3,
         "inWindow": 3
+      },
+      {
+        "city": "洛阳",
+        "province": "河南省",
+        "count": 3,
+        "inWindow": 2
       },
       {
         "city": "牡丹江",
@@ -147866,24 +152653,6 @@ python scripts/build_site.py</div></div>
         "province": "河南省",
         "count": 3,
         "inWindow": 3
-      },
-      {
-        "city": "甘孜",
-        "province": "四川省",
-        "count": 3,
-        "inWindow": 2
-      },
-      {
-        "city": "大连",
-        "province": "辽宁省",
-        "count": 2,
-        "inWindow": 2
-      },
-      {
-        "city": "湖州",
-        "province": "浙江省",
-        "count": 2,
-        "inWindow": 2
       }
     ],
     "gdCities": [
@@ -147894,8 +152663,8 @@ python scripts/build_site.py</div></div>
       },
       {
         "city": "深圳",
-        "count": 22,
-        "inWindow": 22
+        "count": 24,
+        "inWindow": 24
       },
       {
         "city": "中山",
@@ -147996,10 +152765,10 @@ python scripts/build_site.py</div></div>
   },
   "stats": {
     "agent": {
-      "checked": 1306,
-      "valid": 1175,
-      "review": 106,
-      "reject": 25,
+      "checked": 1341,
+      "valid": 1192,
+      "review": 120,
+      "reject": 29,
       "rejectReasons": [
         {
           "reason": "判为无关：未命中兽医/动物/涉农相关性线索",
@@ -148007,6 +152776,14 @@ python scripts/build_site.py</div></div>
         },
         {
           "reason": "判为无关：非涉农机构且无兽医词：中医药大学",
+          "count": 3
+        },
+        {
+          "reason": "判为无关：非涉农机构且无兽医词：师范",
+          "count": 2
+        },
+        {
+          "reason": "判为无关：非涉农机构且无兽医词：职业技术学院",
           "count": 2
         },
         {
@@ -148022,24 +152799,16 @@ python scripts/build_site.py</div></div>
           "count": 1
         },
         {
-          "reason": "判为无关：非涉农机构且无兽医词：师范",
-          "count": 1
-        },
-        {
           "reason": "判为无关：命中无关内容模板词：面试全攻略",
-          "count": 1
-        },
-        {
-          "reason": "判为无关：命中无关内容模板词：面试技巧",
           "count": 1
         }
       ]
     },
     "majorType": {
-      "兽医相关": 900,
-      "不限专业": 30,
+      "兽医相关": 914,
+      "不限专业": 31,
       "其他专业": 50,
-      "未标明": 185
+      "未标明": 201
     },
     "majorOrder": [
       "兽医相关",
@@ -148048,9 +152817,9 @@ python scripts/build_site.py</div></div>
       "未标明"
     ],
     "degreeLevel": {
-      "博士": 432,
+      "博士": 440,
       "硕士": 297,
-      "博士/硕士": 373,
+      "博士/硕士": 396,
       "本科及以下": 34,
       "未标明": 29
     },
@@ -148062,22 +152831,22 @@ python scripts/build_site.py</div></div>
       "未标明"
     ],
     "attachments": {
-      "items": 19,
-      "links": 45
+      "items": 35,
+      "links": 76
     },
     "expire": {
-      "active": 66,
-      "expired": 263,
-      "unknown": 836
+      "active": 79,
+      "expired": 265,
+      "unknown": 852
     },
     "unitType": {
-      "高校": 275,
+      "高校": 292,
       "企业": 55,
-      "科研院所/实验室": 193,
+      "科研院所/实验室": 198,
       "政府/事业单位": 52,
-      "医院": 16,
+      "医院": 20,
       "其他": 0,
-      "未标注": 574
+      "未标注": 579
     },
     "unitsByType": {
       "高校": [
@@ -148426,7 +153195,23 @@ python scripts/build_site.py</div></div>
           "count": 1
         },
         {
+          "unit": "重庆医科大学附属第一医院",
+          "count": 1
+        },
+        {
+          "unit": "深圳大学总医院",
+          "count": 1
+        },
+        {
+          "unit": "国际一流的科研平台与技术支持丨中山大学附属第八医院",
+          "count": 1
+        },
+        {
           "unit": "浙江大学医学院附属邵逸夫医院(全省生物治疗重点实验室",
+          "count": 1
+        },
+        {
+          "unit": "浙江大学医学院附属口腔医院",
           "count": 1
         },
         {
@@ -148472,19 +153257,21 @@ python scripts/build_site.py</div></div>
     "channel": {
       "元宝搜索": 1136,
       "官网直采": 28,
+      "站点监控": 31,
       "微信公众号": 1
     },
     "siteLedger": [
       {
         "site": "高校人才网",
-        "count": 188,
+        "count": 219,
         "channels": {
-          "元宝搜索": 188
+          "元宝搜索": 188,
+          "站点监控": 31
         },
         "grades": {
-          "aggregator": 188
+          "aggregator": 219
         },
-        "direct": 0
+        "direct": 31
       },
       {
         "site": "智联招聘",
@@ -149148,27 +153935,27 @@ python scripts/build_site.py</div></div>
     ],
     "origin": {
       "search": 1136,
-      "direct": 28,
+      "direct": 59,
       "both": 0,
       "wechat": 1
     },
     "todayNew": 34,
     "grade": {
       "official": 250,
-      "aggregator": 699,
+      "aggregator": 730,
       "ugc": 19,
       "other": 197
     },
     "window": {
       "from": "2026-01-01",
       "to": "2027-06-30",
-      "in": 1040,
+      "in": 1071,
       "expired": 121,
       "future": 0,
       "unknown": 4
     },
     "category": {
-      "job": 221,
+      "job": 252,
       "biomed": 145,
       "master": 465,
       "soe": 55,
@@ -149182,7 +153969,7 @@ python scripts/build_site.py</div></div>
     "topSites": [
       {
         "site": "高校人才网",
-        "count": 188
+        "count": 219
       },
       {
         "site": "智联招聘",
@@ -149244,7 +154031,7 @@ python scripts/build_site.py</div></div>
     "topUnits": [
       {
         "unit": "未标注单位",
-        "count": 574
+        "count": 579
       },
       {
         "unit": "中国农业科学院哈尔滨兽医研究所",
@@ -149310,20 +154097,20 @@ python scripts/build_site.py</div></div>
       },
       {
         "year": "2026",
-        "count": 1040
+        "count": 1071
       },
       {
         "year": "2025",
         "count": 121
       }
     ],
-    "salaryCount": 253,
+    "salaryCount": 261,
     "startupCount": 22,
     "salaryMax": 1500000.0,
-    "salaryMedian": 60000.0,
-    "unitCount": 338,
+    "salaryMedian": 70000.0,
+    "unitCount": 361,
     "kind": {
-      "岗位": 526,
+      "岗位": 557,
       "资讯": 639
     },
     "wechatCount": 1
@@ -149334,33 +154121,35 @@ python scripts/build_site.py</div></div>
     "latest": {
       "date": "2026-12-21",
       "day": "20261221",
-      "builtAt": "2026-12-21 19:44:26",
-      "total": 1465,
-      "effective": 1165,
-      "newItems": 0,
+      "builtAt": "2026-12-21 19:53:29",
+      "total": 1501,
+      "effective": 1196,
+      "newItems": 36,
       "channels": {
         "元宝搜索": 1136,
         "官网直采": 28,
+        "站点监控": 31,
         "微信公众号": 1
       },
       "snapshot": "data/daily/20261221/data.json",
-      "sizeKB": 4794.2
+      "sizeKB": 4953.0
     },
     "snapshots": [
       {
         "date": "2026-12-21",
         "day": "20261221",
-        "builtAt": "2026-12-21 19:44:26",
-        "total": 1465,
-        "effective": 1165,
-        "newItems": 0,
+        "builtAt": "2026-12-21 19:53:29",
+        "total": 1501,
+        "effective": 1196,
+        "newItems": 36,
         "channels": {
           "元宝搜索": 1136,
           "官网直采": 28,
+          "站点监控": 31,
           "微信公众号": 1
         },
         "snapshot": "data/daily/20261221/data.json",
-        "sizeKB": 4794.2
+        "sizeKB": 4953.0
       },
       {
         "date": "2026-12-16",
@@ -149382,13 +154171,13 @@ python scripts/build_site.py</div></div>
   "db": {
     "engine": "SQLite",
     "path": "data/portal.sqlite3",
-    "sizeKB": 5672.0,
-    "builtAt": "2026-12-21 19:44:27",
+    "sizeKB": 5840.0,
+    "builtAt": "2026-12-21 19:53:30",
     "tables": [
       {
         "name": "items",
         "label": "岗位与资讯条目",
-        "rows": 1465
+        "rows": 1501
       },
       {
         "name": "wechat_accounts",
@@ -149398,7 +154187,7 @@ python scripts/build_site.py</div></div>
       {
         "name": "source_health",
         "label": "直采源健康记录",
-        "rows": 12
+        "rows": 20
       },
       {
         "name": "keywords",
@@ -149449,7 +154238,7 @@ document.getElementById('nRep').textContent = fmt(repAll.length);
 
 /* ---------- 导航 ---------- */
 const TITLES = {
-  overview:['全景总览','元宝搜索 + 官网直采双渠道，每条都标来源渠道与单位类型，可点回原文'],
+  overview:['全景总览','元宝搜索 + 官网直采 + 聚合站栏目监控三条渠道，每条都标来源渠道与单位类型，可点回原文'],
   jobs:['岗位库', DATA.effective+' 条真实条目 · 默认只显示在招窗口（'+(ST.window?ST.window.in:'—')+' 条）· 点开看原文'],
   unittype:['单位类型','高校 / 企业 / 科研院所与实验室 / 政府·事业单位 / 医院，按招聘主体自动归类'],
   geo:['地域分布','按省 / 市整合，广州、深圳、广东优先；点条形直接筛岗位'],
@@ -149574,7 +154363,7 @@ bars('siteBars', (ST.topSites||[]).slice(0,10)
   });
 
 /* 来源渠道 & 单位类型（总览） */
-const CH_COLOR = {'元宝搜索':'var(--brand)','官网直采':'var(--official)','搜索 + 直采':'#0b7a43','微信公众号':'var(--ugc)','用户投稿':'var(--agg)'};
+const CH_COLOR = {'元宝搜索':'var(--brand)','官网直采':'var(--official)','站点监控':'#c2570a','搜索 + 直采':'#0b7a43','微信公众号':'var(--ugc)','用户投稿':'var(--agg)'};
 const UT_ORDER = ST.unitTypeOrder || ['高校','企业','科研院所/实验室','政府/事业单位','医院','其他','未标注'];
 const UT_COLOR = {'高校':'#1f6feb','企业':'#e08e0b','科研院所/实验室':'#7c5cf0','政府/事业单位':'#0f9d58','医院':'#d93a3a','其他':'#8b97a8','未标注':'#b9c4d3'};
 function gotoType(t){
@@ -149863,7 +154652,7 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDrawer(); })
 function openDrawer(id){
   const it = ITEMS.find(x=>x.id===id); if(!it) return;
   const ch = it.channel || '元宝搜索';
-  const chCls = (ch==='官网直采'||ch==='搜索 + 直采') ? 'direct' : (ch==='元宝搜索' ? 'search' : 'ugc');
+  const chCls = (ch==='官网直采'||ch==='搜索 + 直采'||ch==='站点监控') ? 'direct' : (ch==='元宝搜索' ? 'search' : 'ugc');
   document.getElementById('dTitle').textContent = it.title || '（无标题）';
   const salRows = (it.salary||[]).map(s=>{
     const tn = {salary:'现金薪资', startup:'科研启动费', housing:'安家/购房'}[s.type]||s.type;
@@ -149902,7 +154691,7 @@ function openDrawer(id){
         <div class="k">学历层次</div><div class="v"><span class="tag soft">${esc(it.degreeLevel||'未标明')}</span>
           <span style="color:var(--sub);font-size:11.5px">${esc((it.qual||{}).education||'')}</span></div>
         <div class="k">来源渠道</div><div class="v"><b>${esc(it.channel||'元宝搜索')}</b>
-          <span style="color:var(--sub)">${{'元宝搜索':'（腾讯云元宝搜索 SearchPro 关键词检索）','官网直采':'（白名单官网栏目每日直采）','搜索 + 直采':'（搜索与官网直采都命中，取直采发布日期）','微信公众号':'（公众号文章页直采，已做账号核验）'}[it.channel||'元宝搜索']||''}</span></div>
+          <span style="color:var(--sub)">${{'元宝搜索':'（腾讯云元宝搜索 SearchPro 关键词检索）','官网直采':'（白名单官网栏目每日直采）','站点监控':'（聚合招聘站栏目直翻，如高校人才网学科栏目）','搜索 + 直采':'（搜索与官网直采都命中，取直采发布日期）','微信公众号':'（公众号文章页直采，已做账号核验）'}[it.channel||'元宝搜索']||''}</span></div>
         ${it.channel==='微信公众号'?`<div class="k">账号核验</div><div class="v">${it.accountVerified?'<span class="tag official">已核验</span> 昵称 / 微信号 / biz 与配置一致':'<span class="tag warn">未核验</span>'} ${it.accountId?`<code>${esc(it.accountId)}</code>`:''}</div>`:''}
         <div class="k">入职城市</div><div class="v"><b style="color:#1a4fbf">${esc(it.city||'—')}</b>
           ${it.province?`<span style="color:var(--sub)">（${esc(it.province)}）</span>`:''}
@@ -150113,10 +154902,12 @@ const CHANNEL = ST.channel || {};
 document.getElementById('srcSearch').textContent = fmt(CHANNEL['元宝搜索']||0);
 document.getElementById('srcDirect').textContent = fmt(ORG.direct + ORG.both);
 document.getElementById('srcWechat').textContent = fmt(CHANNEL['微信公众号']||0);
+document.getElementById('srcWatch').textContent = fmt(CHANNEL['站点监控']||0);
 document.getElementById('srcTopKpis').innerHTML = [
   ['有效条目', fmt(DATA.effective), '去噪去重后上站，每条均可点回原文'],
   ['元宝搜索', fmt(CHANNEL['元宝搜索']||0), '腾讯云 SearchPro 按 215 条关键词矩阵检索（P0 48 条已跑）'],
-  ['官网直采', fmt((CHANNEL['官网直采']||0)+(CHANNEL['搜索 + 直采']||0)), '11 个白名单官网栏目每日翻一遍'],
+  ['站点监控', fmt(CHANNEL['站点监控']||0), '高校人才网 8 个学科/频道栏目直翻，抓当天新公告'],
+  ['官网直采', fmt(CHANNEL['官网直采']||0), '11 个白名单官网栏目每日翻一遍'],
   ['数据库行数', fmt((((DB.tables||[]).filter(t=>t.name==='items'))[0]||{}).rows||0),
    (DB.engine||'SQLite')+' · '+(DB.path||'data/portal.sqlite3')]
 ].map(([k,v,d])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${esc(d)}</div></div>`).join('');
@@ -150175,6 +154966,7 @@ document.getElementById('flow').innerHTML = [
   ['STEP 1','关键词矩阵', (META.queriesRun||0)+' 条 P0 关键词，覆盖高校/企业/外企/实验室/薪资/口碑'],
   ['STEP 2','元宝搜索 SearchPro', '官方接口按关键词检索，返回正文与来源信息'],
   ['STEP 2b','一手源直采', '11 个白名单栏目每天 22:00 翻一遍，拿原站发布日期'],
+  ['STEP 2c','聚合站栏目监控', '直接翻高校人才网兽医学 / 畜牧学 / 水产 / 实验教辅 / 科研机构等 8 个栏目，抓当天新公告'],
   ['STEP 2c','公众号文章直采', '农研职通车等配置文章链接，每天读取正文与发布时间（var ct）'],
   ['STEP 3','原始快照落盘', '每次响应原样保存，'+(META.totalReturned||0)+' 条，永不修改'],
   ['STEP 4','URL 去重归一', '直采与搜索按 URL 对齐，同一条只留一份'],

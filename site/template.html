@@ -56,6 +56,7 @@ a{color:inherit}
 .page{display:none}.page.on{display:block}
 /* ---------- 通用块 ---------- */
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+#srcTopKpis{grid-template-columns:repeat(5,1fr)}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow)}
 .kpi .k{font-size:12px;color:var(--sub);display:flex;justify-content:space-between;align-items:center}
 .kpi .v{font-size:28px;font-weight:700;letter-spacing:-.8px;margin:6px 0 2px}
@@ -237,7 +238,7 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
 .filterbtn,.fhead,.ffoot,.fmask,.tabbar,.dfoot{display:none}
 .row .go-arrow{display:none}
 @media (max-width:1180px){
-  .kpis,.gates{grid-template-columns:repeat(2,1fr)}
+  .kpis,#srcTopKpis,.gates{grid-template-columns:repeat(2,1fr)}
   .grid2,.grid21{grid-template-columns:1fr}
 }
 @media (max-width:860px){
@@ -481,14 +482,14 @@ body.shownotes .note{display:block}
         <div class="slim-hide">
         <div class="note">
           <b>数据来源承诺：</b>本站所有数字都来自 <b>腾讯云元宝搜索 SearchPro</b> 的返回结果快照（批次 <span id="noteBatch">—</span>）
-          与 <b>白名单官网栏目直采</b>，不做人工编造、不做推算填充。每条记录都标注 <b>来源渠道（元宝搜索 / 官网直采）</b>，
+          与 <b>白名单官网栏目直采</b>、<b>聚合招聘站栏目监控（高校人才网学科栏目）</b>，不做人工编造、不做推算填充。每条记录都标注 <b>来源渠道（元宝搜索 / 官网直采 / 站点监控）</b>，
           并保留 <b>原文网址 / 来源站点 / 发布日期 / 命中关键词</b>，
           在「岗位库」点开任意条目、或在「关键词台账」核对任一关键词，都能直接走回原文。
         </div>
 
         <div class="grid2">
           <div class="panel"><h3><span class="bar"></span>来源渠道构成</h3>
-            <div class="hint">每条记录都能说清是「元宝搜索」捞到的，还是「官网直采」拿的</div>
+            <div class="hint">每条记录都能说清是「元宝搜索」捞到的、「官网直采」拿的，还是「站点监控」从高校人才网栏目翻的</div>
             <div id="channelBars"></div></div>
           <div class="panel"><h3><span class="bar"></span>单位类型构成</h3>
             <div class="hint">高校 / 企业 / 科研院所与实验室 / 政府·事业单位 / 医院，点击直接筛岗位</div>
@@ -722,11 +723,12 @@ body.shownotes .note{display:block}
       <!-- ============ 数据来源 ============ -->
       <section class="page" id="p-source">
         <div class="note">
-          <b>这一页专门回答：每条数据到底是从哪来的。</b>渠道只有四条 ——
+          <b>这一页专门回答：每条数据到底是从哪来的。</b>渠道只有五条 ——
           ① 腾讯云元宝搜索 SearchPro 按关键词检索（标注为「元宝搜索」）；
           ② 白名单官网栏目每日直采（标注为「官网直采」）；两者都命中的标「搜索 + 直采」；
-          ③ 微信公众号：人工核验清单 + <strong>已接入「农研职通车」文章页直采</strong>（标注为「微信公众号」，每天定时抓取配置的文章链接；接口索引命中仍为 0）；
-          ④ 用户投稿规划中。
+          ③ 聚合招聘站栏目监控：直接翻<b>高校人才网</b>兽医学 / 畜牧学 / 水产 / 实验教辅 / 科研机构等栏目（标注为「站点监控」，不依赖搜索索引，抓当天新公告）；
+          ④ 微信公众号：人工核验清单 + <strong>已接入「农研职通车」文章页直采</strong>（标注为「微信公众号」，每天定时抓取配置的文章链接；接口索引命中仍为 0）；
+          ⑤ 用户投稿规划中。
           每条记录在岗位库列表与详情抽屉里都会显示<strong>来源渠道 + 来源站点 + 原文链接 + 命中关键词</strong>；
           搜索与直采内容上站前还会经过 <strong>Agent 识别筛选</strong>（兽医相关性 + 招聘意图 + 单位属性），无效内容默认隐藏、理由可查。
         </div>
@@ -762,13 +764,16 @@ body.shownotes .note{display:block}
               <tr><td><b>①</b></td><td style="white-space:nowrap"><b>搜索接口</b></td>
                 <td>腾讯云元宝搜索 SearchPro（wsa.tencentcloudapi.com），按关键词矩阵检索（共 215 条，P0 48 条已跑，覆盖兽医 / 动物医学 / 生物医学 / 生物医药，博士 + 硕士 / 硕博岗位），返回正文 + 来源站点 + 目标网址</td>
                 <td><span class="tag official">已接入 · 覆盖最广</span></td><td class="num"><b id="srcSearch">—</b></td></tr>
-              <tr><td>②</td><td style="white-space:nowrap"><b>一手源直采</b></td>
+              <tr><td>②</td><td style="white-space:nowrap"><b>聚合站栏目监控</b></td>
+                <td>直接翻<b>高校人才网</b>的学科栏目（兽医学 / 畜牧学 / 水产 / 生物 / 生物医学工程 / 实验教辅 / 科研机构）与事业单位频道，共 8 个栏目，每天定时抓当天新公告，日期回详情页取</td>
+                <td><span class="tag official">已接入 · 每日定时</span></td><td class="num"><b id="srcWatch">—</b></td></tr>
+              <tr><td>③</td><td style="white-space:nowrap"><b>一手源直采</b></td>
                 <td>11 个白名单站点（国家级兽医院所 / 高校人事处 / 省人社厅 / 协会）的招聘栏目，每天 22:00 自动翻一遍，拿的是原站发布日期</td>
                 <td><span class="tag official">已接入 · 每日定时</span></td><td class="num"><b id="srcDirect">—</b></td></tr>
-              <tr><td>③</td><td style="white-space:nowrap"><b>微信公众号</b></td>
+              <tr><td>④</td><td style="white-space:nowrap"><b>微信公众号</b></td>
                 <td>7 个经人工核实的公众号关注清单；其中「农研职通车」已接入文章页直采（每天定时抓取配置的文章链接，读取正文与发布时间）</td>
                 <td><span class="tag official">已接入 · 每日抓取</span></td><td class="num"><b id="srcWechat">—</b></td></tr>
-              <tr><td>④</td><td style="white-space:nowrap"><b>用户投稿</b></td>
+              <tr><td>⑤</td><td style="white-space:nowrap"><b>用户投稿</b></td>
                 <td>结构化投稿表单 + 人工复核，用来补"谁去了、拿了多少、待得怎么样"</td>
                 <td><span class="tag ghost">规划中</span></td><td class="num"><b>0</b></td></tr>
             </tbody></table></div>
@@ -781,7 +786,7 @@ body.shownotes .note{display:block}
         </div>
         <div class="panel">
           <h3><span class="bar"></span>一手源直采 · 每天 22:00 自动跑</h3>
-          <div class="hint">这 11 个源是招人公告的原始发布地，直采拿到的日期比聚合站转载早；失败也照实记录，不假装覆盖</div>
+          <div class="hint">这 11 个官网源 + 8 个聚合站栏目（高校人才网）是招人公告的发布地或主阵地，直采拿到的日期比转载更早；失败也照实记录，不假装覆盖</div>
           <div class="kpis" id="srcKpis"></div>
           <div class="tb-wrap" style="max-height:none"><table class="tb">
             <thead><tr><th>源</th><th>层级</th><th>状态</th><th class="num">列表</th><th class="num">收录</th><th class="num">本轮新增</th><th class="num">耗时</th><th>采集口径</th></tr></thead>
@@ -906,7 +911,7 @@ document.getElementById('nRep').textContent = fmt(repAll.length);
 
 /* ---------- 导航 ---------- */
 const TITLES = {
-  overview:['全景总览','元宝搜索 + 官网直采双渠道，每条都标来源渠道与单位类型，可点回原文'],
+  overview:['全景总览','元宝搜索 + 官网直采 + 聚合站栏目监控三条渠道，每条都标来源渠道与单位类型，可点回原文'],
   jobs:['岗位库', DATA.effective+' 条真实条目 · 默认只显示在招窗口（'+(ST.window?ST.window.in:'—')+' 条）· 点开看原文'],
   unittype:['单位类型','高校 / 企业 / 科研院所与实验室 / 政府·事业单位 / 医院，按招聘主体自动归类'],
   geo:['地域分布','按省 / 市整合，广州、深圳、广东优先；点条形直接筛岗位'],
@@ -1031,7 +1036,7 @@ bars('siteBars', (ST.topSites||[]).slice(0,10)
   });
 
 /* 来源渠道 & 单位类型（总览） */
-const CH_COLOR = {'元宝搜索':'var(--brand)','官网直采':'var(--official)','搜索 + 直采':'#0b7a43','微信公众号':'var(--ugc)','用户投稿':'var(--agg)'};
+const CH_COLOR = {'元宝搜索':'var(--brand)','官网直采':'var(--official)','站点监控':'#c2570a','搜索 + 直采':'#0b7a43','微信公众号':'var(--ugc)','用户投稿':'var(--agg)'};
 const UT_ORDER = ST.unitTypeOrder || ['高校','企业','科研院所/实验室','政府/事业单位','医院','其他','未标注'];
 const UT_COLOR = {'高校':'#1f6feb','企业':'#e08e0b','科研院所/实验室':'#7c5cf0','政府/事业单位':'#0f9d58','医院':'#d93a3a','其他':'#8b97a8','未标注':'#b9c4d3'};
 function gotoType(t){
@@ -1320,7 +1325,7 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDrawer(); })
 function openDrawer(id){
   const it = ITEMS.find(x=>x.id===id); if(!it) return;
   const ch = it.channel || '元宝搜索';
-  const chCls = (ch==='官网直采'||ch==='搜索 + 直采') ? 'direct' : (ch==='元宝搜索' ? 'search' : 'ugc');
+  const chCls = (ch==='官网直采'||ch==='搜索 + 直采'||ch==='站点监控') ? 'direct' : (ch==='元宝搜索' ? 'search' : 'ugc');
   document.getElementById('dTitle').textContent = it.title || '（无标题）';
   const salRows = (it.salary||[]).map(s=>{
     const tn = {salary:'现金薪资', startup:'科研启动费', housing:'安家/购房'}[s.type]||s.type;
@@ -1359,7 +1364,7 @@ function openDrawer(id){
         <div class="k">学历层次</div><div class="v"><span class="tag soft">${esc(it.degreeLevel||'未标明')}</span>
           <span style="color:var(--sub);font-size:11.5px">${esc((it.qual||{}).education||'')}</span></div>
         <div class="k">来源渠道</div><div class="v"><b>${esc(it.channel||'元宝搜索')}</b>
-          <span style="color:var(--sub)">${{'元宝搜索':'（腾讯云元宝搜索 SearchPro 关键词检索）','官网直采':'（白名单官网栏目每日直采）','搜索 + 直采':'（搜索与官网直采都命中，取直采发布日期）','微信公众号':'（公众号文章页直采，已做账号核验）'}[it.channel||'元宝搜索']||''}</span></div>
+          <span style="color:var(--sub)">${{'元宝搜索':'（腾讯云元宝搜索 SearchPro 关键词检索）','官网直采':'（白名单官网栏目每日直采）','站点监控':'（聚合招聘站栏目直翻，如高校人才网学科栏目）','搜索 + 直采':'（搜索与官网直采都命中，取直采发布日期）','微信公众号':'（公众号文章页直采，已做账号核验）'}[it.channel||'元宝搜索']||''}</span></div>
         ${it.channel==='微信公众号'?`<div class="k">账号核验</div><div class="v">${it.accountVerified?'<span class="tag official">已核验</span> 昵称 / 微信号 / biz 与配置一致':'<span class="tag warn">未核验</span>'} ${it.accountId?`<code>${esc(it.accountId)}</code>`:''}</div>`:''}
         <div class="k">入职城市</div><div class="v"><b style="color:#1a4fbf">${esc(it.city||'—')}</b>
           ${it.province?`<span style="color:var(--sub)">（${esc(it.province)}）</span>`:''}
@@ -1570,10 +1575,12 @@ const CHANNEL = ST.channel || {};
 document.getElementById('srcSearch').textContent = fmt(CHANNEL['元宝搜索']||0);
 document.getElementById('srcDirect').textContent = fmt(ORG.direct + ORG.both);
 document.getElementById('srcWechat').textContent = fmt(CHANNEL['微信公众号']||0);
+document.getElementById('srcWatch').textContent = fmt(CHANNEL['站点监控']||0);
 document.getElementById('srcTopKpis').innerHTML = [
   ['有效条目', fmt(DATA.effective), '去噪去重后上站，每条均可点回原文'],
   ['元宝搜索', fmt(CHANNEL['元宝搜索']||0), '腾讯云 SearchPro 按 215 条关键词矩阵检索（P0 48 条已跑）'],
-  ['官网直采', fmt((CHANNEL['官网直采']||0)+(CHANNEL['搜索 + 直采']||0)), '11 个白名单官网栏目每日翻一遍'],
+  ['站点监控', fmt(CHANNEL['站点监控']||0), '高校人才网 8 个学科/频道栏目直翻，抓当天新公告'],
+  ['官网直采', fmt(CHANNEL['官网直采']||0), '11 个白名单官网栏目每日翻一遍'],
   ['数据库行数', fmt((((DB.tables||[]).filter(t=>t.name==='items'))[0]||{}).rows||0),
    (DB.engine||'SQLite')+' · '+(DB.path||'data/portal.sqlite3')]
 ].map(([k,v,d])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${esc(d)}</div></div>`).join('');
@@ -1632,6 +1639,7 @@ document.getElementById('flow').innerHTML = [
   ['STEP 1','关键词矩阵', (META.queriesRun||0)+' 条 P0 关键词，覆盖高校/企业/外企/实验室/薪资/口碑'],
   ['STEP 2','元宝搜索 SearchPro', '官方接口按关键词检索，返回正文与来源信息'],
   ['STEP 2b','一手源直采', '11 个白名单栏目每天 22:00 翻一遍，拿原站发布日期'],
+  ['STEP 2c','聚合站栏目监控', '直接翻高校人才网兽医学 / 畜牧学 / 水产 / 实验教辅 / 科研机构等 8 个栏目，抓当天新公告'],
   ['STEP 2c','公众号文章直采', '农研职通车等配置文章链接，每天读取正文与发布时间（var ct）'],
   ['STEP 3','原始快照落盘', '每次响应原样保存，'+(META.totalReturned||0)+' 条，永不修改'],
   ['STEP 4','URL 去重归一', '直采与搜索按 URL 对齐，同一条只留一份'],
