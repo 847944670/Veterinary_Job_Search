@@ -127,6 +127,12 @@ a{color:inherit}
   padding:1px 6px;margin:0 5px 3px 0;font-size:11px;line-height:1.5}
 .brief{line-height:1.8}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 12px}
+.fgroup{font-size:11px;font-weight:700;color:var(--brand-2);letter-spacing:.4px;
+  margin:8px 0 -2px;flex:0 0 100%}
+.regionlist{flex:0 0 100%;max-height:150px;overflow:auto;border:1px solid var(--line);
+  border-radius:8px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:4px 12px;background:#fcfdff}
+.regionlist label{font-size:12px;color:var(--ink2);display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.regionlist label.on{color:var(--brand-2);font-weight:700}
 .chip{font-size:12px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:#fff;
   color:var(--ink2);cursor:pointer;transition:.15s}
 .chip:hover{border-color:#b9c8e6;background:#f7faff}
@@ -605,33 +611,45 @@ body.shownotes .note{display:block}
               <button data-g="ugc">UGC</button>
               <button data-g="other">待核验</button>
             </div>
-            <select id="catSel"><option value="">全部维度</option></select>
-            <select id="kindSel"><option value="">全部类型</option></select>
+            <div class="fgroup">入职要求</div>
             <select id="degreeSel"><option value="">全部学历层次</option></select>
             <select id="majorSel"><option value="">全部专业要求</option></select>
+            <div class="fgroup">薪资待遇 · 投递截止</div>
+            <select id="salSel">
+              <option value="">薪资待遇：不限</option>
+              <option value="has">只看有薪资待遇</option>
+              <option value="none">只看未标薪资</option>
+            </select>
+            <select id="dueSel">
+              <option value="">截止日期：不限</option>
+              <option value="7">7 天内截止</option>
+              <option value="30">30 天内截止</option>
+              <option value="expired">已截止</option>
+              <option value="unknown">未标注截止</option>
+            </select>
+            <select id="sortSel">
+              <option value="date" selected>按发布时间（最新在前）</option>
+              <option value="expire">按截止日期（先到期在前）</option>
+              <option value="lab">实验室/平台岗位置顶</option>
+            </select>
+            <div class="fgroup">地区（可多选，广东优先）</div>
+            <div class="regionlist" id="regionList"></div>
+            <div class="fgroup">来源与类型</div>
             <select id="typeSel"><option value="">全部单位类型</option></select>
             <select id="channelSel"><option value="">全部来源渠道</option></select>
             <select id="siteSel"><option value="">全部来源站点</option></select>
-            <select id="provSel"><option value="">全部省份</option></select>
-            <select id="citySel"><option value="">全部城市</option></select>
-            <select id="sortSel">
-              <option value="date" selected>按发布时间（最新在前）</option>
-              <option value="expire">按失效时间（先到期在前）</option>
-              <option value="grade">按可信度</option>
-              <option value="len">按正文长度</option>
-              <option value="salary">按薪资从高到低</option>
-              <option value="lab">实验室/平台岗位置顶</option>
-            </select>
+            <select id="catSel"><option value="">全部维度</option></select>
+            <select id="kindSel"><option value="">全部类型</option></select>
+            <div class="fgroup">其他</div>
+            <label class="chk"><input type="checkbox" id="dedup"> 折叠重复条目</label>
+            <label class="chk"><input type="checkbox" id="onlyAgent"> 只看 Agent 有效</label>
+            <label class="chk"><input type="checkbox" id="onlyLab"> 只看实验室/科研平台岗位</label>
+            <label class="chk"><input type="checkbox" id="showOff"> 显示未纳入条目</label>
             <select id="winSel">
               <option value="in" selected>在招窗口（2026-01 ~ 2027-06）</option>
               <option value="all">全部时间</option>
               <option value="expired">只看已过期</option>
             </select>
-            <label class="chk"><input type="checkbox" id="dedup"> 折叠重复条目</label>
-            <label class="chk"><input type="checkbox" id="onlySal"> 只看有薪资</label>
-            <label class="chk"><input type="checkbox" id="onlyAgent"> 只看 Agent 有效</label>
-            <label class="chk"><input type="checkbox" id="onlyLab"> 只看实验室/科研平台岗位</label>
-            <label class="chk"><input type="checkbox" id="showOff"> 显示未纳入条目</label>
             <span class="pill" style="font-size:11px" id="winHint">—</span>
             <div class="ffoot">
               <button id="fReset">重置</button>
@@ -154121,7 +154139,7 @@ python scripts/build_site.py</div></div>
     "latest": {
       "date": "2026-12-21",
       "day": "20261221",
-      "builtAt": "2026-12-21 19:53:29",
+      "builtAt": "2026-12-21 20:37:41",
       "total": 1501,
       "effective": 1196,
       "newItems": 36,
@@ -154138,7 +154156,7 @@ python scripts/build_site.py</div></div>
       {
         "date": "2026-12-21",
         "day": "20261221",
-        "builtAt": "2026-12-21 19:53:29",
+        "builtAt": "2026-12-21 20:37:41",
         "total": 1501,
         "effective": 1196,
         "newItems": 36,
@@ -154172,7 +154190,7 @@ python scripts/build_site.py</div></div>
     "engine": "SQLite",
     "path": "data/portal.sqlite3",
     "sizeKB": 5840.0,
-    "builtAt": "2026-12-21 19:53:30",
+    "builtAt": "2026-12-21 20:37:42",
     "tables": [
       {
         "name": "items",
@@ -154448,6 +154466,10 @@ function isLabItem(it){
   return LAB_KW.test((it.title||'')+' '+(it.unit||'')+' '+(it.brief||''));
 }
 let SITE_COUNT = {};
+// 广东下辖市（多选地区筛选用）
+const GD_CITY = new Set(['广州','深圳','珠海','汕头','佛山','韶关','湛江','肇庆','江门','茂名','惠州',
+  '梅州','汕尾','河源','阳江','清远','东莞','中山','潮州','揭阳','云浮']);
+let selCities = new Set();
 let page = 1, pageSize = 15, filtered = [];
 function fillSelects(){
   const cats = [...new Set(VALID.map(i=>i.category))];
@@ -154477,51 +154499,64 @@ function fillSelects(){
     .slice(0,25);
   document.getElementById('siteSel').innerHTML = '<option value="">全部来源站点</option>' +
     siteNames.map(s=>`<option value="${esc(s)}">${esc(s)}（${fmt(siteCount[s])}）</option>`).join('');
-  // 省份：广东置顶，其余按条目数
-  const provs = (GEO.provinces||[]).slice();
-  provs.sort((a,b)=> (b.province==='广东省') - (a.province==='广东省') || b.count-a.count);
-  document.getElementById('provSel').innerHTML = '<option value="">全部省份</option>' +
-    provs.map(p=>`<option value="${p.province}">${p.province}（${p.count}）</option>`).join('');
-  // 城市：广东城市置顶
-  const gd = new Set(['广州','深圳','珠海','汕头','佛山','韶关','湛江','肇庆','江门','茂名','惠州',
-    '梅州','汕尾','河源','阳江','清远','东莞','中山','潮州','揭阳','云浮']);
+  // 地区多选：广东城市置顶，其余按条目数
   const cities = (GEO.cities||[]).slice();
-  cities.sort((a,b)=> (gd.has(b.city)-gd.has(a.city)) || (b.count-a.count));
-  document.getElementById('citySel').innerHTML = '<option value="">全部城市</option>' +
-    cities.map(c=>`<option value="${c.city}">${c.city}（${c.count}）</option>`).join('');
+  cities.sort((a,b)=> (GD_CITY.has(b.city)-GD_CITY.has(a.city)) || (b.count-a.count));
+  document.getElementById('regionList').innerHTML =
+    `<label class="${selCities.has('广东省')?'on':''}"><input type="checkbox" data-r="广东省" ${selCities.has('广东省')?'checked':''}>广东全省（${fmt(GEO.guangdong||0)}）</label>` +
+    cities.map(c=>`<label class="${selCities.has(c.city)?'on':''}"><input type="checkbox" data-r="${esc(c.city)}" ${selCities.has(c.city)?'checked':''}>${esc(c.city)}<span style="color:var(--sub)">${c.count}</span></label>`).join('');
+  document.querySelectorAll('#regionList input[type=checkbox]').forEach(cb=>{
+    cb.onchange = ()=>{
+      const v = cb.dataset.r;
+      if(cb.checked) selCities.add(v); else selCities.delete(v);
+      if(v==='广东省' && cb.checked) selCities.clear(), selCities.add('广东省');
+      syncRegionList(); renderChips(); applyFilter();
+    };
+  });
 }
 fillSelects();
 
-/* 快捷城市 chips */
+/* 快捷地区 chips：多选，广东全省 / 广东主要城市 / 其他一线城市 */
 function renderChips(){
-  const sel = document.getElementById('citySel').value;
-  const prov = document.getElementById('provSel').value;
   const siteEl = document.getElementById('siteSel');
   const siteVal = siteEl ? siteEl.value : '';
-  const items = [
-    ['', '全部地区', '', ''],
-    ['广州', '广州', '广州', (GEO.guangzhouAny||0)],
-    ['深圳', '深圳', '深圳', (GEO.shenzhenAny||0)],
-    ['gd', '广东全省', '', (GEO.guangdong||0)],
-    ['北京', '北京', '北京', ((GEO.cities||[]).find(c=>c.city==='北京')||{}).count||0],
-    ['上海', '上海', '上海', ((GEO.cities||[]).find(c=>c.city==='上海')||{}).count||0],
+  const c = (name)=> ((GEO.cities||[]).find(x=>x.city===name)||{}).count||0;
+  const quick = [
+    ['广东全省', (GEO.guangdong||0)],
+    ['广州', (GEO.guangzhouAny||c('广州'))],
+    ['深圳', (GEO.shenzhenAny||c('深圳'))],
+    ['佛山', c('佛山')], ['东莞', c('东莞')], ['珠海', c('珠海')], ['中山', c('中山')],
+    ['北京', c('北京')], ['上海', c('上海')], ['杭州', c('杭州')], ['南京', c('南京')],
+    ['武汉', c('武汉')], ['成都', c('成都')], ['西安', c('西安')],
   ];
+  const none = selCities.size===0;
   const gxN = SITE_COUNT['高校人才网'] || 0;
-  document.getElementById('cityChips').innerHTML = items.map(([key,label,city,n])=>{
-    const on = key==='' ? (!sel && !prov && !siteVal) : (key==='gd' ? prov==='广东省' : sel===city);
-    return `<span class="chip ${on?'on':''}" data-k="${key}" data-c="${city}">${label}<b>${n?fmt(n):''}</b></span>`;
-  }).join('') +
+  document.getElementById('cityChips').innerHTML =
+    `<span class="chip ${none && !siteVal?'on':''}" data-k="all">全部地区</span>` +
+    quick.map(([city,n])=>{
+      const key = city==='广东全省' ? '广东省' : city;
+      return `<span class="chip ${selCities.has(key)?'on':''}" data-k="city" data-c="${key}">${city}<b>${n?fmt(n):''}</b></span>`;
+    }).join('') +
     `<span class="chip ${siteVal==='高校人才网'?'on':''}" data-k="gx" title="只看来源站点为高校人才网的条目">高校人才网<b>${gxN?fmt(gxN):''}</b></span>`;
   document.querySelectorAll('#cityChips .chip').forEach(ch=>ch.onclick=()=>{
-    const k = ch.dataset.k, c = ch.dataset.c;
+    const k = ch.dataset.k, v = ch.dataset.c;
     if(k==='gx'){
       siteEl.value = siteEl.value==='高校人才网' ? '' : '高校人才网';
-      renderChips(); applyFilter(); return;
+    } else if(k==='all'){
+      selCities.clear(); siteEl.value = '';
+    } else {
+      if(selCities.has(v)) selCities.delete(v); else selCities.add(v);
+      if(v==='广东省' && selCities.has('广东省')){ selCities.clear(); selCities.add('广东省'); }
     }
-    siteEl.value = '';
-    document.getElementById('provSel').value = (k==='gd') ? '广东省' : '';
-    document.getElementById('citySel').value = (k===''||k==='gd') ? '' : c;
-    renderChips(); applyFilter();
+    syncRegionList(); renderChips(); applyFilter();
+  });
+}
+/* 把多选结果同步回筛选面板里的勾选框 */
+function syncRegionList(){
+  document.querySelectorAll('#regionList input[type=checkbox]').forEach(cb=>{
+    const on = selCities.has(cb.dataset.r);
+    cb.checked = on;
+    if(cb.parentElement) cb.parentElement.classList.toggle('on', on);
   });
 }
 
@@ -154530,11 +154565,10 @@ document.querySelectorAll('#gradeSeg button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#gradeSeg button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on'); gradeFilter = b.dataset.g; applyFilter();
 });
-['q','catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','siteSel','provSel','citySel','sortSel','winSel','dedup','onlySal','onlyAgent','onlyLab','showOff'].forEach(id=>{
+['q','catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','siteSel','salSel','dueSel','sortSel','winSel','dedup','onlyAgent','onlyLab','showOff'].forEach(id=>{
   const el = document.getElementById(id);
   el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input', applyFilter);
 });
-['provSel','citySel'].forEach(id=>document.getElementById(id).addEventListener('change', renderChips));
 renderChips();
 
 function applyFilter(){
@@ -154546,11 +154580,10 @@ function applyFilter(){
   const type = document.getElementById('typeSel').value;
   const channel = document.getElementById('channelSel').value;
   const site = document.getElementById('siteSel').value;
-  const prov = document.getElementById('provSel').value;
-  const city = document.getElementById('citySel').value;
+  const salMode = document.getElementById('salSel').value;
+  const dueMode = document.getElementById('dueSel').value;
   const song = document.getElementById('sortSel').value;
   const dedup = document.getElementById('dedup').checked;
-  const onlySal = document.getElementById('onlySal').checked;
   const onlyAgent = document.getElementById('onlyAgent').checked;
   const onlyLab = document.getElementById('onlyLab').checked;
   const showOff = document.getElementById('showOff').checked;
@@ -154571,9 +154604,23 @@ function applyFilter(){
     if(channel && it.channel!==channel) return false;
     if(site && it.site!==site) return false;
     if(onlyLab && !isLabItem(it)) return false;
-    if(prov && it.province!==prov) return false;
-    if(city && !inCity(it, city)) return false;
-    if(onlySal && !(it.salary||[]).some(s=>s.type==='salary')) return false;
+    if(selCities.size){
+      const gdAll = selCities.has('广东省');
+      const hit = (it.city && selCities.has(it.city))
+        || (it.cityList||[]).some(c=>selCities.has(c))
+        || (gdAll && it.province === '广东省');
+      if(!hit) return false;
+    }
+    const hasSal = (it.salary||[]).some(s=>s.type==='salary');
+    if(salMode==='has' && !hasSal) return false;
+    if(salMode==='none' && hasSal) return false;
+    if(dueMode==='expired' && it.expireState!=='expired') return false;
+    if(dueMode==='unknown' && it.expireDate) return false;
+    if(dueMode==='7' || dueMode==='30'){
+      if(!it.expireDate || it.expireState==='expired') return false;
+      const days = (new Date(it.expireDate+'T00:00:00') - Date.now()) / 86400000;
+      if(days > (dueMode==='7' ? 7 : 30)) return false;
+    }
     if(onlyAgent && it.agentVerdict!=='有效') return false;
     if(dedup && it.dupGroup){
       if(seen.has(it.dupGroup)) return false;
@@ -154596,12 +154643,6 @@ function applyFilter(){
     if(song==='expire'){
       const ae = a.expireDate || '9999-99-99', be = b.expireDate || '9999-99-99';
       return ae.localeCompare(be) || (b.date||'').localeCompare(a.date||'');
-    }
-    if(song==='len') return b.contentLen-a.contentLen;
-    if(song==='salary'){
-      const av = Math.max(0,...(a.salary||[]).filter(s=>s.type==='salary').map(s=>s.high));
-      const bv = Math.max(0,...(b.salary||[]).filter(s=>s.type==='salary').map(s=>s.high));
-      return bv-av;
     }
     return best[a.grade]-best[b.grade] || b.contentLen-a.contentLen;
   });
@@ -154794,9 +154835,10 @@ function openDrawer(id){
   ].map(([k,v,d])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('');
 
   function gotoCity(city, prov){
-    document.getElementById('provSel').value = prov || '';
-    document.getElementById('citySel').value = city || '';
-    renderChips(); go('jobs'); applyFilter();
+    selCities.clear();
+    if(city) selCities.add(city);
+    else if(prov) selCities.add(prov);
+    syncRegionList(); renderChips(); go('jobs'); applyFilter();
   }
   window.gotoCity = gotoCity;
 
@@ -155103,12 +155145,13 @@ function activeFilterCount(){
   let n = 0;
   if(document.getElementById('q').value.trim()) n++;
   if(gradeFilter) n++;
-  ['catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','siteSel','provSel','citySel'].forEach(function(id){
+  ['catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','siteSel','salSel','dueSel'].forEach(function(id){
     if(document.getElementById(id).value) n++;
   });
+  if(selCities.size) n++;
   if(document.getElementById('sortSel').value !== 'date') n++;
   if(document.getElementById('winSel').value !== 'in') n++;
-  ['dedup','onlySal','onlyAgent','onlyLab','showOff'].forEach(function(id){
+  ['dedup','onlyAgent','onlyLab','showOff'].forEach(function(id){
     if(document.getElementById(id).checked) n++;
   });
   return n;
@@ -155136,12 +155179,13 @@ document.getElementById('fReset').addEventListener('click', function(){
   document.querySelectorAll('#gradeSeg button').forEach(function(x){
     x.classList.toggle('on', !x.dataset.g);
   });
-  ['catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','siteSel','provSel','citySel'].forEach(function(id){
+  ['catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','siteSel','salSel','dueSel'].forEach(function(id){
     document.getElementById(id).value = '';
   });
+  selCities.clear(); syncRegionList();
   document.getElementById('sortSel').value = 'date';
   document.getElementById('winSel').value = 'in';
-  ['dedup','onlySal','onlyAgent','onlyLab','showOff'].forEach(function(id){
+  ['dedup','onlyAgent','onlyLab','showOff'].forEach(function(id){
     document.getElementById(id).checked = false;
   });
   renderChips();
