@@ -610,6 +610,7 @@ body.shownotes .note{display:block}
             <select id="majorSel"><option value="">全部专业要求</option></select>
             <select id="typeSel"><option value="">全部单位类型</option></select>
             <select id="channelSel"><option value="">全部来源渠道</option></select>
+            <select id="siteSel"><option value="">全部来源站点</option></select>
             <select id="provSel"><option value="">全部省份</option></select>
             <select id="citySel"><option value="">全部城市</option></select>
             <select id="sortSel">
@@ -618,6 +619,7 @@ body.shownotes .note{display:block}
               <option value="grade">按可信度</option>
               <option value="len">按正文长度</option>
               <option value="salary">按薪资从高到低</option>
+              <option value="lab">实验室/平台岗位置顶</option>
             </select>
             <select id="winSel">
               <option value="in" selected>在招窗口（2026-01 ~ 2027-06）</option>
@@ -627,6 +629,7 @@ body.shownotes .note{display:block}
             <label class="chk"><input type="checkbox" id="dedup"> 折叠重复条目</label>
             <label class="chk"><input type="checkbox" id="onlySal"> 只看有薪资</label>
             <label class="chk"><input type="checkbox" id="onlyAgent"> 只看 Agent 有效</label>
+            <label class="chk"><input type="checkbox" id="onlyLab"> 只看实验室/科研平台岗位</label>
             <label class="chk"><input type="checkbox" id="showOff"> 显示未纳入条目</label>
             <span class="pill" style="font-size:11px" id="winHint">—</span>
             <div class="ffoot">
@@ -745,7 +748,7 @@ body.shownotes .note{display:block}
         </div>
         <div class="panel">
           <h3><span class="bar"></span>来源站点台账</h3>
-          <div class="hint">全部来源站点、各自贡献条数、渠道构成与分级；点「筛选」可跳到岗位库看该站条目</div>
+          <div class="hint">全部来源站点、各自贡献条数、渠道构成与分级；点「筛选」直接按该站点过滤岗位库。高校人才网属聚合站，条目均保留原文链接，可逐条回原文核验</div>
           <div class="tb-wrap" style="max-height:420px"><table class="tb" id="siteLedgerTable">
             <thead><tr><th>来源站点</th><th>渠道构成</th><th>分级</th><th class="num">有效条数</th><th>操作</th></tr></thead>
             <tbody></tbody></table></div>
@@ -149331,7 +149334,7 @@ python scripts/build_site.py</div></div>
     "latest": {
       "date": "2026-12-21",
       "day": "20261221",
-      "builtAt": "2026-12-21 19:34:57",
+      "builtAt": "2026-12-21 19:44:26",
       "total": 1465,
       "effective": 1165,
       "newItems": 0,
@@ -149347,7 +149350,7 @@ python scripts/build_site.py</div></div>
       {
         "date": "2026-12-21",
         "day": "20261221",
-        "builtAt": "2026-12-21 19:34:57",
+        "builtAt": "2026-12-21 19:44:26",
         "total": 1465,
         "effective": 1165,
         "newItems": 0,
@@ -149380,7 +149383,7 @@ python scripts/build_site.py</div></div>
     "engine": "SQLite",
     "path": "data/portal.sqlite3",
     "sizeKB": 5672.0,
-    "builtAt": "2026-12-21 19:34:58",
+    "builtAt": "2026-12-21 19:44:27",
     "tables": [
       {
         "name": "items",
@@ -149622,6 +149625,7 @@ function rowHTML(it){
       </div>
       <div class="brief">${(it.briefKeywords&&it.briefKeywords.length)?it.briefKeywords.map(k=>`<span class="kw">${esc(k)}</span>`).join(''):esc(it.brief)}</div>
       <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">
+        ${it.site?`<span class="tag ghost" title="来源站点">🔗 ${esc(it.site)}</span>`:''}
         ${typeTag}${agentTag}
         ${sal?`<span class="tag sal">${esc(sal.raw)}</span>`:''}
         ${it.windowState==='expired'?'<span class="tag warn">2026 年前 · 已过期</span>':''}
@@ -149648,6 +149652,13 @@ function inCity(it, city){
 function inProv(it, prov){
   return it.province===prov;
 }
+/* 实验室 / 科研平台岗位判定：单位类型或标题/正文命中平台类岗位词 */
+const LAB_KW = /实验室|实验员|实验技术|技术平台|公共平台|科研平台|大型仪器|仪器平台|科研助理|平台主管|实验师/;
+function isLabItem(it){
+  if(it.unitType==='科研院所/实验室') return true;
+  return LAB_KW.test((it.title||'')+' '+(it.unit||'')+' '+(it.brief||''));
+}
+let SITE_COUNT = {};
 let page = 1, pageSize = 15, filtered = [];
 function fillSelects(){
   const cats = [...new Set(VALID.map(i=>i.category))];
@@ -149668,6 +149679,15 @@ function fillSelects(){
   const channels = Object.keys(ST.channel||{}).sort((a,b)=>ST.channel[b]-ST.channel[a]);
   document.getElementById('channelSel').innerHTML = '<option value="">全部来源渠道</option>' +
     channels.map(c=>`<option value="${c}">${c}（${ST.channel[c]}）</option>`).join('');
+  // 来源站点：高校人才网置顶（用户重点关注），其余按条目数取前 25
+  const siteCount = {};
+  VALID.forEach(i=>{ const s=i.site||'未知'; siteCount[s]=(siteCount[s]||0)+1; });
+  SITE_COUNT = siteCount;
+  const siteNames = Object.keys(siteCount)
+    .sort((a,b)=> (b==='高校人才网')-(a==='高校人才网') || siteCount[b]-siteCount[a])
+    .slice(0,25);
+  document.getElementById('siteSel').innerHTML = '<option value="">全部来源站点</option>' +
+    siteNames.map(s=>`<option value="${esc(s)}">${esc(s)}（${fmt(siteCount[s])}）</option>`).join('');
   // 省份：广东置顶，其余按条目数
   const provs = (GEO.provinces||[]).slice();
   provs.sort((a,b)=> (b.province==='广东省') - (a.province==='广东省') || b.count-a.count);
@@ -149687,6 +149707,8 @@ fillSelects();
 function renderChips(){
   const sel = document.getElementById('citySel').value;
   const prov = document.getElementById('provSel').value;
+  const siteEl = document.getElementById('siteSel');
+  const siteVal = siteEl ? siteEl.value : '';
   const items = [
     ['', '全部地区', '', ''],
     ['广州', '广州', '广州', (GEO.guangzhouAny||0)],
@@ -149695,12 +149717,19 @@ function renderChips(){
     ['北京', '北京', '北京', ((GEO.cities||[]).find(c=>c.city==='北京')||{}).count||0],
     ['上海', '上海', '上海', ((GEO.cities||[]).find(c=>c.city==='上海')||{}).count||0],
   ];
+  const gxN = SITE_COUNT['高校人才网'] || 0;
   document.getElementById('cityChips').innerHTML = items.map(([key,label,city,n])=>{
-    const on = key==='' ? (!sel && !prov) : (key==='gd' ? prov==='广东省' : sel===city);
+    const on = key==='' ? (!sel && !prov && !siteVal) : (key==='gd' ? prov==='广东省' : sel===city);
     return `<span class="chip ${on?'on':''}" data-k="${key}" data-c="${city}">${label}<b>${n?fmt(n):''}</b></span>`;
-  }).join('');
+  }).join('') +
+    `<span class="chip ${siteVal==='高校人才网'?'on':''}" data-k="gx" title="只看来源站点为高校人才网的条目">高校人才网<b>${gxN?fmt(gxN):''}</b></span>`;
   document.querySelectorAll('#cityChips .chip').forEach(ch=>ch.onclick=()=>{
     const k = ch.dataset.k, c = ch.dataset.c;
+    if(k==='gx'){
+      siteEl.value = siteEl.value==='高校人才网' ? '' : '高校人才网';
+      renderChips(); applyFilter(); return;
+    }
+    siteEl.value = '';
     document.getElementById('provSel').value = (k==='gd') ? '广东省' : '';
     document.getElementById('citySel').value = (k===''||k==='gd') ? '' : c;
     renderChips(); applyFilter();
@@ -149712,7 +149741,7 @@ document.querySelectorAll('#gradeSeg button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#gradeSeg button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on'); gradeFilter = b.dataset.g; applyFilter();
 });
-['q','catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','provSel','citySel','sortSel','winSel','dedup','onlySal','onlyAgent','showOff'].forEach(id=>{
+['q','catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','siteSel','provSel','citySel','sortSel','winSel','dedup','onlySal','onlyAgent','onlyLab','showOff'].forEach(id=>{
   const el = document.getElementById(id);
   el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input', applyFilter);
 });
@@ -149727,12 +149756,14 @@ function applyFilter(){
   const major = document.getElementById('majorSel').value;
   const type = document.getElementById('typeSel').value;
   const channel = document.getElementById('channelSel').value;
+  const site = document.getElementById('siteSel').value;
   const prov = document.getElementById('provSel').value;
   const city = document.getElementById('citySel').value;
   const song = document.getElementById('sortSel').value;
   const dedup = document.getElementById('dedup').checked;
   const onlySal = document.getElementById('onlySal').checked;
   const onlyAgent = document.getElementById('onlyAgent').checked;
+  const onlyLab = document.getElementById('onlyLab').checked;
   const showOff = document.getElementById('showOff').checked;
   const win = document.getElementById('winSel').value;
   const seen = new Set();
@@ -149749,6 +149780,8 @@ function applyFilter(){
     if(major && (it.majorType||'未标明')!==major) return false;
     if(type && it.unitType!==type) return false;
     if(channel && it.channel!==channel) return false;
+    if(site && it.site!==site) return false;
+    if(onlyLab && !isLabItem(it)) return false;
     if(prov && it.province!==prov) return false;
     if(city && !inCity(it, city)) return false;
     if(onlySal && !(it.salary||[]).some(s=>s.type==='salary')) return false;
@@ -149765,6 +149798,11 @@ function applyFilter(){
   });
   const best = {official:0,aggregator:1,ugc:2,other:3};
   filtered.sort((a,b)=>{
+    if(song==='lab'){
+      const d = (isLabItem(b)?1:0)-(isLabItem(a)?1:0);
+      if(d) return d;
+      return (b.date||'').localeCompare(a.date||'') || String(b.id).localeCompare(String(a.id));
+    }
     if(song==='date') return (b.date||'').localeCompare(a.date||'') || String(b.id).localeCompare(String(a.id));
     if(song==='expire'){
       const ae = a.expireDate || '9999-99-99', be = b.expireDate || '9999-99-99';
@@ -150122,7 +150160,15 @@ document.querySelector('#siteLedgerTable tbody').innerHTML = SL.map(s=>{
   </tr>`;
 }).join('') || '<tr><td colspan="5" class="empty">暂无站点</td></tr>';
 document.querySelectorAll('#siteLedgerTable [data-site]').forEach(n=>{
-  n.onclick = ()=>{ document.getElementById('q').value = n.dataset.site; go('jobs'); applyFilter(); };
+  n.onclick = ()=>{
+    const sel = document.getElementById('siteSel');
+    const v = n.dataset.site;
+    if(![...sel.options].some(o=>o.value===v)){
+      const o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o);
+    }
+    sel.value = v;
+    go('jobs'); renderChips(); applyFilter();
+  };
 });
 
 document.getElementById('flow').innerHTML = [
@@ -150265,12 +150311,12 @@ function activeFilterCount(){
   let n = 0;
   if(document.getElementById('q').value.trim()) n++;
   if(gradeFilter) n++;
-  ['catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','provSel','citySel'].forEach(function(id){
+  ['catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','siteSel','provSel','citySel'].forEach(function(id){
     if(document.getElementById(id).value) n++;
   });
   if(document.getElementById('sortSel').value !== 'date') n++;
   if(document.getElementById('winSel').value !== 'in') n++;
-  ['dedup','onlySal','onlyAgent','showOff'].forEach(function(id){
+  ['dedup','onlySal','onlyAgent','onlyLab','showOff'].forEach(function(id){
     if(document.getElementById(id).checked) n++;
   });
   return n;
@@ -150298,12 +150344,12 @@ document.getElementById('fReset').addEventListener('click', function(){
   document.querySelectorAll('#gradeSeg button').forEach(function(x){
     x.classList.toggle('on', !x.dataset.g);
   });
-  ['catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','provSel','citySel'].forEach(function(id){
+  ['catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','siteSel','provSel','citySel'].forEach(function(id){
     document.getElementById(id).value = '';
   });
   document.getElementById('sortSel').value = 'date';
   document.getElementById('winSel').value = 'in';
-  ['dedup','onlySal','onlyAgent','showOff'].forEach(function(id){
+  ['dedup','onlySal','onlyAgent','onlyLab','showOff'].forEach(function(id){
     document.getElementById(id).checked = false;
   });
   renderChips();
