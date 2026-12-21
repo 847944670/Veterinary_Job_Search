@@ -1,0 +1,2200 @@
+{
+  "collected_at": "2026-12-21T22:45:53",
+  "priority": "P0",
+  "queries_run": 68,
+  "done": [
+    "aca_01",
+    "aca_02",
+    "aca_03",
+    "aca_04",
+    "aca_05",
+    "bio_01",
+    "bio_02",
+    "bio_03",
+    "bio_04",
+    "bio_05",
+    "bio_06",
+    "cmp_01",
+    "cmp_02",
+    "cmp_03",
+    "cmp_05",
+    "for_01",
+    "for_02",
+    "for_07",
+    "job_01",
+    "job_02",
+    "job_03",
+    "job_05",
+    "job_06",
+    "job_08",
+    "lab_03",
+    "ms_01",
+    "ms_02",
+    "ms_03",
+    "ms_04",
+    "ms_05",
+    "ms_06",
+    "ms_07",
+    "ms_08",
+    "ms_09",
+    "ms_10",
+    "ms_11",
+    "ms_12",
+    "ms_13",
+    "ms_14",
+    "ms_15",
+    "ms_16",
+    "ms_17",
+    "ms_18",
+    "ms_19",
+    "ms_20",
+    "ms_21",
+    "ms_22",
+    "ms_23",
+    "ms_24",
+    "ms_25",
+    "ms_26",
+    "ms_27",
+    "ms_28",
+    "ms_29",
+    "ms_30",
+    "rep_01",
+    "rep_02",
+    "rep_03",
+    "rep_04",
+    "req_01",
+    "soe_01",
+    "soe_02",
+    "soe_09",
+    "syn_01",
+    "syn_02",
+    "syn_03",
+    "syn_04",
+    "syn_05"
+  ],
+  "total_returned": 1982,
+  "unique_urls": 1430,
+  "dedup_rate": 0.279,
+  "wechat_hits": 0,
+  "wechat_sample": [],
+  "site_distribution": [
+    {
+      "site": "高校人才网",
+      "count": 200
+    },
+    {
+      "site": "智联招聘",
+      "count": 104
+    },
+    {
+      "site": "科学人才网",
+      "count": 53
+    },
+    {
+      "site": "猎聘",
+      "count": 48
+    },
+    {
+      "site": "全职招聘网",
+      "count": 43
+    },
+    {
+      "site": "baokao.offcn.com",
+      "count": 39
+    },
+    {
+      "site": "应届生求职网",
+      "count": 29
+    },
+    {
+      "site": "博士引进网",
+      "count": 25
+    },
+    {
+      "site": "研究生招聘网",
+      "count": 23
+    },
+    {
+      "site": "今日头条",
+      "count": 23
+    },
+    {
+      "site": "牧通人才网",
+      "count": 21
+    },
+    {
+      "site": "应届生",
+      "count": 21
+    },
+    {
+      "site": "牛企直聘校招",
+      "count": 20
+    },
+    {
+      "site": "杭州招聘网",
+      "count": 19
+    },
+    {
+      "site": "猎聘网",
+      "count": 19
+    },
+    {
+      "site": "中公教育",
+      "count": 13
+    },
+    {
+      "site": "今日招聘网",
+      "count": 12
+    },
+    {
+      "site": "锦鲤求职",
+      "count": 12
+    },
+    {
+      "site": "中公事业单位招聘考试网",
+      "count": 11
+    },
+    {
+      "site": "秋招网",
+      "count": 11
+    },
+    {
+      "site": "安徽省大中专毕业生就业信息网",
+      "count": 11
+    },
+    {
+      "site": "BOSS直聘",
+      "count": 11
+    },
+    {
+      "site": "新浪网",
+      "count": 9
+    },
+    {
+      "site": "三个皮匠报告",
+      "count": 9
+    },
+    {
+      "site": "腾讯新闻",
+      "count": 9
+    },
+    {
+      "site": "湖北24365大学生就业服务平台",
+      "count": 8
+    },
+    {
+      "site": "机电招聘网",
+      "count": 8
+    },
+    {
+      "site": "专业选择指南",
+      "count": 8
+    },
+    {
+      "site": "华中农业大学就业信息网",
+      "count": 8
+    },
+    {
+      "site": "北京大学主页",
+      "count": 8
+    },
+    {
+      "site": "新东方前途出国",
+      "count": 7
+    },
+    {
+      "site": "北疆就业网",
+      "count": 7
+    },
+    {
+      "site": "高考100",
+      "count": 7
+    },
+    {
+      "site": "中国农业科学院哈尔滨兽医研究所",
+      "count": 6
+    },
+    {
+      "site": "百度百科",
+      "count": 6
+    },
+    {
+      "site": "重庆市普通高校毕业生智慧就业平台",
+      "count": 6
+    },
+    {
+      "site": "千才汇高校师资网",
+      "count": 5
+    },
+    {
+      "site": "兰州大学",
+      "count": 5
+    },
+    {
+      "site": "简单网",
+      "count": 5
+    },
+    {
+      "site": "三个皮匠",
+      "count": 5
+    },
+    {
+      "site": "中公教育网",
+      "count": 5
+    },
+    {
+      "site": "饲料人才网",
+      "count": 5
+    },
+    {
+      "site": "鼠鼠求职",
+      "count": 5
+    },
+    {
+      "site": "子敬教育",
+      "count": 5
+    },
+    {
+      "site": "上海兽医研究所",
+      "count": 4
+    },
+    {
+      "site": "博士后招聘网",
+      "count": 4
+    },
+    {
+      "site": "上岸Claw",
+      "count": 4
+    },
+    {
+      "site": "全国人事招考网",
+      "count": 4
+    },
+    {
+      "site": "中国农业科学院研究生院",
+      "count": 4
+    },
+    {
+      "site": "中国农业大学",
+      "count": 4
+    },
+    {
+      "site": "www.upcv.tech",
+      "count": 4
+    },
+    {
+      "site": "勃林格殷格翰中国",
+      "count": 4
+    },
+    {
+      "site": "南开大学",
+      "count": 4
+    },
+    {
+      "site": "美哆网",
+      "count": 4
+    },
+    {
+      "site": "四川农业大学",
+      "count": 4
+    },
+    {
+      "site": "宠物网",
+      "count": 4
+    },
+    {
+      "site": "高校人才引进网",
+      "count": 4
+    },
+    {
+      "site": "www.yjszp.com",
+      "count": 4
+    },
+    {
+      "site": "康强医疗人才网",
+      "count": 4
+    },
+    {
+      "site": "江西省互联网+教育大平台",
+      "count": 4
+    },
+    {
+      "site": "扬州大学",
+      "count": 3
+    },
+    {
+      "site": "高层次人才网",
+      "count": 3
+    },
+    {
+      "site": "黑龙江省大学生就业创业服务平台",
+      "count": 3
+    },
+    {
+      "site": "新疆农业大学",
+      "count": 3
+    },
+    {
+      "site": "东北农业大学就业信息网",
+      "count": 3
+    },
+    {
+      "site": "湖北日报",
+      "count": 3
+    },
+    {
+      "site": "BeBee",
+      "count": 3
+    },
+    {
+      "site": "华中农业大学",
+      "count": 3
+    },
+    {
+      "site": "Yahoo新聞",
+      "count": 3
+    },
+    {
+      "site": "图强教育网",
+      "count": 3
+    },
+    {
+      "site": "西北农林科技大学",
+      "count": 3
+    },
+    {
+      "site": "重庆人才网",
+      "count": 3
+    },
+    {
+      "site": "武汉大学",
+      "count": 3
+    },
+    {
+      "site": "重庆高校毕业生就业信息网",
+      "count": 3
+    },
+    {
+      "site": "中国科学技术大学网站",
+      "count": 3
+    },
+    {
+      "site": "中国实验动物信息网",
+      "count": 3
+    },
+    {
+      "site": "四川大学官网",
+      "count": 3
+    },
+    {
+      "site": "就业信息网",
+      "count": 3
+    },
+    {
+      "site": "中国农业科学院兰州兽医研究所",
+      "count": 2
+    },
+    {
+      "site": "福建农林大学",
+      "count": 2
+    },
+    {
+      "site": "高校师资网",
+      "count": 2
+    },
+    {
+      "site": "陕西师范大学网站",
+      "count": 2
+    },
+    {
+      "site": "王才网",
+      "count": 2
+    },
+    {
+      "site": "粉笔教育官网",
+      "count": 2
+    },
+    {
+      "site": "西北农林科技大学就业信息网",
+      "count": 2
+    },
+    {
+      "site": "中公教育考试查询系统",
+      "count": 2
+    },
+    {
+      "site": "湖南农业大学",
+      "count": 2
+    },
+    {
+      "site": "安徽农业大学网站",
+      "count": 2
+    },
+    {
+      "site": "吉林大学",
+      "count": 2
+    },
+    {
+      "site": "西南大学",
+      "count": 2
+    },
+    {
+      "site": "高校英才网",
+      "count": 2
+    },
+    {
+      "site": "ias.caas.cn",
+      "count": 2
+    },
+    {
+      "site": "东北农业大学",
+      "count": 2
+    },
+    {
+      "site": "于洪人才网",
+      "count": 2
+    },
+    {
+      "site": "中岗岗位库",
+      "count": 2
+    },
+    {
+      "site": "华中农业大学研究生就业信息网",
+      "count": 2
+    },
+    {
+      "site": "华南农业大学",
+      "count": 2
+    },
+    {
+      "site": "畜牧在线",
+      "count": 2
+    },
+    {
+      "site": "浙江大学网站",
+      "count": 2
+    },
+    {
+      "site": "华南农业大学就业创业信息网",
+      "count": 2
+    },
+    {
+      "site": "西南民族大学",
+      "count": 2
+    },
+    {
+      "site": "山东高校毕业生就业信息系统",
+      "count": 2
+    },
+    {
+      "site": "新东方网",
+      "count": 2
+    },
+    {
+      "site": "CourseToJob",
+      "count": 2
+    },
+    {
+      "site": "高博人才",
+      "count": 2
+    },
+    {
+      "site": "中国农网",
+      "count": 2
+    },
+    {
+      "site": "Brakke Consulting",
+      "count": 2
+    },
+    {
+      "site": "中国农业信息网",
+      "count": 2
+    },
+    {
+      "site": "Secret Remote",
+      "count": 2
+    },
+    {
+      "site": "在职研究生",
+      "count": 2
+    },
+    {
+      "site": "应届毕业生网",
+      "count": 2
+    },
+    {
+      "site": "人人文库",
+      "count": 2
+    },
+    {
+      "site": "QQ浏览器",
+      "count": 2
+    },
+    {
+      "site": "Edgepedia",
+      "count": 2
+    },
+    {
+      "site": "有硕教育",
+      "count": 2
+    },
+    {
+      "site": "在职研究生教育信息网",
+      "count": 2
+    },
+    {
+      "site": "云校招",
+      "count": 2
+    },
+    {
+      "site": "秒入职",
+      "count": 2
+    },
+    {
+      "site": "www.jobsco.de",
+      "count": 2
+    },
+    {
+      "site": "南京农业大学",
+      "count": 2
+    },
+    {
+      "site": "中国科学院昆明动物研究所",
+      "count": 2
+    },
+    {
+      "site": "龙湖现代免疫实验室",
+      "count": 2
+    },
+    {
+      "site": "硕博英才网",
+      "count": 2
+    },
+    {
+      "site": "百度",
+      "count": 2
+    },
+    {
+      "site": "网易新闻客户端",
+      "count": 2
+    },
+    {
+      "site": "梅斯医学",
+      "count": 2
+    },
+    {
+      "site": "山东省教育科学研究院",
+      "count": 2
+    },
+    {
+      "site": "山东第一医科大学（山东省医学科学院）",
+      "count": 2
+    },
+    {
+      "site": "人才引进",
+      "count": 2
+    },
+    {
+      "site": "中国科学院大学",
+      "count": 2
+    },
+    {
+      "site": "硕博招聘在线",
+      "count": 2
+    },
+    {
+      "site": "LinkPhD",
+      "count": 2
+    },
+    {
+      "site": "江苏24365大学生就业服务平台",
+      "count": 2
+    },
+    {
+      "site": "中国科学院深圳先进技术研究院材料人工智能研究中心",
+      "count": 2
+    },
+    {
+      "site": "非凡工作网",
+      "count": 2
+    },
+    {
+      "site": "中国科学院上海分院",
+      "count": 2
+    },
+    {
+      "site": "本地宝",
+      "count": 2
+    },
+    {
+      "site": "cpgroup.zhiye.com",
+      "count": 2
+    },
+    {
+      "site": "工作啦",
+      "count": 2
+    },
+    {
+      "site": "清华大学主页",
+      "count": 2
+    },
+    {
+      "site": "扬州网",
+      "count": 2
+    },
+    {
+      "site": "海文考研",
+      "count": 2
+    },
+    {
+      "site": "百度健康",
+      "count": 2
+    },
+    {
+      "site": "应届生服务网",
+      "count": 2
+    },
+    {
+      "site": "宁夏大学",
+      "count": 1
+    },
+    {
+      "site": "布克学术",
+      "count": 1
+    },
+    {
+      "site": "江西省人力资源开发研究院",
+      "count": 1
+    },
+    {
+      "site": "咸宁市人民政府",
+      "count": 1
+    },
+    {
+      "site": "招标与采购网",
+      "count": 1
+    },
+    {
+      "site": "中国霍林郭勒政府网",
+      "count": 1
+    },
+    {
+      "site": "吴忠市人民政府",
+      "count": 1
+    },
+    {
+      "site": "山西农业大学网站",
+      "count": 1
+    },
+    {
+      "site": "河南农业大学网站",
+      "count": 1
+    },
+    {
+      "site": "海南大学",
+      "count": 1
+    },
+    {
+      "site": "lanzhou.huatu.com",
+      "count": 1
+    },
+    {
+      "site": "gs.huatu.com",
+      "count": 1
+    },
+    {
+      "site": "甘肃农业大学",
+      "count": 1
+    },
+    {
+      "site": "中国质量检验检测科学研究院",
+      "count": 1
+    },
+    {
+      "site": "广西大学就业创业服务网",
+      "count": 1
+    },
+    {
+      "site": "www.meiguotong.com",
+      "count": 1
+    },
+    {
+      "site": "锦州医科大学",
+      "count": 1
+    },
+    {
+      "site": "贵州大学",
+      "count": 1
+    },
+    {
+      "site": "104職涯導航",
+      "count": 1
+    },
+    {
+      "site": "企查查",
+      "count": 1
+    },
+    {
+      "site": "山西农业大学就业信息网",
+      "count": 1
+    },
+    {
+      "site": "江西科技师范大学就业信息网",
+      "count": 1
+    },
+    {
+      "site": "河北农业大学网站",
+      "count": 1
+    },
+    {
+      "site": "www.forwardpathway.com",
+      "count": 1
+    },
+    {
+      "site": "彭州人才网",
+      "count": 1
+    },
+    {
+      "site": "延边大学",
+      "count": 1
+    },
+    {
+      "site": "十堰日报",
+      "count": 1
+    },
+    {
+      "site": "至诚山东",
+      "count": 1
+    },
+    {
+      "site": "家养动物遗传资源网",
+      "count": 1
+    },
+    {
+      "site": "兽易通",
+      "count": 1
+    },
+    {
+      "site": "荆楚网",
+      "count": 1
+    },
+    {
+      "site": "刺猬实习",
+      "count": 1
+    },
+    {
+      "site": "careers.boehringer-ingelheim.cn",
+      "count": 1
+    },
+    {
+      "site": "丽水招聘网",
+      "count": 1
+    },
+    {
+      "site": "超级简历WonderCV",
+      "count": 1
+    },
+    {
+      "site": "哔哩哔哩",
+      "count": 1
+    },
+    {
+      "site": "财经头条",
+      "count": 1
+    },
+    {
+      "site": "大数跨境",
+      "count": 1
+    },
+    {
+      "site": "华南师范大学主页",
+      "count": 1
+    },
+    {
+      "site": "Remote Source",
+      "count": 1
+    },
+    {
+      "site": "Zoetis",
+      "count": 1
+    },
+    {
+      "site": "JobsPipe",
+      "count": 1
+    },
+    {
+      "site": "Landed",
+      "count": 1
+    },
+    {
+      "site": "Dataford",
+      "count": 1
+    },
+    {
+      "site": "Remote Roles",
+      "count": 1
+    },
+    {
+      "site": "JobSearcher",
+      "count": 1
+    },
+    {
+      "site": "Linkedfin",
+      "count": 1
+    },
+    {
+      "site": "Jobiglo中国",
+      "count": 1
+    },
+    {
+      "site": "买购网",
+      "count": 1
+    },
+    {
+      "site": "Alion",
+      "count": 1
+    },
+    {
+      "site": "知小道经验网",
+      "count": 1
+    },
+    {
+      "site": "搜狐新闻",
+      "count": 1
+    },
+    {
+      "site": "维尚职文网",
+      "count": 1
+    },
+    {
+      "site": "Johnny Mai",
+      "count": 1
+    },
+    {
+      "site": "新芝学术",
+      "count": 1
+    },
+    {
+      "site": "The PhD Place",
+      "count": 1
+    },
+    {
+      "site": "天地财经网",
+      "count": 1
+    },
+    {
+      "site": "启德教育",
+      "count": 1
+    },
+    {
+      "site": "EDUC教育",
+      "count": 1
+    },
+    {
+      "site": "i人事",
+      "count": 1
+    },
+    {
+      "site": "简历网",
+      "count": 1
+    },
+    {
+      "site": "hoho-ai.com",
+      "count": 1
+    },
+    {
+      "site": "乐乐经验网",
+      "count": 1
+    },
+    {
+      "site": "郎溪人才网",
+      "count": 1
+    },
+    {
+      "site": "乐问乐学网",
+      "count": 1
+    },
+    {
+      "site": "www.gscass.com.cn",
+      "count": 1
+    },
+    {
+      "site": "温州大学",
+      "count": 1
+    },
+    {
+      "site": "www.seridoat.com",
+      "count": 1
+    },
+    {
+      "site": "广州医科大学",
+      "count": 1
+    },
+    {
+      "site": "万友教育",
+      "count": 1
+    },
+    {
+      "site": "招生信息网",
+      "count": 1
+    },
+    {
+      "site": "澳际留学官网",
+      "count": 1
+    },
+    {
+      "site": "太原工业学院就业信息网",
+      "count": 1
+    },
+    {
+      "site": "考岗通",
+      "count": 1
+    },
+    {
+      "site": "湖南大学",
+      "count": 1
+    },
+    {
+      "site": "超级简历网",
+      "count": 1
+    },
+    {
+      "site": "贵州大学就业工作信息平台",
+      "count": 1
+    },
+    {
+      "site": "OpenNash Jobs",
+      "count": 1
+    },
+    {
+      "site": "www.upjianli.com",
+      "count": 1
+    },
+    {
+      "site": "湖州市人民政府",
+      "count": 1
+    },
+    {
+      "site": "运城职业技术大学就业信息网",
+      "count": 1
+    },
+    {
+      "site": "OfferSeek",
+      "count": 1
+    },
+    {
+      "site": "长江大学",
+      "count": 1
+    },
+    {
+      "site": "迅美",
+      "count": 1
+    },
+    {
+      "site": "NOWnews今日新闻",
+      "count": 1
+    },
+    {
+      "site": "ZAKER",
+      "count": 1
+    },
+    {
+      "site": "三立iNEWS",
+      "count": 1
+    },
+    {
+      "site": "m.tuiqitong.com",
+      "count": 1
+    },
+    {
+      "site": "健康160",
+      "count": 1
+    },
+    {
+      "site": "www.zanyinjianghu.com",
+      "count": 1
+    },
+    {
+      "site": "www.mnews.tw",
+      "count": 1
+    },
+    {
+      "site": "中华网新闻",
+      "count": 1
+    },
+    {
+      "site": "VETgirl",
+      "count": 1
+    },
+    {
+      "site": "我查吗",
+      "count": 1
+    },
+    {
+      "site": "newmitbbs.com",
+      "count": 1
+    },
+    {
+      "site": "中华网",
+      "count": 1
+    },
+    {
+      "site": "育展景升学规划网",
+      "count": 1
+    },
+    {
+      "site": "澳华网",
+      "count": 1
+    },
+    {
+      "site": "简书",
+      "count": 1
+    },
+    {
+      "site": "民視新聞網",
+      "count": 1
+    },
+    {
+      "site": "小桔灯网",
+      "count": 1
+    },
+    {
+      "site": "www.businessinsider.tw",
+      "count": 1
+    },
+    {
+      "site": "每经网",
+      "count": 1
+    },
+    {
+      "site": "AI Job Risk Index",
+      "count": 1
+    },
+    {
+      "site": "潮新闻",
+      "count": 1
+    },
+    {
+      "site": "人民政协网",
+      "count": 1
+    },
+    {
+      "site": "udn.com",
+      "count": 1
+    },
+    {
+      "site": "星洲网",
+      "count": 1
+    },
+    {
+      "site": "翰動仁心",
+      "count": 1
+    },
+    {
+      "site": "中工网",
+      "count": 1
+    },
+    {
+      "site": "每日经济网",
+      "count": 1
+    },
+    {
+      "site": "www.wenda37.com",
+      "count": 1
+    },
+    {
+      "site": "www.worldjournal.com",
+      "count": 1
+    },
+    {
+      "site": "人民网",
+      "count": 1
+    },
+    {
+      "site": "虎扑体育网",
+      "count": 1
+    },
+    {
+      "site": "www.spca.org.hk",
+      "count": 1
+    },
+    {
+      "site": "动脉网",
+      "count": 1
+    },
+    {
+      "site": "www.storm.mg",
+      "count": 1
+    },
+    {
+      "site": "沈阳工学院",
+      "count": 1
+    },
+    {
+      "site": "吉林农业科技学院",
+      "count": 1
+    },
+    {
+      "site": "山东人才网",
+      "count": 1
+    },
+    {
+      "site": "蒙城县人民政府",
+      "count": 1
+    },
+    {
+      "site": "锦州医科大学就业信息网",
+      "count": 1
+    },
+    {
+      "site": "沧州交通学院",
+      "count": 1
+    },
+    {
+      "site": "赤峰直聘",
+      "count": 1
+    },
+    {
+      "site": "合肥工业大学",
+      "count": 1
+    },
+    {
+      "site": "上海应用技术大学",
+      "count": 1
+    },
+    {
+      "site": "留学人才网",
+      "count": 1
+    },
+    {
+      "site": "国防科技大学门户网站",
+      "count": 1
+    },
+    {
+      "site": "青海省人事考试信息网",
+      "count": 1
+    },
+    {
+      "site": "中国国家人才网",
+      "count": 1
+    },
+    {
+      "site": "上观新闻",
+      "count": 1
+    },
+    {
+      "site": "24365.ah.smartedu.cn",
+      "count": 1
+    },
+    {
+      "site": "中国兽医网",
+      "count": 1
+    },
+    {
+      "site": "上海公务员考试网",
+      "count": 1
+    },
+    {
+      "site": "中国科学院武汉病毒研究所",
+      "count": 1
+    },
+    {
+      "site": "山东华图教育网",
+      "count": 1
+    },
+    {
+      "site": "中国医学科学院医学实验动物研究所",
+      "count": 1
+    },
+    {
+      "site": "复旦大学",
+      "count": 1
+    },
+    {
+      "site": "广东省科学技术厅",
+      "count": 1
+    },
+    {
+      "site": "就业指南网",
+      "count": 1
+    },
+    {
+      "site": "河南人才网",
+      "count": 1
+    },
+    {
+      "site": "yuanchenggongzuo.net",
+      "count": 1
+    },
+    {
+      "site": "北京交通大学",
+      "count": 1
+    },
+    {
+      "site": "中国经济新闻网",
+      "count": 1
+    },
+    {
+      "site": "清华大学",
+      "count": 1
+    },
+    {
+      "site": "广西人才网",
+      "count": 1
+    },
+    {
+      "site": "gibh.cas.cn",
+      "count": 1
+    },
+    {
+      "site": "安徽人才网",
+      "count": 1
+    },
+    {
+      "site": "知岗即报",
+      "count": 1
+    },
+    {
+      "site": "易聚网",
+      "count": 1
+    },
+    {
+      "site": "南沙招聘网",
+      "count": 1
+    },
+    {
+      "site": "天津医科大学",
+      "count": 1
+    },
+    {
+      "site": "厦门大学",
+      "count": 1
+    },
+    {
+      "site": "深圳医学科学院",
+      "count": 1
+    },
+    {
+      "site": "石家庄人才网",
+      "count": 1
+    },
+    {
+      "site": "国际教育联盟",
+      "count": 1
+    },
+    {
+      "site": "国家科技图书文献中心",
+      "count": 1
+    },
+    {
+      "site": "西安交通大学",
+      "count": 1
+    },
+    {
+      "site": "上海交通大学医学院",
+      "count": 1
+    },
+    {
+      "site": "中国科学院招聘网",
+      "count": 1
+    },
+    {
+      "site": "www.zsrw.cn",
+      "count": 1
+    },
+    {
+      "site": "www.ign.2eju.com",
+      "count": 1
+    },
+    {
+      "site": "全国事业单位招聘网",
+      "count": 1
+    },
+    {
+      "site": "浙江大学医学院附属邵逸夫医院",
+      "count": 1
+    },
+    {
+      "site": "青岛农业大学学生就业指导服务中心",
+      "count": 1
+    },
+    {
+      "site": "浙江省人力资源网",
+      "count": 1
+    },
+    {
+      "site": "山东农业大学就业信息网",
+      "count": 1
+    },
+    {
+      "site": "南京人才网",
+      "count": 1
+    },
+    {
+      "site": "湖南科技大学",
+      "count": 1
+    },
+    {
+      "site": "哈尔滨医科大学",
+      "count": 1
+    },
+    {
+      "site": "合肥财经职业学院",
+      "count": 1
+    },
+    {
+      "site": "广西农业工程职业技术学院就业信息网",
+      "count": 1
+    },
+    {
+      "site": "浙江农林大学网站",
+      "count": 1
+    },
+    {
+      "site": "西南大学就业网",
+      "count": 1
+    },
+    {
+      "site": "云南农业大学",
+      "count": 1
+    },
+    {
+      "site": "福建医科大学就业指导中心",
+      "count": 1
+    },
+    {
+      "site": "新苏州人才网",
+      "count": 1
+    },
+    {
+      "site": "工多多",
+      "count": 1
+    },
+    {
+      "site": "天津工业大学就业信息网",
+      "count": 1
+    },
+    {
+      "site": "得早学就创",
+      "count": 1
+    },
+    {
+      "site": "大学生就业信息网",
+      "count": 1
+    },
+    {
+      "site": "郑州大学",
+      "count": 1
+    },
+    {
+      "site": "太原理工大学网站",
+      "count": 1
+    },
+    {
+      "site": "北京化工大学主页",
+      "count": 1
+    },
+    {
+      "site": "吉首大学就业创业信息网",
+      "count": 1
+    },
+    {
+      "site": "中国生物技术发展中心",
+      "count": 1
+    },
+    {
+      "site": "青山湖人才网",
+      "count": 1
+    },
+    {
+      "site": "云就业就业信息网",
+      "count": 1
+    },
+    {
+      "site": "展鸿公务员考试网",
+      "count": 1
+    },
+    {
+      "site": "昆明医科大学就业信息网",
+      "count": 1
+    },
+    {
+      "site": "同德县人民政府",
+      "count": 1
+    },
+    {
+      "site": "格木教育",
+      "count": 1
+    },
+    {
+      "site": "河北工程大学",
+      "count": 1
+    },
+    {
+      "site": "海天创高招聘网",
+      "count": 1
+    },
+    {
+      "site": "襄阳职业技术学院",
+      "count": 1
+    },
+    {
+      "site": "临沧市人民政府门户网站",
+      "count": 1
+    },
+    {
+      "site": "天津医科大学就业指导中心",
+      "count": 1
+    },
+    {
+      "site": "南阳师范学院就业指导与服务中心",
+      "count": 1
+    },
+    {
+      "site": "河南大学",
+      "count": 1
+    },
+    {
+      "site": "就业创业信息网",
+      "count": 1
+    },
+    {
+      "site": "机电之家技工招聘网",
+      "count": 1
+    },
+    {
+      "site": "浙江中医药大学主页",
+      "count": 1
+    },
+    {
+      "site": "城阳人才网",
+      "count": 1
+    },
+    {
+      "site": "江西农业大学毕业生就业信息网",
+      "count": 1
+    },
+    {
+      "site": "塑料英才网",
+      "count": 1
+    },
+    {
+      "site": "云南农业大学就业信息网",
+      "count": 1
+    },
+    {
+      "site": "哈尔滨工业大学",
+      "count": 1
+    },
+    {
+      "site": "云南大学门户网站",
+      "count": 1
+    },
+    {
+      "site": "upjianli.com",
+      "count": 1
+    },
+    {
+      "site": "江西农业大学",
+      "count": 1
+    },
+    {
+      "site": "concursos.2eju.com",
+      "count": 1
+    },
+    {
+      "site": "广州中医药大学",
+      "count": 1
+    },
+    {
+      "site": "内蒙古大学就业信息网",
+      "count": 1
+    },
+    {
+      "site": "水产人才网",
+      "count": 1
+    },
+    {
+      "site": "成都高新区人力资源市场网",
+      "count": 1
+    },
+    {
+      "site": "吉林大学长白山资源与健康研究院",
+      "count": 1
+    },
+    {
+      "site": "中国人民解放军第三军医大学",
+      "count": 1
+    },
+    {
+      "site": "重庆华图",
+      "count": 1
+    },
+    {
+      "site": "郑州航空港经济综合实验区",
+      "count": 1
+    },
+    {
+      "site": "湖南中医药大学",
+      "count": 1
+    },
+    {
+      "site": "西北大学",
+      "count": 1
+    },
+    {
+      "site": "江苏人才网",
+      "count": 1
+    },
+    {
+      "site": "盐都人才网",
+      "count": 1
+    },
+    {
+      "site": "中国科学院微生物研究所",
+      "count": 1
+    },
+    {
+      "site": "新疆人才网",
+      "count": 1
+    },
+    {
+      "site": "南昌大学官网",
+      "count": 1
+    },
+    {
+      "site": "西北工业大学",
+      "count": 1
+    },
+    {
+      "site": "北京理工大学",
+      "count": 1
+    },
+    {
+      "site": "一览机电英才网",
+      "count": 1
+    },
+    {
+      "site": "现代畜牧网",
+      "count": 1
+    },
+    {
+      "site": "zanyinjianghu.com",
+      "count": 1
+    },
+    {
+      "site": "邵阳学院就业信息网",
+      "count": 1
+    },
+    {
+      "site": "毕业生就业服务网",
+      "count": 1
+    },
+    {
+      "site": "大连理工大学",
+      "count": 1
+    },
+    {
+      "site": "云研科技",
+      "count": 1
+    },
+    {
+      "site": "医学人才网",
+      "count": 1
+    },
+    {
+      "site": "贵州金标尺教育",
+      "count": 1
+    },
+    {
+      "site": "华文融媒云",
+      "count": 1
+    },
+    {
+      "site": "武汉生物工程学院网站",
+      "count": 1
+    },
+    {
+      "site": "新浪财经",
+      "count": 1
+    },
+    {
+      "site": "优领教育",
+      "count": 1
+    },
+    {
+      "site": "资讯动物",
+      "count": 1
+    },
+    {
+      "site": "58同城",
+      "count": 1
+    },
+    {
+      "site": "路灯考研",
+      "count": 1
+    },
+    {
+      "site": "扬州人才网",
+      "count": 1
+    },
+    {
+      "site": "职Q",
+      "count": 1
+    },
+    {
+      "site": "希赛网",
+      "count": 1
+    },
+    {
+      "site": "sntcm.bysjy.com.cn",
+      "count": 1
+    },
+    {
+      "site": "申请方",
+      "count": 1
+    },
+    {
+      "site": "湘潭大学",
+      "count": 1
+    },
+    {
+      "site": "机电之家电子电器招聘网",
+      "count": 1
+    },
+    {
+      "site": "國立臺灣大學",
+      "count": 1
+    },
+    {
+      "site": "南昌人才招聘网",
+      "count": 1
+    },
+    {
+      "site": "爱学网",
+      "count": 1
+    },
+    {
+      "site": "掌上考研",
+      "count": 1
+    },
+    {
+      "site": "中国教育在线",
+      "count": 1
+    },
+    {
+      "site": "海马职加",
+      "count": 1
+    },
+    {
+      "site": "中国青年网",
+      "count": 1
+    },
+    {
+      "site": "睿知好学",
+      "count": 1
+    },
+    {
+      "site": "尚贤达猎头",
+      "count": 1
+    },
+    {
+      "site": "中青在线",
+      "count": 1
+    },
+    {
+      "site": "羊城晚报",
+      "count": 1
+    },
+    {
+      "site": "科技前沿站",
+      "count": 1
+    },
+    {
+      "site": "辅导客",
+      "count": 1
+    },
+    {
+      "site": "广东环境保护工程职业学院官网",
+      "count": 1
+    }
+  ],
+  "queries": [
+    {
+      "id": "job_01",
+      "query": "兽医博士 就业",
+      "returned": 47,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "job_02",
+      "query": "兽医博士 招聘",
+      "returned": 50,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "job_03",
+      "query": "兽医博士 秋招 校招",
+      "returned": 29,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "job_05",
+      "query": "临床兽医博士 招聘",
+      "returned": 19,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "job_06",
+      "query": "预防兽医博士 就业",
+      "returned": 20,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "job_08",
+      "query": "兽医学博士 科研岗 招聘",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "aca_01",
+      "query": "兽医 博士 人才引进 安家费",
+      "returned": 50,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "aca_02",
+      "query": "兽医 博士 高校 教师 招聘",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "aca_03",
+      "query": "动物医学学院 博士 人才引进",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "aca_04",
+      "query": "兽医学 博士后 招聘 待遇",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "aca_05",
+      "query": "农科院 兽医 博士 招聘",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "soe_01",
+      "query": "温氏 博士 招聘 兽医",
+      "returned": 20,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "soe_02",
+      "query": "牧原 兽医 博士 招聘",
+      "returned": 19,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "soe_09",
+      "query": "动保企业 博士 薪资待遇",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "for_01",
+      "query": "勃林格殷格翰 兽医 博士 招聘",
+      "returned": 20,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "for_02",
+      "query": "硕腾 Zoetis 中国 博士 招聘",
+      "returned": 19,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "for_07",
+      "query": "动保外企 博士 面试 经验",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "lab_03",
+      "query": "动物疫病 实验室 博士 科研岗",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "cmp_01",
+      "query": "兽医博士 薪资 待遇",
+      "returned": 50,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "cmp_02",
+      "query": "兽医博士 年薪 多少",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "cmp_03",
+      "query": "兽医博士 安家费 待遇",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "cmp_05",
+      "query": "兽医博士 编制 待遇",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "req_01",
+      "query": "兽医博士 任职要求",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "rep_01",
+      "query": "兽医博士 就业 后悔",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "rep_02",
+      "query": "兽医博士 劝退",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "rep_03",
+      "query": "兽医博士 生存现状",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "rep_04",
+      "query": "兽医博士 转行 经历",
+      "returned": 30,
+      "new": 0,
+      "wx": 0
+    },
+    {
+      "id": "syn_01",
+      "query": "动物医学 博士 招聘",
+      "returned": 50,
+      "new": 22,
+      "wx": 0
+    },
+    {
+      "id": "syn_02",
+      "query": "兽医学博士 招聘 2026",
+      "returned": 40,
+      "new": 16,
+      "wx": 0
+    },
+    {
+      "id": "syn_03",
+      "query": "畜牧兽医 博士 招聘",
+      "returned": 30,
+      "new": 10,
+      "wx": 0
+    },
+    {
+      "id": "syn_04",
+      "query": "兽医公共卫生 博士 招聘",
+      "returned": 30,
+      "new": 17,
+      "wx": 0
+    },
+    {
+      "id": "syn_05",
+      "query": "实验动物 博士 招聘",
+      "returned": 30,
+      "new": 29,
+      "wx": 0
+    },
+    {
+      "id": "bio_01",
+      "query": "生物医学 博士 招聘 2026",
+      "returned": 40,
+      "new": 38,
+      "wx": 0
+    },
+    {
+      "id": "bio_02",
+      "query": "生物医药 博士 招聘 2026",
+      "returned": 40,
+      "new": 36,
+      "wx": 0
+    },
+    {
+      "id": "bio_03",
+      "query": "疫苗研发 博士 招聘",
+      "returned": 30,
+      "new": 28,
+      "wx": 0
+    },
+    {
+      "id": "bio_04",
+      "query": "抗体研发 博士 招聘",
+      "returned": 30,
+      "new": 29,
+      "wx": 0
+    },
+    {
+      "id": "bio_05",
+      "query": "兽药研发 博士 招聘 2026",
+      "returned": 30,
+      "new": 19,
+      "wx": 0
+    },
+    {
+      "id": "bio_06",
+      "query": "免疫学 博士 招聘",
+      "returned": 30,
+      "new": 26,
+      "wx": 0
+    },
+    {
+      "id": "ms_01",
+      "query": "兽医 硕士 招聘 2026",
+      "returned": 39,
+      "new": 35,
+      "wx": 0
+    },
+    {
+      "id": "ms_02",
+      "query": "动物医学 硕士 招聘",
+      "returned": 40,
+      "new": 30,
+      "wx": 0
+    },
+    {
+      "id": "ms_03",
+      "query": "畜牧兽医 硕士 招聘",
+      "returned": 30,
+      "new": 16,
+      "wx": 0
+    },
+    {
+      "id": "ms_04",
+      "query": "硕博 兽医 招聘",
+      "returned": 30,
+      "new": 18,
+      "wx": 0
+    },
+    {
+      "id": "ms_05",
+      "query": "生物医药 硕士 招聘 2026",
+      "returned": 40,
+      "new": 31,
+      "wx": 0
+    },
+    {
+      "id": "ms_06",
+      "query": "生物医学 硕士 招聘",
+      "returned": 30,
+      "new": 22,
+      "wx": 0
+    },
+    {
+      "id": "ms_07",
+      "query": "兽医 硕士 人才引进 高校",
+      "returned": 30,
+      "new": 26,
+      "wx": 0
+    },
+    {
+      "id": "ms_08",
+      "query": "兽药研发 硕士 招聘",
+      "returned": 30,
+      "new": 25,
+      "wx": 0
+    },
+    {
+      "id": "ms_09",
+      "query": "疫苗研发 硕士 招聘",
+      "returned": 30,
+      "new": 19,
+      "wx": 0
+    },
+    {
+      "id": "ms_10",
+      "query": "宠物医生 硕士 招聘",
+      "returned": 20,
+      "new": 16,
+      "wx": 0
+    },
+    {
+      "id": "ms_11",
+      "query": "动物科学 硕士 招聘",
+      "returned": 20,
+      "new": 8,
+      "wx": 0
+    },
+    {
+      "id": "ms_12",
+      "query": "兽医公共卫生 硕士 招聘",
+      "returned": 20,
+      "new": 7,
+      "wx": 0
+    },
+    {
+      "id": "ms_13",
+      "query": "实验动物 硕士 招聘",
+      "returned": 20,
+      "new": 19,
+      "wx": 0
+    },
+    {
+      "id": "ms_14",
+      "query": "动物营养 硕士 招聘",
+      "returned": 20,
+      "new": 13,
+      "wx": 0
+    },
+    {
+      "id": "ms_15",
+      "query": "免疫学 硕士 招聘",
+      "returned": 20,
+      "new": 19,
+      "wx": 0
+    },
+    {
+      "id": "ms_16",
+      "query": "诊断试剂 硕士 招聘",
+      "returned": 20,
+      "new": 19,
+      "wx": 0
+    },
+    {
+      "id": "ms_17",
+      "query": "微生物 硕士 招聘 研发",
+      "returned": 20,
+      "new": 17,
+      "wx": 0
+    },
+    {
+      "id": "ms_18",
+      "query": "生物技术 硕士 招聘 研发",
+      "returned": 20,
+      "new": 13,
+      "wx": 0
+    },
+    {
+      "id": "ms_19",
+      "query": "动保企业 硕士 招聘",
+      "returned": 20,
+      "new": 14,
+      "wx": 0
+    },
+    {
+      "id": "ms_20",
+      "query": "温氏 牧原 硕士 招聘",
+      "returned": 20,
+      "new": 12,
+      "wx": 0
+    },
+    {
+      "id": "ms_21",
+      "query": "动保外企 硕士 招聘",
+      "returned": 20,
+      "new": 17,
+      "wx": 0
+    },
+    {
+      "id": "ms_22",
+      "query": "兽医 硕士 事业单位 招聘",
+      "returned": 30,
+      "new": 24,
+      "wx": 0
+    },
+    {
+      "id": "ms_23",
+      "query": "兽医 硕士 编制 招聘",
+      "returned": 30,
+      "new": 22,
+      "wx": 0
+    },
+    {
+      "id": "ms_24",
+      "query": "动物医学 硕士 辅导员 招聘",
+      "returned": 20,
+      "new": 18,
+      "wx": 0
+    },
+    {
+      "id": "ms_25",
+      "query": "兽医硕士 就业 薪资",
+      "returned": 30,
+      "new": 23,
+      "wx": 0
+    },
+    {
+      "id": "ms_26",
+      "query": "兽医硕士 就业 现状",
+      "returned": 30,
+      "new": 17,
+      "wx": 0
+    },
+    {
+      "id": "ms_27",
+      "query": "动物医学硕士 薪资 待遇",
+      "returned": 30,
+      "new": 18,
+      "wx": 0
+    },
+    {
+      "id": "ms_28",
+      "query": "生物医药 硕士 薪资 待遇",
+      "returned": 30,
+      "new": 30,
+      "wx": 0
+    },
+    {
+      "id": "ms_29",
+      "query": "硕士 兽医 执业兽医 招聘",
+      "returned": 20,
+      "new": 9,
+      "wx": 0
+    },
+    {
+      "id": "ms_30",
+      "query": "硕士 农牧 管培生 招聘",
+      "returned": 20,
+      "new": 10,
+      "wx": 0
+    }
+  ]
+}

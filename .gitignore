@@ -1,5 +1,5 @@
+# 默认忽略整个数据目录（体积大、每天变化、含原始正文）
 .env
-data/
 logs/
 __pycache__/
 *.pyc
@@ -10,3 +10,18 @@ venv/
 .vscode/
 .idea/
 *.log
+
+# data/ 默认全忽略，仅保留云端重建站点所必需的快照：
+#   - collected.json / stats.json：元宝搜索累计批次（1430 条，约 11.6MB）
+#   - live.json / source_health.json：官网直采 + 聚合站监控累积库
+data/*
+!data/raw/
+!data/site/
+data/raw/*
+!data/raw/20261215/
+data/raw/20261215/*
+!data/raw/20261215/collected.json
+!data/raw/20261215/stats.json
+data/site/*
+!data/site/live.json
+!data/site/source_health.json

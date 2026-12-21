@@ -325,12 +325,20 @@ def desktop_notify(title: str, body: str) -> None:
     threading.Thread(target=_run, daemon=True).start()
 
 
+def child_env() -> dict:
+    """子进程统一用 UTF-8，避免 pythonw 下继承 GBK 导致日志乱码。"""
+    env = dict(os.environ)
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+    return env
+
+
 def rebuild_site() -> str:
     last = ""
     for script in ("build_site_data.py", "build_site.py"):
         p = subprocess.run([sys.executable, str(ROOT / "scripts" / script)], cwd=str(ROOT),
                            capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           timeout=300)
+                           timeout=300, env=child_env())
         out = ((p.stdout or "") + (p.stderr or "")).strip()
         if p.returncode != 0:
             raise RuntimeError("%s 失败：%s" % (script, out[-200:]))
@@ -338,6 +346,19 @@ def rebuild_site() -> str:
         if lines:
             last = lines[-1]
     return last
+
+
+def deploy_cloud() -> str:
+    """用子进程跑 deploy_site.py：它失败时会 sys.exit，绝不能让监控进程跟着退出。"""
+    p = subprocess.run([sys.executable, str(ROOT / "scripts" / "deploy_site.py")],
+                       cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", timeout=900, env=child_env())
+    out = ((p.stdout or "") + (p.stderr or "")).strip()
+    if p.returncode != 0:
+        tail = [ln for ln in out.splitlines() if ln.strip()][-2:]
+        raise RuntimeError("部署失败（退出码 %s）：%s" % (p.returncode, " / ".join(tail)[:200]))
+    lines = [ln for ln in out.splitlines() if "访问地址" in ln or "上线成功" in ln]
+    return lines[-1] if lines else out.splitlines()[-1]
 
 
 # ---------------- 单实例锁 ----------------
@@ -549,11 +570,11 @@ def run_cycle(args) -> tuple[list, list, int]:
         HUB.publish({"type": "new", "items": fresh, "at": now_iso})
         if args.deploy:
             try:
-                import deploy_site
-                url = deploy_site.deploy()
-                log("已重新部署云端：%s" % url)
-            except Exception as e:  # noqa: BLE001
-                log("云端部署失败：%s" % str(e)[:120])
+                log("开始重新部署云端 ...")
+                info = deploy_cloud()
+                log("已重新部署云端：%s" % info)
+            except BaseException as e:  # noqa: BLE001  含 SystemExit/TimeoutExpired
+                log("云端部署失败：%s" % str(e)[:160])
 
     return fresh, bootstrap, failures
 

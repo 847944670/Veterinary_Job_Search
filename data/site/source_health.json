@@ -1,0 +1,509 @@
+{
+  "updatedAt": "2026-12-21T23:03:51",
+  "sources": [
+    {
+      "id": "cahec",
+      "name": "中国动物卫生与流行病学中心",
+      "tier": "国家级院所",
+      "unit": "中国动物卫生与流行病学中心",
+      "mode": "all",
+      "urls": [
+        "http://www.cahec.cn/news/32.html"
+      ],
+      "note": "农业农村部直属；以博士后招收、公开招聘公告为主",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 22,
+      "kept": 1,
+      "new": 0,
+      "droppedIrrelevant": 21,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T22:45:29",
+      "elapsedMs": 3593
+    },
+    {
+      "id": "cvma",
+      "name": "中国兽医协会",
+      "tier": "行业协会",
+      "unit": "中国兽医协会",
+      "mode": "vet",
+      "urls": [
+        "http://www.cvma.org.cn/6770/index.html"
+      ],
+      "note": "全国性兽医行业组织；通知公告以继续教育为主，招聘类条目少但权威",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 12,
+      "kept": 0,
+      "new": 0,
+      "droppedIrrelevant": 12,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T22:45:29",
+      "elapsedMs": 1839
+    },
+    {
+      "id": "gdhrss",
+      "name": "广东省人社厅·事业单位招聘",
+      "tier": "政府官方",
+      "unit": "广东省属事业单位（含省内高校/科研院所）",
+      "mode": "vet",
+      "urls": [
+        "https://hrss.gd.gov.cn/zwgk/sydwzp/zpgg/"
+      ],
+      "note": "全省事业单位公开招聘公告池，每日更新；只留标题命中兽医/动物/农业的条目",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 64,
+      "kept": 5,
+      "new": 0,
+      "droppedIrrelevant": 59,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T22:45:29",
+      "elapsedMs": 1213
+    },
+    {
+      "id": "gx_animal",
+      "name": "高校人才网·畜牧学栏目",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "all",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/195.html"
+      ],
+      "note": "学科栏目 195：畜牧学 / 动物科学，全部收录",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 12,
+      "kept": 12,
+      "new": 0,
+      "droppedIrrelevant": 0,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T23:03:51",
+      "elapsedMs": 12873
+    },
+    {
+      "id": "gx_aqua",
+      "name": "高校人才网·水产栏目",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "vet",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/198.html"
+      ],
+      "note": "学科栏目 198：水产；栏目含推荐位，按兽医/动物/水产关键词过滤",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 12,
+      "kept": 5,
+      "new": 0,
+      "droppedIrrelevant": 7,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T23:03:51",
+      "elapsedMs": 2177
+    },
+    {
+      "id": "gx_bio",
+      "name": "高校人才网·生物学栏目",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "bio",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/146.html"
+      ],
+      "note": "学科栏目 146：生物学；按生物/医学/实验平台口径收录",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 12,
+      "kept": 3,
+      "new": 0,
+      "droppedIrrelevant": 9,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T23:03:51",
+      "elapsedMs": 4739
+    },
+    {
+      "id": "gx_inst",
+      "name": "高校人才网·自然与应用科研机构",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "bio",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/249.html"
+      ],
+      "note": "栏目 249：科研院所/实验室岗位（广州国家实验室、深圳湾实验室等）；按生物/医学/实验平台口径收录",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 12,
+      "kept": 7,
+      "new": 0,
+      "droppedIrrelevant": 5,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T23:03:51",
+      "elapsedMs": 821
+    },
+    {
+      "id": "gx_vet",
+      "name": "高校人才网·兽医学栏目",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "all",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/196.html"
+      ],
+      "note": "学科栏目 196：兽医学，栏目内条目均属兽医方向，全部收录",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 12,
+      "kept": 12,
+      "new": 1,
+      "droppedIrrelevant": 0,
+      "droppedOld": 0,
+      "detailOk": 1,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T23:03:51",
+      "elapsedMs": 15849
+    },
+    {
+      "id": "hvri",
+      "name": "哈尔滨兽医研究所",
+      "tier": "国家级院所",
+      "unit": "中国农业科学院哈尔滨兽医研究所",
+      "mode": "all",
+      "urls": [
+        "http://www.hvri.ac.cn/rczp/index.htm"
+      ],
+      "note": "中国农科院直属，非洲猪瘟/禽流感国家队；人才招聘栏目全收，产量最高的源",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 17,
+      "kept": 15,
+      "new": 0,
+      "droppedIrrelevant": 2,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T22:45:29",
+      "elapsedMs": 2131
+    },
+    {
+      "id": "hzau",
+      "name": "华中农业大学人事处",
+      "tier": "高校官方",
+      "unit": "华中农业大学",
+      "mode": "vet",
+      "urls": [
+        "https://rsc.hzau.edu.cn/xwzx/zpxx.htm"
+      ],
+      "note": "动科动医学院为兽医博士主要去向；招聘信息栏目，更新勤",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 22,
+      "kept": 6,
+      "new": 0,
+      "droppedIrrelevant": 16,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T22:45:29",
+      "elapsedMs": 769
+    },
+    {
+      "id": "ivdc",
+      "name": "中国兽医药品监察所",
+      "tier": "国家级院所",
+      "unit": "中国兽医药品监察所（农业农村部兽药评审中心）",
+      "mode": "vet",
+      "urls": [
+        "http://www.ivdc.org.cn/xxgk/ggtz/gg/"
+      ],
+      "note": "兽药评审与监察国家机构；公示通知含大量非招聘内容，只留兽医关键词命中项",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 19,
+      "kept": 1,
+      "new": 0,
+      "droppedIrrelevant": 18,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T22:45:29",
+      "elapsedMs": 1035
+    },
+    {
+      "id": "jlu",
+      "name": "吉林大学人事处",
+      "tier": "高校官方",
+      "unit": "吉林大学",
+      "mode": "vet",
+      "urls": [
+        "https://rsgl.jlu.edu.cn/zpxx.htm"
+      ],
+      "note": "动物医学学院为老牌兽医院校；该栏目以辅导员/教师招聘为主，兽医岗需看正文",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 22,
+      "kept": 0,
+      "new": 0,
+      "droppedIrrelevant": 13,
+      "droppedOld": 9,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T22:45:29",
+      "elapsedMs": 1468
+    },
+    {
+      "id": "nwafu",
+      "name": "西北农林科技大学人事处",
+      "tier": "高校官方",
+      "unit": "西北农林科技大学",
+      "mode": "vet",
+      "urls": [
+        "https://rsc.nwafu.edu.cn/tzgg2/index.htm"
+      ],
+      "note": "通知公告栏目；高层次人才引进公告为主（原「招聘信息」栏目已停更，改用通知公告）",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 20,
+      "kept": 0,
+      "new": 0,
+      "droppedIrrelevant": 18,
+      "droppedOld": 2,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T22:45:29",
+      "elapsedMs": 873
+    },
+    {
+      "id": "sdau",
+      "name": "山东农业大学人事处",
+      "tier": "高校官方",
+      "unit": "山东农业大学",
+      "mode": "vet",
+      "urls": [
+        "http://rsc.sdau.edu.cn/394/list.htm",
+        "http://rsc.sdau.edu.cn/2024/list.htm"
+      ],
+      "note": "人才招聘 + 博士后招聘两个栏目，含大量课题组单招",
+      "status": "ok",
+      "httpCodes": [
+        200,
+        200
+      ],
+      "errors": [],
+      "listTotal": 19,
+      "kept": 5,
+      "new": 0,
+      "droppedIrrelevant": 7,
+      "droppedOld": 7,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T22:45:29",
+      "elapsedMs": 909
+    },
+    {
+      "id": "shvri",
+      "name": "上海兽医研究所",
+      "tier": "国家级院所",
+      "unit": "中国农业科学院上海兽医研究所",
+      "mode": "all",
+      "urls": [
+        "http://www.shvri.ac.cn/zhxw/zhxwtzgg/index.htm"
+      ],
+      "note": "中国农科院直属；通知公告栏目按招聘类关键词过滤",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 7,
+      "kept": 1,
+      "new": 0,
+      "droppedIrrelevant": 6,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T22:45:29",
+      "elapsedMs": 1760
+    },
+    {
+      "id": "sicau",
+      "name": "四川农业大学人事处",
+      "tier": "高校官方",
+      "unit": "四川农业大学",
+      "mode": "vet",
+      "urls": [
+        "https://rsc.sicau.edu.cn/rczp.htm",
+        "https://rsc.sicau.edu.cn/bshgz/zpxx.htm"
+      ],
+      "note": "动物医学院 + 博士后招聘两个栏目；更新频率低，产量小",
+      "status": "ok",
+      "httpCodes": [
+        200,
+        200
+      ],
+      "errors": [],
+      "listTotal": 6,
+      "kept": 0,
+      "new": 0,
+      "droppedIrrelevant": 6,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T22:45:29",
+      "elapsedMs": 1103
+    },
+    {
+      "id": "wechat_nongyan",
+      "name": "农研职通车",
+      "tier": "微信公众号",
+      "unit": "",
+      "mode": "vet",
+      "urls": [
+        "https://mp.weixin.qq.com/s/X69V4i2AtOqNE__OY28I0w"
+      ],
+      "note": "农业/兽医招聘公众号；仅收标题命中兽医/动物关键词的招聘文；抓取时校验昵称/微信号/biz",
+      "status": "ok",
+      "httpCodes": [
+        200
+      ],
+      "errors": [],
+      "listTotal": 1,
+      "kept": 1,
+      "new": 0,
+      "droppedIrrelevant": 0,
+      "droppedOld": 0,
+      "detailOk": 1,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T22:45:29",
+      "elapsedMs": 3123
+    },
+    {
+      "id": "gx_bme",
+      "name": "高校人才网·生物医学工程栏目",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "bio",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/181.html"
+      ],
+      "note": "学科栏目 181：生物医学工程；按生物/医学/实验平台口径收录",
+      "status": "fail",
+      "httpCodes": [],
+      "errors": [
+        "<urlopen error _ssl.c:1011: The handshake operation timed out>"
+      ],
+      "listTotal": 0,
+      "kept": 0,
+      "new": 0,
+      "droppedIrrelevant": 0,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T23:03:51",
+      "elapsedMs": 20013
+    },
+    {
+      "id": "gx_lab",
+      "name": "高校人才网·实验教辅人员招聘",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "biolab",
+      "urls": [
+        "https://www.gaoxiaojob.com/column/241.html"
+      ],
+      "note": "栏目 241：教辅、实验、助理岗；按生物/医学实体词收录，剔掉物理/工程类实验室与行政财务岗",
+      "status": "fail",
+      "httpCodes": [],
+      "errors": [
+        "<urlopen error _ssl.c:1011: The handshake operation timed out>"
+      ],
+      "listTotal": 0,
+      "kept": 0,
+      "new": 0,
+      "droppedIrrelevant": 0,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T23:03:51",
+      "elapsedMs": 20032
+    },
+    {
+      "id": "gx_sydw",
+      "name": "高校人才网·事业单位招聘公告",
+      "tier": "聚合招聘",
+      "unit": "",
+      "mode": "bio",
+      "urls": [
+        "https://www.gaoxiaojob.com/zhaopin/sydw/"
+      ],
+      "note": "事业单位公开招聘频道（重定向到 column/4）；只留标题命中农业/畜牧/生物医药类关键词的公告",
+      "status": "fail",
+      "httpCodes": [],
+      "errors": [
+        "<urlopen error _ssl.c:1011: The handshake operation timed out>"
+      ],
+      "listTotal": 0,
+      "kept": 0,
+      "new": 0,
+      "droppedIrrelevant": 0,
+      "droppedOld": 0,
+      "detailOk": 0,
+      "detailFail": 0,
+      "lastRun": "2026-12-21T23:03:51",
+      "elapsedMs": 20011
+    }
+  ]
+}
