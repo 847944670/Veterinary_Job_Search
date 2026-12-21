@@ -467,3 +467,13 @@
 - 新增 `run_monitor.bat`（双击启动监控 + 打开本地页面）；已在「启动」文件夹创建 `兽医求职-实时监控.lnk`（pythonw 隐藏窗口，登录自启）；本次已用 WMI `Win32_Process.Create` 启动常驻进程（pythonw，`--interval 120`）
 - 端到端验证：`--once` 首轮静默基线入库 1 条（陆军军医大学基础医学院微生物学教研室，此前 site_watch 漏掉）→ data.json 1507→1508、站点监控 42→43；模拟移除一条后，监控在下一轮 11 秒内检测到 → 抓详情 → 重建站点 → SSE 推送 `type=new` → `inbox.json` 写入，全链路通过；`desktop_notify` 同步验证 PowerShell 返回 NOTIFY_OK；页面内联 JS `node --check` 通过（2 段），新 DOM id 齐全
 - 待办：默认只更新本地站点；如需线上同步可加 `--deploy`（每次新岗位部署约 30–60s）；`--interval` 默认 120s 可按需调小；本日改动的提交/推送仍未做
+
+**对话 34 — 修掉「2009 年截止」误抓 + 默认隐藏已截止（2026-12-21）**
+- 背景：用户在线上看到「已截止 2009-09-14」的岗位，要求「不要老的数据，展示最新的」
+- 根因：`qualification._extract_window()` 在找不到「报名/截止」语境句时退回 `max(all_dates)`，把正文里夹带的往年日期（页脚版权、历史公告、附件说明）当成截止日；59 条条目的截止日落在 2002–2023
+- `scripts/qualification.py`：新增 `sane_deadline()`（只接受 `YYYY-MM-DD` 且在「今年−1 ~ 今年+4」区间内），`extract()` 出参前过滤；`site_watch.py` / `watch_live.py` 解析详情页与列表的截止日时同样过这一层
+- `scripts/build_site_data.py`：搜索链路与直采/监控链路都加二次校验——`sane_deadline` + 「截止日不得早于发布日期」（`expire_date < nd` 判为误抓，置空），`qual.deadline` 同步清空
+- `site/template.html`：筛选面板新增 `#hideExpired`「隐藏已截止（只看还能投的）」，**默认勾选**；`applyFilter()` 中 `expireState==='expired'` 默认剔除（选「截止日期 → 已截止」时自动让路），重置时恢复勾选；事件绑定与 DOM 引用同步
+- 数据变化：异常截止（<2024）**59 → 0**；`expireState` unknown 1095 → **1237**、expired 322 → **180**、active 92；截止年份分布 `无 1237 / 2026 212 / 2027 33 / 2025 26 / 2028 1`（2025 的均为 2025 年发布、当年截止，合理）
+- 验证：截图里「技术服务经理(动物营养博士)」「研发工程师(兽医分子生物博士)」两条已从「已截止 2009-09-14」变为「未标注截止」，发布日期仍为 2026/12；`build_site_data.py` + `build_site.py` 通过（6345 KB）；内联 JS `node --check` 两段均通过
+- 待办：`live.json` 里历史条目的 `deadline` 字段仍是旧值（前端已按 `sane_deadline` 重算，不影响展示）；后续如需彻底清洗可写一次性 prune

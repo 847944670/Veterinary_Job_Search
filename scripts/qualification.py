@@ -15,8 +15,28 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 
 MAJOR_TYPE_ORDER = ["兽医相关", "不限专业", "其他专业", "未标明"]
+
+# 截止日合理区间：正文里常夹带页脚版权、历史公告等其他年份日期（如 2009-09-14），
+# 落在区间外的直接丢弃，宁可不显示也不误导
+DEADLINE_MIN_YEAR_OFFSET = 1     # 允许早于今年 1 年（跨年批次）
+DEADLINE_MAX_YEAR_OFFSET = 4     # 允许晚于今年 4 年（长聘/长期有效）
+
+
+def sane_deadline(d: str) -> str:
+    """只保留年份在公司可解释范围内的截止日，其余返回空串。"""
+    d = (d or "").strip()
+    if not re.match(r"^20\d{2}-\d{2}-\d{2}$", d):
+        return ""
+    y, mo, dy = int(d[:4]), int(d[5:7]), int(d[8:10])
+    if not (1 <= mo <= 12 and 1 <= dy <= 31):
+        return ""
+    now = date.today().year
+    if not (now - DEADLINE_MIN_YEAR_OFFSET <= y <= now + DEADLINE_MAX_YEAR_OFFSET):
+        return ""
+    return d
 
 # ---------- 是否属于「明确招聘信息」的分类规则 ----------
 REC_TITLE_RE = re.compile(
@@ -274,6 +294,7 @@ def extract(title: str, content: str, attachments: list[dict] | None = None) -> 
     age = _extract_age(text)
     major_type, majors = _major_type_for(title, text, attachments)
     win, deadline = _extract_window(text)
+    deadline = sane_deadline(deadline)
     bullets = _bullets(title, text, headcount, education, majors, major_type, age, win, deadline)
     return {
         "headcount": headcount,

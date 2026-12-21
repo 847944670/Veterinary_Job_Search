@@ -47,6 +47,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from sources import SITE_WATCH  # noqa: E402
+from qualification import sane_deadline  # noqa: E402
 from fetch_sources import (  # noqa: E402
     CTX, HEALTH, LIVE, clean_title, http_get, keep_item, norm_url, strip_tags,
 )
@@ -469,7 +470,7 @@ def run_cycle(args) -> tuple[list, list, int]:
                 dropped_old += 1
                 continue
             title = art.get("title") or e["title"]
-            deadline = art.get("deadline") or e.get("closing") or ""
+            deadline = sane_deadline(art.get("deadline") or e.get("closing") or "")
             live_items[key] = {
                 "url": art.get("url") or e["url"], "title": title,
                 "date": pub, "dateSource": "原文" if pub else "未知",

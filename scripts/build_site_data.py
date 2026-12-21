@@ -692,7 +692,11 @@ def main() -> None:
         qual = qualification.extract(title, content, [])
         bkw = qualification.brief_keywords(title, content, qual,
                                            geo["city"] or geo["province"], "元宝搜索")
-        expire_date = qual.get("deadline") or ""
+        expire_date = qualification.sane_deadline(qual.get("deadline") or "")
+        # 截止日不可能早于公告发布日期：正文里夹带的往年日期一律视为误抓
+        if expire_date and nd and expire_date < nd:
+            expire_date = ""
+        qual["deadline"] = expire_date
         expire_state = ("expired" if expire_date < today_str else "active") if expire_date else "unknown"
         rec_ok, rec_reason = qualification.has_explicit_recruit(title, content, kind_val, qual, [])
         wp, wp_src = extract_workplace(title, content, geo)
@@ -814,11 +818,15 @@ def main() -> None:
             latts = x.get("attachments") or []
             qual = qualification.extract(title, content, latts)
             if not qual.get("deadline") and x.get("deadline"):
-                qual["deadline"] = x["deadline"]
+                qual["deadline"] = qualification.sane_deadline(x["deadline"])
             bkw = qualification.brief_keywords(title, content, qual,
                                                lgeo["city"] or lgeo["province"],
                                                "微信公众号" if is_wx else "官网直采")
-            lexpire = qual.get("deadline") or ""
+            lexpire = qualification.sane_deadline(qual.get("deadline") or "")
+            # 截止日不可能早于公告发布日期：正文里夹带的往年日期一律视为误抓
+            if lexpire and nd and lexpire < nd:
+                lexpire = ""
+            qual["deadline"] = lexpire
             lexpire_state = ("expired" if lexpire < today_str else "active") if lexpire else "unknown"
             lrec_ok, lrec_reason = qualification.has_explicit_recruit(title, content, lkind, qual, latts)
             lwp, lwp_src = extract_workplace(title, content, lgeo)

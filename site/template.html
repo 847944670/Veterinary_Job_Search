@@ -628,6 +628,7 @@ body.shownotes .note{display:block}
               <option value="expired">已截止</option>
               <option value="unknown">未标注截止</option>
             </select>
+            <label class="chk"><input type="checkbox" id="hideExpired" checked> 隐藏已截止（只看还能投的）</label>
             <select id="sortSel">
               <option value="date" selected>按发布时间（最新在前）</option>
               <option value="expire">按截止日期（先到期在前）</option>
@@ -1239,7 +1240,7 @@ document.querySelectorAll('#gradeSeg button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#gradeSeg button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on'); gradeFilter = b.dataset.g; applyFilter();
 });
-['q','catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','siteSel','salSel','dueSel','sortSel','winSel','dedup','onlyAgent','onlyLab','showOff'].forEach(id=>{
+['q','catSel','kindSel','degreeSel','majorSel','typeSel','channelSel','siteSel','salSel','dueSel','sortSel','winSel','dedup','onlyAgent','onlyLab','showOff','hideExpired'].forEach(id=>{
   const el = document.getElementById(id);
   el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input', applyFilter);
 });
@@ -1260,6 +1261,7 @@ function applyFilter(){
   const dedup = document.getElementById('dedup').checked;
   const onlyAgent = document.getElementById('onlyAgent').checked;
   const onlyLab = document.getElementById('onlyLab').checked;
+  const hideExpired = document.getElementById('hideExpired').checked;
   const showOff = document.getElementById('showOff').checked;
   const win = document.getElementById('winSel').value;
   const seen = new Set();
@@ -1296,6 +1298,7 @@ function applyFilter(){
       if(days > (dueMode==='7' ? 7 : 30)) return false;
     }
     if(onlyAgent && it.agentVerdict!=='有效') return false;
+    if(hideExpired && dueMode!=='expired' && it.expireState==='expired') return false;
     if(dedup && it.dupGroup){
       if(seen.has(it.dupGroup)) return false;
       seen.add(it.dupGroup);
@@ -1862,6 +1865,7 @@ document.getElementById('fReset').addEventListener('click', function(){
   ['dedup','onlyAgent','onlyLab','showOff'].forEach(function(id){
     document.getElementById(id).checked = false;
   });
+  document.getElementById('hideExpired').checked = true;
   renderChips();
   applyFilter();
 });

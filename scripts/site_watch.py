@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from sources import SITE_WATCH  # noqa: E402
+from qualification import sane_deadline  # noqa: E402
 from fetch_sources import (  # noqa: E402
     HEALTH, LIVE, SRC_DIR, clean_title, extract_attachments, http_get,
     keep_item, norm_url, strip_tags,
@@ -111,8 +112,9 @@ def parse_article(html: str, url: str, fallback_title: str = "") -> dict:
     for pat in (DEADLINE_RE, UNTIL_RE):
         m = pat.search(body)
         if m:
-            deadline = norm_date(m.group(1))
-            break
+            deadline = sane_deadline(norm_date(m.group(1)))
+            if deadline:
+                break
 
     return {
         "title": title,
