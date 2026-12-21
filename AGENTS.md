@@ -443,3 +443,27 @@
 - 面板分组：入职要求 / 薪资待遇·投递截止 / 地区（可多选，广东优先）/ 来源与类型 / 其他；删除「只看有薪资」`#onlySal`（并入 `#salSel`）
 - 联动修改：筛选计数 `activeFilterCount`、重置逻辑、`gotoCity()`（地域页点城市/省份改为写入 `selCities`）、事件绑定数组全部同步；新增 `.fgroup / .regionlist` 样式
 - 验证：`build_site.py` 通过（6316 KB）；内联 JS `node --check` 通过、93 个 DOM 引用齐全；Chrome headless 实测：地区复选框 62 个、城市筹码 15 个、`salSel/dueSel` 存在、`onlySal/provSel` 已不存在、首屏 30 行正常渲染
+
+**对话 32 — 高校人才网监控补齐「生物/医学/实验平台」口径（2026-12-21）**
+- 背景：用户要求「把高校人才网的监控也加上」。核查发现 8 个栏目脚本早已在跑，但 `keep_item()` 只认兽医/动物关键词，导致**科研机构 16→0、教辅/实验 14→1、事业单位 78→0**，三类高价值栏目等于没覆盖（广州国家实验室、深圳湾实验室、深圳医学科学院等全被丢）
+- `scripts/fetch_sources.py`：新增 `BIO_KW`（兽医/动物/畜牧/水产/生物/医学/医科/生命科学/实验/农业/药学/免疫/细胞/基因/病原/疾病）、`BIO_JUNK`（财务/出纳/行政/人事/辅导员/编辑/总监/图书馆/附属中小学/军官/士官/文职等）、`BIO_CORE`（去掉泛词「实验」）；`keep_item()` 新增 `bio` 与 `biolab` 两种口径，排在兽医口径之后、全校性公告之前
+- `scripts/sources.py`：`gx_inst`(249 科研机构)、`gx_bio`(146)、`gx_bme`(181)、`gx_sydw`(事业单位) 改 `mode="bio"`；`gx_lab`(241 教辅/实验) 用 `mode="biolab"`（剔掉中科大同步辐射、西湖工学院电子实验室等物理/工程实验室）；`gx_vet`/`gx_animal` 仍 `all`、`gx_aqua` 仍 `vet`
+- 数据变化：8 栏目本轮列表 13/12/18/14/16/20/17/78 → 收录 13/12/10/**0**/11/8/6/3，监控新增 21 条（全部抓到详情正文）；清理上一轮口径放进的 17 条噪音（军队医学中心招录、物理实验室、附属医院心理科等）；`live.json` 71 → **77**，`data.json` 1501 → **1507**（有效 1196 → **1204**），渠道 `站点监控 36 → 42`，高校人才网 **236 → 242**
+- 监控条目质量：学历 100% 博士/硕士（博士/硕士 30、博士 12），24 条有报名截止；典型新增：广州国家实验室刘军课题组、深圳医学科学院（Shawn Xu Lab、先天免疫与应激反应课题组）、深圳湾实验室（王彦庄、曾健智课题组）、中国医学科学院病原生物学研究所、中国科学技术大学生物医学工程学院
+- 验证：`site_watch.py` 三跑均 8/8 源 HTTP 200；`build_site_data.py` + `build_site.py` 通过（6339 KB）；`data.json` 解析正常，`site` 字段高校人才网 242 条、`channel=站点监控` 42 条
+- 待办：`site_watch.py` 目前**不做 prune**，口径调整后老条目会留在 `live.json`（本次已手动按新口径清理 17 条），后续可在脚本内加「按当前口径复核已有监控条目」；`gx_lab` 当前 0 条属正常（该栏目当期无生物医学岗）；改动尚未提交/部署
+
+**对话 33 — 高校人才网改为常驻实时监控（2026-12-21）**
+- 背景：用户要求「做成监控而不是定时监控：网站那边有最新的话，这边就能看到」
+- 探测结论：栏目页背后有轻量列表接口 `GET https://www.gaoxiaojob.com/home/change-latest-announcement?columnId=<id>&page=1`，返回 JSON（`data.list` 为小段 HTML，约 7KB，含最新 12 条：日期 MM.DD / 标题 / 链接 / 地点 / 截止日期 / 是否已下线），8 个栏目 columnId = 196/195/198/241/249/146/181/**4**（事业单位 `/zhaopin/sydw/` 301 重定向到 `/column/4.html`），比整页 400KB 轻得多
+- 新增 `scripts/watch_live.py`（常驻守护进程）：
+  - 每 `--interval`（默认 120s）轮询 8 个栏目的轻量接口；只对**未见过的链接**回详情页抓正文；`data/site/watch_state.json` 记录每个栏目的已见 URL（首次运行静默建立基线，不误报）
+  - 合并写回 `live.json` / `source_health.json`（字段与 `site_watch.py` 完全一致，含 `new/detailOk/detailFail` 等），有新条目时重建 `data.json` + `site/index.html`（约 4s）
+  - 新岗位写入 `data/site/inbox.json`（收件箱，保留最近 200 条）；Windows 桌面气泡提醒（PowerShell NotifyIcon，base64 传中文，后台线程不阻塞）
+  - 内置本地 HTTP 服务（`ThreadingHTTPServer`，默认 `127.0.0.1:8765`）：`/` 返回 `site/index.html`，`/api/status` 返回状态，`/api/live` 为 SSE 实时推送；`QuietServer` 屏蔽断线 traceback
+  - 参数：`--once / --source / --days / --no-detail / --no-notify / --no-serve / --port / --deploy / --open`；单实例锁 `data/site/watch_live.lock`（msvcrt）
+- `scripts/sources.py`：`SITE_WATCH` 8 个栏目新增 `column_id`（196/195/198/241/249/146/181/4）
+- `site/template.html`：顶栏新增 `#livePill`「● 实时监控 · 检查于 MM-DD HH:MM」；页尾新增 `#liveToast` 横幅 + 脚本——仅在 `127.0.0.1 / localhost` 下启用，订阅 `/api/live`，收到 `type=new` 时弹出「🔔 监控发现 N 条新岗位（高校人才网）」+「刷新查看 / ✕」；线上域名与 file:// 打开不启用
+- 新增 `run_monitor.bat`（双击启动监控 + 打开本地页面）；已在「启动」文件夹创建 `兽医求职-实时监控.lnk`（pythonw 隐藏窗口，登录自启）；本次已用 WMI `Win32_Process.Create` 启动常驻进程（pythonw，`--interval 120`）
+- 端到端验证：`--once` 首轮静默基线入库 1 条（陆军军医大学基础医学院微生物学教研室，此前 site_watch 漏掉）→ data.json 1507→1508、站点监控 42→43；模拟移除一条后，监控在下一轮 11 秒内检测到 → 抓详情 → 重建站点 → SSE 推送 `type=new` → `inbox.json` 写入，全链路通过；`desktop_notify` 同步验证 PowerShell 返回 NOTIFY_OK；页面内联 JS `node --check` 通过（2 段），新 DOM id 齐全
+- 待办：默认只更新本地站点；如需线上同步可加 `--deploy`（每次新岗位部署约 30–60s）；`--interval` 默认 120s 可按需调小；本日改动的提交/推送仍未做

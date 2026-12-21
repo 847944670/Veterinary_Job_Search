@@ -467,6 +467,7 @@ body.shownotes .note{display:block}
       </div>
       <div class="right">
         <span class="pill g"><span class="dot"></span><span id="topCount">—</span> 条有效数据</span>
+        <span class="pill" id="livePill" style="display:none;background:#e7f6ed;color:#0b7a43" title="高校人才网实时监控运行中（scripts/watch_live.py）">● 实时监控</span>
         <span class="pill" id="noteToggle" style="cursor:pointer" title="显示 / 隐藏页面说明">ⓘ 说明</span>
       </div>
     </div>
@@ -1883,6 +1884,55 @@ const initPage = (location.hash||'').slice(1);
 if(initPage && TITLES[initPage]) go(initPage, true); else go('jobs', true);
 const _noteBtn = document.getElementById('noteToggle');
 if(_noteBtn) _noteBtn.onclick = ()=>{ document.body.classList.toggle('shownotes'); };
+</script>
+<!-- 实时监控提示：仅通过本地监控服务 http://127.0.0.1:8765/ 打开时生效 -->
+<div id="liveToast" style="display:none;position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;width:min(700px,94vw);background:#0f172a;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 12px 34px rgba(0,0,0,.3);font-size:13px;line-height:1.55">
+  <div style="display:flex;gap:10px;align-items:flex-start">
+    <div style="flex:1;min-width:0">
+      <b id="liveToastTitle">监控发现新岗位</b>
+      <div id="liveToastBody" style="margin-top:4px;opacity:.88;word-break:break-all"></div>
+    </div>
+    <button id="liveToastReload" style="flex:none;border:0;border-radius:8px;padding:6px 10px;background:#22c55e;color:#fff;font-weight:700;font-size:12px;cursor:pointer">刷新查看</button>
+    <button id="liveToastClose" style="flex:none;border:0;border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;cursor:pointer">✕</button>
+  </div>
+</div>
+<script>
+/* 本地监控服务（scripts/watch_live.py）推送：只在 127.0.0.1 / localhost 下启用 */
+(function(){
+  if(location.protocol!=='http:' && location.protocol!=='https:') return;
+  if(!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return;
+  var escL = function(s){ return (s||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var pill = document.getElementById('livePill');
+  var box = document.getElementById('liveToast');
+  var ttl = document.getElementById('liveToastTitle');
+  var body = document.getElementById('liveToastBody');
+  document.getElementById('liveToastClose').onclick = function(){ box.style.display='none'; };
+  document.getElementById('liveToastReload').onclick = function(){ location.reload(); };
+  function fmtTime(iso){ return (iso||'').replace('T',' ').slice(5,16); }
+  function setPill(iso){
+    if(!pill) return;
+    pill.style.display = '';
+    pill.textContent = '● 实时监控' + (iso ? ' · 检查于 ' + fmtTime(iso) : '中');
+  }
+  fetch('/api/status').then(function(r){ return r.json(); }).then(function(s){
+    if(s && s.ok) setPill(s.lastCheck);
+  }).catch(function(){});
+  try{
+    var es = new EventSource('/api/live');
+    es.onmessage = function(ev){
+      try{
+        var m = JSON.parse(ev.data);
+        if(m.type==='hello'){ setPill(m.lastCheck); return; }
+        if(m.type==='new' && m.items && m.items.length){
+          var names = m.items.map(function(x){ return (x.column ? '['+x.column+'] ' : '') + x.title; });
+          ttl.textContent = '🔔 监控发现 ' + m.items.length + ' 条新岗位（高校人才网）';
+          body.innerHTML = names.slice(0,4).map(function(s){ return '· ' + escL(s); }).join('<br>') + (names.length>4 ? '<br>…等 ' + names.length + ' 条' : '');
+          box.style.display = 'block';
+        }
+      }catch(e){}
+    };
+  }catch(e){}
+})();
 </script>
 </body>
 </html>

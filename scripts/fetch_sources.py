@@ -64,6 +64,16 @@ SCHOOL_KW = ["公开招聘", "人才引进", "诚聘海内外", "高层次人才
 JUNK_KW = ["采购", "招标", "中标", "成交", "询价", "比选", "废标", "流标", "维修",
           "设备", "租赁", "废旧", "竞价", "拍卖", "培训班", "会议", "论坛", "研讨会",
           "征文", "征稿", "评审结果", "喜报", "获奖", "党日活动", "党课", "调研"]
+# 生物医药口径：聚合站的「生物/医学/实验平台/科研机构」栏目里，标题多写成
+# 「XX实验室 / XX医学科学院 / XX课题组」，不含兽医字样，但正是兽医博士的对口岗位
+BIO_KW = ["兽医", "动物", "畜牧", "水产", "生物", "医学", "医科", "生命科学", "实验",
+          "农业", "药学", "医药", "免疫", "细胞", "基因", "组学", "病原", "疾病"]
+# bio 口径下要排除的行政/财务类岗位（栏目里混着学校行政招聘、军队招录）
+BIO_JUNK = ["财务", "出纳", "会计", "审计", "行政", "人事", "辅导员", "编辑",
+            "总监", "后勤", "基建", "保卫", "图书馆", "档案", "旅游", "附属中学",
+            "附属小学", "幼儿园", "军官", "士官", "文职", "征兵"]
+# 教辅/实验栏目里混着物理、工程类实验室，去掉泛词「实验」只认生物医学实体词
+BIO_CORE = [k for k in BIO_KW if k != "实验"]
 
 DATE_RE = re.compile(r"(20\d{2})\s*[-/年\.]\s*(\d{1,2})\s*[-/月\.]\s*(\d{1,2})")
 URL_DATE_RE = re.compile(r"/(20\d{2})/(\d{2})(\d{2})/")
@@ -259,6 +269,18 @@ def keep_item(title: str, mode: str) -> tuple[bool, str]:
         return True, "单位本体招聘"
     if any(k in title for k in VET_KW):
         return True, "命中兽医/动物关键词"
+    if mode == "bio":
+        if any(k in title for k in BIO_JUNK):
+            return False, ""
+        if any(k in title for k in BIO_KW):
+            return True, "命中生物/医学/实验平台关键词"
+        return False, ""
+    if mode == "biolab":
+        if any(k in title for k in BIO_JUNK):
+            return False, ""
+        if any(k in title for k in BIO_CORE):
+            return True, "命中生物/医学关键词"
+        return False, ""
     # 全校性公告：必须是高校/院所主体，排除中小学幼儿园（师范附中这类噪音）
     is_school = any(k in title for k in ("大学", "学院", "研究所", "研究院", "科学院"))
     is_mid = any(k in title for k in ("中学", "小学", "幼儿园", "附属中学", "附属小学"))
